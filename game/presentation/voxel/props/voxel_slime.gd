@@ -10,7 +10,7 @@ var _vertices := 0
 var _cells: Dictionary[Vector2i, int] = {}
 
 
-func draw(root: Node3D, w: float, d: float, data: Dictionary, air: VoxelAmbience) -> void:
+func draw(root: Node3D, w: float, d: float, data: Dictionary, air: VoxelAmbience, bank_shine: float = 1.0) -> void:
 	var rng := Shapes.spot_rng(root.position,83)
 	var span := Vector2(w,d)/(2.0*STEP)
 	var across := rng.randf() < 0.5
@@ -51,6 +51,7 @@ func draw(root: Node3D, w: float, d: float, data: Dictionary, air: VoxelAmbience
 		_block(centre*STEP,_cells[cell],rng.randf())
 	var material := ShaderMaterial.new()
 	material.shader = SKIN
+	material.set_shader_parameter("bank_shine", bank_shine)
 	material.set_shader_parameter("tint",Color(String(data.get("color","9a8a3c"))))
 	var patch := MeshInstance3D.new()
 	patch.name = "ViscousSlime"

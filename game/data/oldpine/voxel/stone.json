@@ -1,14 +1,16 @@
 {
+  "finish": {"style": "ash", "wear": 0.428, "haze_scale": 0.22, "water_shine": 0.213, "bank_shine": 0.36, "keep_sky": true, "ink_strength": 0.622},
   "indoor": false,
   "outside": "mist",
   "camera_size": 10.25,
   "edge": {"minimum_margin": 16, "maximum_margin": 21, "depth": 3.0, "top": "2a2c26", "bottom": "181915", "strata": ["3e423a", "343730", "2a2c26"]},
   "light": {
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
     "sky": ["1e3435", "101d24"],
-    "ambient": ["acc9c7", "95abcc"],
-    "ambient_energy": [0.61, 0.54],
-    "sun": ["ece7c1", "8da2c9"],
-    "sun_energy": [0.48, 0.26],
+    "ambient": ["abc7c6", "93a8c7"],
+    "ambient_energy": [0.598, 0.534],
+    "sun": ["e9e5c3", "91a5ca"],
+    "sun_energy": [0.421, 0.231],
     "carried": {"color": "ffce88", "day": 0.41, "night": 0.8, "range": 4.85, "attenuation": 1.15}
   },
   "reshape": [{"rect": [-176, -128, 176, 112], "from": ["cliff"], "to": "chasm", "note": "the cave floor all round the stone, below its slippery top"}, {"rect": [-216, 80, 216, 192], "to": "chasm", "from": ["cliff"]}],
@@ -49,7 +51,7 @@
     "cliff_flowers": 0.0
   },
   "props": [
-    {"kind": "light_shaft", "at": [-24, -32], "size": [74, 87], "height": 4.68, "rays": 4, "soft": true, "rotation": 29, "color": "b6ffed", "light": "aff5e2", "floor_patch": false, "haze": [0.043, 0.012], "day": 1.5, "night": 0.46, "range": 5.2},
+    {"kind": "light_shaft", "at": [-24, -32], "size": [74, 87], "height": 4.68, "rays": 4, "soft": true, "rotation": 29, "color": "b6ffed", "light": "aff5e2", "floor_patch": false, "haze": [0.023, 0.006], "day": 1.19, "night": 0.327, "range": 5.2},
     {"kind": "glow", "at": [75, -89], "color": "95dafa", "height": 1.96, "day": 0.62, "night": 0.74, "range": 4.9},
     {"kind": "drip", "at": [-28, -26], "height": 3.96},
     {"kind": "bones", "at": [-54, 49], "size": [36, 19], "skull": false, "ribs": true, "count": 4, "colors": ["c6b993", "d5c9b3"]},

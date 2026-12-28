@@ -415,6 +415,9 @@ func _check_maze(tree: SceneTree, session: WorldSessionController) -> void:
 	await _frames(tree, 4)
 	await _check_map(tree, session, maze, "the 迷阵")
 	var view: WorldVoxelView = _view_of(maze)
+	var ink: float = view._tone._paint.get_shader_parameter("ink_strength")
+	_check(ink > 0.0 and ink < 0.5,
+		"the eight skies retain their own colours under a light ink wash")
 	var skies: Dictionary[String, bool] = {}
 	var grounds: Dictionary[String, bool] = {}
 	for zone: StringName in CLEARINGS:

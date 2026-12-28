@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.469, "haze_scale": 0.362, "wet_shine": 0.168, "ink_strength": 0.858, "paving_only": true, "shelters": ["gallery_eaves"], "open_air": ["imperial.cold_yard"], "districts": [{"style": "warm", "zones": ["imperial.cold_room"], "wear": 0.336}], "dust": {"sources": ["firewood", "crocks"], "color": "5a4438", "amount": 0.148, "planks": true}},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -117,13 +118,13 @@
     {"kind": "wall_scroll", "at": [5, -347], "size": [40, 8], "bloom": "c37d61", "ink": "5e4633"},
     {"kind": "wall_shelf", "at": [-190, -249], "size": [41, 9], "rotation": 90, "wall_mounted": true},
     {"kind": "wall_shelf", "at": [190, -220], "size": [41, 9], "rotation": -90, "wall_mounted": true},
-    {"kind": "glow", "at": [0, -88], "size": [1, 1], "color": "ffb560", "day": 0.14, "night": 0.48, "range": 4.3, "height": 1.87},
+    {"wet_streak": false, "kind": "glow", "at": [0, -88], "size": [1, 1], "color": "ffb560", "day": 0.14, "night": 0.48, "range": 4.3, "height": 1.87},
     {"kind": "tree", "at": [-218, -24], "size": [12, 12], "occludes": true, "species": "maple", "variant": 5, "scale": 0.82, "layered": true, "colors": ["3c3220", "673420", "4d201a", "842b15", "bc4a15", "e87316", "ffad29", "ffca52"], "wall_mounted": true},
-    {"kind": "glow", "at": [-31, -226], "color": "ffad66", "height": 1.26, "day": 0.26, "night": 1, "range": 4.35},
+    {"wet_streak": false, "kind": "glow", "at": [-31, -226], "color": "ffad66", "height": 1.26, "day": 0.26, "night": 1, "range": 4.35},
     {"kind": "vines", "at": [-236, 81], "size": [84, 12], "height": 3.81, "length": [1.26, 3.47], "runner": 0.12, "count": 9, "rotation": 90, "wall_mounted": true, "colors": ["515431", "616726", "8e8723", "a34c16"]},
     {"kind": "slippers", "at": [94, -144], "size": [16, 15], "cloth": "814534", "rotation": 89},
-    {"kind": "light_shaft", "at": [-103, -336], "size": [69, 81], "height": 2.79, "rays": 5, "day": 0.47, "night": 0.055, "range": 3.84, "soft": true, "floor_patch": false, "wall_mounted": true, "haze": [0.063, 0.012]},
-    {"kind": "light_shaft", "at": [103, -336], "size": [69, 81], "height": 2.79, "rays": 5, "day": 0.47, "night": 0.055, "range": 3.84, "soft": true, "floor_patch": false, "wall_mounted": true, "haze": [0.063, 0.012]}
+    {"kind": "light_shaft", "at": [-103, -336], "size": [69, 81], "height": 2.79, "rays": 5, "day": 0.373, "night": 0.039, "range": 3.84, "soft": true, "floor_patch": false, "wall_mounted": true, "haze": [0.033, 0.006]},
+    {"kind": "light_shaft", "at": [103, -336], "size": [69, 81], "height": 2.79, "rays": 5, "day": 0.373, "night": 0.039, "range": 3.84, "soft": true, "floor_patch": false, "wall_mounted": true, "haze": [0.033, 0.006]}
   ],
   "detailed_people": true,
   "player_reveal": 2.06,
@@ -134,22 +135,22 @@
     "native.npc.zhong_momo": {"prop": "needle", "prop_color": "bc5e61"}
   },
   "light": {
-    "ambient": {"dawn": "8a94ba", "day": "a6b9cf", "dusk": "927ebe", "night": "838bd5", "midnight": "6477b1"},
-    "ambient_energy": {"dawn": 0.7, "day": 0.72, "dusk": 0.6, "night": 0.66, "midnight": 0.46},
-    "sun": {"dawn": "ffc87f", "day": "ffe5b1", "dusk": "ff9552", "night": "91bfff", "midnight": "91a3f6"},
-    "sun_energy": {"dawn": 1.42, "day": 1.55, "dusk": 1.43, "night": 0.65, "midnight": 0.46},
+    "ambient": {"dawn": "8e99bb", "day": "a6b9cc", "dusk": "9585be", "night": "838dcb", "midnight": "6b7daf"},
+    "ambient_energy": {"dawn": 0.655, "day": 0.669, "dusk": 0.562, "night": 0.627, "midnight": 0.437},
+    "sun": {"dawn": "faca89", "day": "f7e3b7", "dusk": "fa9e62", "night": "96bef5", "midnight": "96a8ee"},
+    "sun_energy": {"dawn": 1.132, "day": 1.201, "dusk": 1.14, "night": 0.526, "midnight": 0.372},
     "sun_angle": {"dawn": [-23, -43], "day": [-49, -34], "dusk": [-22, 73], "night": [-48, -54], "midnight": [-45, 33]},
     "sky": {"dawn": "b08069", "day": "456567", "dusk": "8e4944"},
-    "lamp_glow": 1.08,
+    "lamp_glow": 1.07,
     "carried": {"day": 0.05, "night": 0.54, "range": 3.75, "color": "ffc37c"},
-    "bloom": {"day": 0.82, "intensity": 1.1, "strength": 1.05, "threshold": 0.66, "bloom": 0.031}
+    "bloom": {"day": 0.182, "intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012}
   },
   "outside": "mist",
   "sunbreaks": {"rect": [-322, -456, 373, 437], "axis": [-0.74, 0.65], "shade": "39345a", "amount": 0.78, "flecks": 0.67, "stone_wear": 0.47},
   "canopy_light": {
     "height": 6.5,
     "mist": "ffc476",
-    "haze": 0.216,
+    "haze": 0.021,
     "openings": [[-52, 184, 64, 1.3], [93, 77, 39, 0.55], [-90, -241, 49, 0.91], [54, -337, 24, 0.73], [-184, 33, 41, 0.9], [127, 215, 33, 0.66]]
   },
   "ambience": {

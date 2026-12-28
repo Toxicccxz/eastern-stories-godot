@@ -258,6 +258,12 @@ func _check_upper(tree: SceneTree, map: WorldMapController) -> void:
 
 func _check_garden(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	var rain := VoxelWeather.new()
+	rain._dry = view.geometry.rain_shelters
+	for zone: StringName in [&"latemoon.park.moroom", &"latemoon.park.moon4", &"latemoon.park.pavilion1", &"latemoon.park.bridge1"]:
+		var at := VoxelMapGeometry.point(map.physical_zone(zone).global_rect().get_center())
+		_check(rain._sheltered(at) == (zone != &"latemoon.park.bridge1"), "the bridge takes rain but the pavilion and rooms stay dry in %s" % zone)
+	rain.free()
 	var kinds: Array[String] = _kinds(view)
 	var species: Dictionary = {}
 	for look: Dictionary in _looks(map):

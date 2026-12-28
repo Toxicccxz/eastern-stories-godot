@@ -15,6 +15,7 @@ var district_rect: Vector4
 var district_styles: Vector3i
 var district_wear: Vector3
 var wear: float
+var ink_strength: float
 var local_wear: float
 var dust_sources: Array[String] = []
 var dust_colour := Color.TRANSPARENT
@@ -24,6 +25,7 @@ var dust_on_planks: bool = false
 func _init(map: WorldMapController, config: Dictionary) -> void:
 	style = STYLES.find(config["style"])
 	wear = clampf(float(config["wear"]), 0.0, 1.0)
+	ink_strength = clampf(float(config.get("ink_strength", 1.0)), 0.0, 1.0)
 	var district: Dictionary = config.get("local", {})
 	local_style = STYLES.find(district.get("style", ""))
 	local_wear = clampf(float(district.get("wear", wear)), 0.0, 1.0)

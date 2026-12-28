@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rural", "wear": 0.363, "haze_scale": 0.307, "wet_shine": 0.153, "ink_strength": 0.783, "paving_only": true},
   "indoor": false,
   "camera_size": 15.2,
   "note": "sroad1-5.c and bamboo*.c. Beyond the 湘园 timber wicket the grassy trail bends under a mossy cliff. The east cut smells of sulphur (sanyen/tunnel.c). The same bamboos mark all five clearings, but the sun and a few small signs of life reach each differently.",
@@ -11,21 +12,22 @@
     "strata": ["394c4c", "304147", "435754", "44534b"]
   },
   "light": {
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
     "sky": {"day": "b0cebc", "night": "28254a"},
-    "ambient": ["acd4dd", "7783c4"],
-    "ambient_energy": [0.75, 0.53],
-    "sun": {"dawn": "ffdfaf", "day": "ffe8b4", "dusk": "ffa471", "night": "96bff9"},
+    "ambient": ["aed2d6", "7789ba"],
+    "ambient_energy": [0.704, 0.553],
+    "sun": {"dawn": "ffe1b2", "day": "ffebb9", "dusk": "ffae7c", "night": "97bef0"},
     "sun_angle": {"dawn": [-21, -55], "day": [-44, -39], "dusk": [-27, 52], "night": [-40, -60]},
-    "sun_energy": {"dawn": 1.2, "day": 1.46, "dusk": 1.25, "night": 0.5, "midnight": 0.33},
+    "sun_energy": {"dawn": 0.99, "day": 1.176, "dusk": 1.031, "night": 0.433, "midnight": 0.286},
     "carried": {"color": "ffe1ad", "range": 5.4, "attenuation": 1.38, "day": 0, "night": 0.8},
     "fog": {"color": ["d4e2c3", "3f4370"], "depth": [44, 60], "depth_density": 0.89},
     "areas": [
-      {"rect": [960, 420, 1600, 701], "sky": ["d4cd94", "232841"], "ambient": ["a2bedb", "9391bb"], "sun": ["ffdb8b", "9cd8ff"], "sun_energy": [1.58, 0.49]},
-      {"rect": [0, 700, 1664, 1125], "sky": ["9cd3ca", "365a63"], "ambient": ["88c5c9", "758ed9"], "ambient_energy": [0.64, 0.49], "sun": ["ffeeab", "94d9f9"], "sun_energy": {"day": 1.5, "night": 0.77, "midnight": 0.45}, "sun_angle": {"day": [-55, -47], "night": [-50, -47]}, "fog": {"color": ["9cd3ca", "365a63"], "depth": [39, 56], "depth_density": 0.88}},
-      {"rect": [0, 1150, 520, 1740], "sky": ["558a8b", "272745"], "ambient": ["a1b3ca", "a2a2ed"], "ambient_energy": [0.76, 0.58], "sun": ["ffe5bc", "94d9f9"], "sun_energy": {"day": 1.79, "night": 0.77, "midnight": 0.45}, "sun_angle": {"day": [-39, 63], "night": [-50, 35]}, "fog": {"color": ["558a8b", "272745"], "depth": [39, 56], "depth_density": 0.88}},
-      {"rect": [523, 1150, 1110, 1740], "sky": ["97a687", "152b35"], "ambient": ["9da8ca", "5c9baf"], "ambient_energy": [0.65, 0.49], "sun": ["ffd896", "94d9f9"], "sun_energy": {"day": 1.66, "night": 0.77, "midnight": 0.45}, "sun_angle": {"day": [-51, -56], "night": [-50, -68]}, "fog": {"color": ["97a687", "152b35"], "depth": [39, 56], "depth_density": 0.88}},
-      {"rect": [1110, 1150, 1664, 1740], "sky": ["6a98a3", "112838"], "ambient": ["8dacc4", "8494e5"], "ambient_energy": [0.82, 0.56], "sun": ["d5ecff", "94d9f9"], "sun_energy": {"day": 1.52, "night": 0.77, "midnight": 0.45}, "sun_angle": {"day": [-49, 22], "night": [-50, 62]}, "fog": {"color": ["6a98a3", "112838"], "depth": [39, 56], "depth_density": 0.88}},
-      {"rect": [0, 1740, 1664, 2368], "sky": ["629b9a", "123447"], "ambient": ["88bbb5", "72b3bf"], "ambient_energy": [0.56, 0.49], "sun": ["fff1b4", "94d9f9"], "sun_energy": {"day": 2.05, "night": 0.77, "midnight": 0.45}, "sun_angle": {"day": [-55, -26], "night": [-50, -26]}, "fog": {"color": ["629b9a", "123447"], "depth": [39, 56], "depth_density": 0.88}}
+      {"rect": [960, 420, 1600, 701], "sky": ["d4cd94", "232841"], "ambient": ["a6c1d6", "8d93b5"], "sun": ["ffe098", "9cd2f7"], "sun_energy": [1.273, 0.424]},
+      {"rect": [0, 700, 1664, 1125], "sky": ["9cd3ca", "365a63"], "ambient": ["92c7c8", "7690cc"], "ambient_energy": [0.601, 0.511], "sun": ["ffefb1", "96d2f2"], "sun_energy": {"day": 1.208, "night": 0.667, "midnight": 0.39}, "sun_angle": {"day": [-55, -47], "night": [-50, -47]}, "fog": {"color": ["9cd3ca", "365a63"], "depth": [39, 56], "depth_density": 0.88}},
+      {"rect": [0, 1150, 520, 1740], "sky": ["558a8b", "272745"], "ambient": ["a5b9c9", "99a0dc"], "ambient_energy": [0.713, 0.605], "sun": ["ffe8be", "96d2f2"], "sun_energy": {"day": 1.442, "night": 0.667, "midnight": 0.39}, "sun_angle": {"day": [-39, 63], "night": [-50, 35]}, "fog": {"color": ["558a8b", "272745"], "depth": [39, 56], "depth_density": 0.88}},
+      {"rect": [523, 1150, 1110, 1740], "sky": ["97a687", "152b35"], "ambient": ["a2b0c9", "629bac"], "ambient_energy": [0.61, 0.511], "sun": ["ffdea0", "96d2f2"], "sun_energy": {"day": 1.337, "night": 0.667, "midnight": 0.39}, "sun_angle": {"day": [-51, -56], "night": [-50, -68]}, "fog": {"color": ["97a687", "152b35"], "depth": [39, 56], "depth_density": 0.88}},
+      {"rect": [1110, 1150, 1664, 1740], "sky": ["6a98a3", "112838"], "ambient": ["96b3c4", "8195d6"], "ambient_energy": [0.77, 0.584], "sun": ["deedf2", "96d2f2"], "sun_energy": {"day": 1.224, "night": 0.667, "midnight": 0.39}, "sun_angle": {"day": [-49, 22], "night": [-50, 62]}, "fog": {"color": ["6a98a3", "112838"], "depth": [39, 56], "depth_density": 0.88}},
+      {"rect": [0, 1740, 1664, 2368], "sky": ["629b9a", "123447"], "ambient": ["92bfb8", "73adb8"], "ambient_energy": [0.526, 0.511], "sun": ["fff1b8", "96d2f2"], "sun_energy": {"day": 1.651, "night": 0.667, "midnight": 0.39}, "sun_angle": {"day": [-55, -26], "night": [-50, -26]}, "fog": {"color": ["629b9a", "123447"], "depth": [39, 56], "depth_density": 0.88}}
     ]
   },
   "cliffs": {
@@ -122,9 +124,9 @@
   },
   "props": [
     {"kind": "gateway", "at": [240, 51], "size": [192, 48], "wicket": true, "height": 3.38, "roof": "35535d", "timber": "6e3424", "posts": "943c25", "lantern": "ffad54:glow", "occludes": true, "note": "park/moondoor.c: 湘园南侧的木制小门"},
-    {"kind": "glow", "at": [161, 74], "size": [16, 16], "color": "ff9e43", "height": 2.22, "day": 0.49, "night": 2.85, "range": 5.4},
+    {"wet_streak": false, "kind": "glow", "at": [161, 74], "size": [16, 16], "color": "ff9e43", "height": 2.22, "day": 0.49, "night": 2.85, "range": 5.4},
     {"kind": "cave_mouth", "at": [1362, 576], "size": [154, 62], "height": 2.92, "rotation": -90, "hewn": true, "slime": "d2b348", "colors": ["404957", "617075", "495d62", "4c525e", "526267"], "occludes": true, "note": "sanyen/tunnel.c: a hand-cut passage with traces of sulphur"},
-    {"kind": "glow", "at": [1291, 575], "size": [16, 16], "color": "ff9847", "height": 1.25, "day": 1.08, "night": 2.7, "range": 4.92},
+    {"wet_streak": false, "kind": "glow", "at": [1291, 575], "size": [16, 16], "color": "ff9847", "height": 1.25, "day": 1.08, "night": 2.7, "range": 4.92},
     {"kind": "far_peak", "at": [478, -104], "size": [507, 507], "height": 11, "atlas": false, "haze": true, "colors": ["527377", "65857b", "90a392"]},
     {"kind": "far_peak", "at": [892, -166], "size": [595, 595], "height": 17, "atlas": false, "haze": true, "colors": ["527377", "65857b", "90a392"]},
     {"kind": "far_peak", "at": [1192, -264], "size": [643, 643], "height": 20, "atlas": false, "haze": true, "colors": ["527377", "65857b", "90a392"]},
@@ -204,15 +206,15 @@
     {"kind": "leaf_drift", "at": [814, 1358], "size": [118, 78], "colors": ["ceac4b", "ab6932", "c48832", "e2b962"], "rotation": -26},
     {"kind": "leaf_drift", "at": [1431, 1495], "size": [118, 78], "colors": ["ceac4b", "ab6932", "c48832", "e2b962"], "rotation": 31},
     {"kind": "leaf_drift", "at": [740, 2157], "size": [118, 78], "colors": ["ceac4b", "ab6932", "c48832", "e2b962"], "rotation": -20},
-    {"kind": "glow", "at": [235, 223], "size": [16, 16], "color": "a1c8ff", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
-    {"kind": "glow", "at": [547, 294], "size": [16, 16], "color": "89c4ef", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
-    {"kind": "glow", "at": [796, 322], "size": [16, 16], "color": "91dbfc", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
-    {"kind": "glow", "at": [1166, 299], "size": [16, 16], "color": "ffefb1", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
-    {"kind": "glow", "at": [1184, 868], "size": [16, 16], "color": "84d6e6", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
-    {"kind": "glow", "at": [224, 1460], "size": [16, 16], "color": "a8c1f7", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
-    {"kind": "glow", "at": [818, 1391], "size": [16, 16], "color": "ffd999", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
-    {"kind": "glow", "at": [1361, 1431], "size": [16, 16], "color": "84e4f0", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
-    {"kind": "glow", "at": [816, 2128], "size": [16, 16], "color": "9bf2db", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
+    {"wet_streak": false, "kind": "glow", "at": [235, 223], "size": [16, 16], "color": "a1c8ff", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
+    {"wet_streak": false, "kind": "glow", "at": [547, 294], "size": [16, 16], "color": "89c4ef", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
+    {"wet_streak": false, "kind": "glow", "at": [796, 322], "size": [16, 16], "color": "91dbfc", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
+    {"wet_streak": false, "kind": "glow", "at": [1166, 299], "size": [16, 16], "color": "ffefb1", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
+    {"wet_streak": false, "kind": "glow", "at": [1184, 868], "size": [16, 16], "color": "84d6e6", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
+    {"wet_streak": false, "kind": "glow", "at": [224, 1460], "size": [16, 16], "color": "a8c1f7", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
+    {"wet_streak": false, "kind": "glow", "at": [818, 1391], "size": [16, 16], "color": "ffd999", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
+    {"wet_streak": false, "kind": "glow", "at": [1361, 1431], "size": [16, 16], "color": "84e4f0", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
+    {"wet_streak": false, "kind": "glow", "at": [816, 2128], "size": [16, 16], "color": "9bf2db", "height": 2.91, "day": 0.15, "night": 1.32, "range": 6.58},
     {"kind": "ferns", "at": [1263, 717], "size": [49, 31], "scale": 1.1, "count": 5},
     {"kind": "rock_pile", "at": [1410, 774], "size": [85, 77], "colors": ["456056", "586d6e", "52705d"], "count": 6}
   ],
@@ -279,7 +281,7 @@
   "canopy_light": {
     "mist": "aadbd1",
     "height": 10.1,
-    "haze": 0.075,
+    "haze": 0.026,
     "openings": [
       [249, 213, 73, 0.92],
       [509, 277, 63, 1.02],

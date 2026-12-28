@@ -1,5 +1,5 @@
 {
-  "finish": {"style": "rough", "wear": 0.394, "wet_shine": 0.43},
+  "finish": {"style": "rough", "wear": 0.394, "wet_shine": 0.43, "open_air": ["imperial.guard_yard"], "shelters": ["gallery_eaves"]},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,

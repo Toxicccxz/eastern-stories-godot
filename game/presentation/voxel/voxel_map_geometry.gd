@@ -205,6 +205,11 @@ func breathe(now: bool = false) -> void:
 	await next_slice
 	_slice_ends = Time.get_ticks_usec() + slice_usec
 
+func _shelter_room(rect: Rect2) -> void:
+	var span := rect.size / UNIT
+	rain_shelters.append(AABB(point(rect.position, -1.0), Vector3(span.x, wall_height + 1.35, span.y)))
+
+
 func make(map: WorldMapController, layout: Dictionary) -> void:
 	for node: Node in map.find_children("*","Area2D",true,false):
 		if node is WorldPhysicalZoneArea2D or node is WorldPassageArea2D:
@@ -219,8 +224,16 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		finish = VoxelMapFinish.new(map, _finish_config)
 		if layout.get("courtyard", false):
 			open_air = VoxelWeather.courts(map, _finish_config)
+			# Some roof openings occupy just part of a hall or lie between
+			# rooms. Use the existing terrace or light well's paving bounds.
+			for patch: Dictionary in layout.get("reshape", []):
+				if patch.get("open_air", false):
+					var rect: Array = patch["rect"]
+					var corner := Vector2(rect[0], rect[1]) / UNIT
+					open_air.append(Rect2(corner, Vector2(rect[2], rect[3]) / UNIT - corner))
 		if _finish_config.has("shelters"):
 			rain_shelters = VoxelWeather.roof_boxes(layout.get("props", []), _finish_config["shelters"], map.get_node_or_null("Furnishings"))
+	rain_shelters.append_array(VoxelWeather.dry_boxes(layout.get("dry", [])))
 	shapes.spatial_cell_size = 6.0 if indoor else 12.0
 	flora = layout.get("flora", {})
 	tree_shapes.palettes = flora.get("crown_colors",{})
@@ -246,6 +259,10 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	surfaces = layout.get("surfaces", {})
 	wall_looks = layout.get("wall_looks", [])
 	wall_height = float(layout.get("wall_height", 3.2))
+	# A roofed room inside an outdoor map uses its physical zone, including
+	# where the camera has cut the walls low.
+	for id: String in _finish_config.get("roofed_zones", []):
+		_shelter_room(map.physical_zone(StringName(id)).global_rect())
 	# Use the same room outline for the masonry, the lifted roof and the
 	# ground beneath it. The rain mask is laid before any wall cells are drawn.
 	for look: Dictionary in wall_looks:
@@ -253,8 +270,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		var rect := Rect2(r[0], r[1], r[2]-r[0], r[3]-r[1])
 		_wall_rects.append(rect)
 		if finish != null and layout.get("cutaway_rooms", false) and look.has("tile_roof"):
-			var span := rect.size / UNIT
-			rain_shelters.append(AABB(point(rect.position, -1.0), Vector3(span.x, wall_height + 1.35, span.y)))
+			_shelter_room(rect)
 	edge_config = layout.get("edge", {})
 	ground_styles = layout.get("ground", {})
 	water_config = layout.get("water", {})
@@ -326,6 +342,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	ground = VoxelGround.new()
 	ground.bank_shine = float(_finish_config.get("bank_shine", 1.0))
 	waterside.bank_shine = ground.bank_shine
+	wilds.bank_shine = ground.bank_shine
 	ground.parent = self
 	set_meta("flat",true)
 	if not indoor or not open_air.is_empty() or (layout.get("courtyard",false) and layout.get("sunbreaks",{}).get("stone_wear",0.0)>0.0):
@@ -505,7 +522,9 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	if leaf_fall != null:
 		leaf_fall.finish(200 if GraphicsQuality.level == GraphicsQuality.Value.LOW else 600)
 	if outside != null:
-		if finish != null and _finish_config["style"] != "clear":
+		# Over a cave lip, a cloud sea or an elemental sky, retain the
+		# authored backdrop instead of adding a second warm veil.
+		if finish != null and _finish_config["style"] != "clear" and not _finish_config.get("keep_sky", false):
 			outside.soften()
 		outside.lower(lowest)
 	set_view_side(false)

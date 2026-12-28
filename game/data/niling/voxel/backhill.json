@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.423, "haze_scale": 0.147, "wet_shine": 0.144, "water_shine": 0.236, "keep_sky": true, "ink_strength": 0.598, "paving_only": true},
   "indoor": false,
   "camera_size": 13.55,
   "detailed_people": true,
@@ -6,10 +7,10 @@
   "outside": "mist",
   "note": "native:niling/cliff_path and cliff. Black brick to the west, open air to the north and east. The rope and torn standard are tied to the original furnishings. No lanterns along this way out.",
   "light": {
-    "ambient": {"dawn": "b6a8c5", "day": "adc8dc", "dusk": "9696bd", "night": "7999cc", "midnight": "5770a2"},
-    "ambient_energy": {"dawn": 1.04, "day": 1.0, "dusk": 0.9, "night": 0.96, "midnight": 0.56},
-    "sun": {"dawn": "ffb471", "day": "ffe6bd", "dusk": "ff9359", "night": "99cfff", "midnight": "789cea"},
-    "sun_energy": {"dawn": 1.53, "day": 1.65, "dusk": 1.42, "night": 0.97, "midnight": 0.6},
+    "ambient": {"dawn": "b4aac4", "day": "acc6d8", "dusk": "989abd", "night": "7b98c7", "midnight": "5d75a3"},
+    "ambient_energy": {"dawn": 0.926, "day": 0.878, "dusk": 0.801, "night": 0.901, "midnight": 0.526},
+    "sun": {"dawn": "fab97d", "day": "f9e4bf", "dusk": "fa9c68", "night": "9bccf8", "midnight": "7fa0e6"},
+    "sun_energy": {"dawn": 1.225, "day": 1.285, "dusk": 1.137, "night": 0.852, "midnight": 0.527},
     "sun_angle": {"dawn": [-22, 44], "day": [-36, 48], "dusk": [-25, 67], "night": [-43, -55], "midnight": [-52, -36]},
     "sky": {"dawn": "f9b681", "day": "8daeba", "dusk": "ce8171", "night": "173252", "midnight": "0d192f"},
     "fog": {
@@ -20,7 +21,7 @@
       "height_density": 0.23
     },
     "white": 2.62,
-    "bloom": {"intensity": 0.78, "strength": 0.8, "threshold": 0.86, "bloom": 0.024},
+    "bloom": {"intensity": 0.531, "strength": 0.8, "threshold": 0.941, "bloom": 0.012},
     "carried": {"color": "ffac62", "range": 4.9, "attenuation": 1.14, "day": 0, "night": 1.48}
   },
   "edge": {
@@ -62,7 +63,7 @@
   },
   "ground_tints": {"bank": "463939", "mud": "413e4c", "chips": ["645854", "716456", "383947"], "dust": "746250", "grit": "979082"},
   "sunbreaks": {"rect": [-140,-240,920,1416], "axis": [-0.76,0.37], "shade": "2a3448", "flecks": 0.38, "amount": 0.5, "stone_wear": 0.49},
-  "canopy_light": {"mist": "ffdfaa", "height": 8.2, "haze": 0.079, "openings": [[327,868,85,0.82], [342,525,93,0.9], [353,194,105,1.0]]},
+  "canopy_light": {"mist": "ffdfaa", "height": 8.2, "haze": 0.023, "openings": [[327,868,85,0.82], [342,525,93,0.9], [353,194,105,1.0]]},
   "flora": {
     "grass_density": 0.47, "grass_colors": ["4d6438","8c7c3d","717937","a98349","586639"],
     "density": {"rock": 0.11, "boundary": 0.22, "street": 0.02},
@@ -85,8 +86,8 @@
     {"kind": "perching_crow", "at": [176, 626], "elevation": 3.22, "heading": -29, "flight_radius": 6.8},
     {"kind": "perching_crow", "at": [176, 295], "elevation": 3.22, "heading": 31, "flight_radius": 6.85},
     {"kind": "perching_crow", "at": [435, 209], "heading": -14, "flight_radius": 4.4},
-    {"kind": "glow", "at": [360, 182], "height": 2.6, "color": "9cddf6", "day": 0.31, "night": 0.85, "range": 4.25},
-    {"kind": "glow", "at": [344, 938], "height": 1.4, "color": "ff9439", "day": 0.81, "night": 2.02, "range": 4.55},
+    {"wet_streak": false, "kind": "glow", "at": [360, 182], "height": 2.6, "color": "9cddf6", "day": 0.31, "night": 0.85, "range": 4.25},
+    {"wet_streak": false, "kind": "glow", "at": [344, 938], "height": 1.4, "color": "ff9439", "day": 0.81, "night": 2.02, "range": 4.55},
     {"kind": "tree", "at": [507, 724], "size": [16, 16], "species": "mountain_pine", "scale": 0.71, "layered": true, "variant": 5, "elevation": -1.98, "occludes": true, "colors": ["142c32", "1d4141", "2d5551", "426c57", "879c60", "abb96c"]},
     {"kind": "tree", "at": [523, 353], "size": [16, 16], "species": "bare", "scale": 0.82, "variant": 8, "elevation": -2.08, "occludes": true, "height": 3.7},
     {"kind": "tree", "at": [141, 510], "size": [16, 16], "species": "mountain_pine", "scale": 1.2, "layered": true, "variant": 3, "occludes": true, "colors": ["142c32", "1d4141", "2d5551", "426c57", "879c60", "abb96c"]},

@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.649, "haze_scale": 0.173, "wet_shine": 0.123, "water_shine": 0.204, "bank_shine": 0.212, "keep_sky": true, "ink_strength": 0.653, "lamp_scale": 0.894, "paving_only": true, "dust": {"sources": ["skiff", "lumber", "fishing_net"], "color": "554032", "amount": 0.268}},
   "indoor": false,
   "cutaway_rooms": true,
   "camera_size": 16.1,
@@ -17,11 +18,11 @@
   "light": {
     "fog": {"color": ["95aeba", "1d344e"], "depth": [41, 90], "depth_density": 0.23},
     "white": 1.22,
-    "ambient": ["92b6d4", "6596cf"],
-    "ambient_energy": [0.64, 0.67],
-    "sun": ["bbcddd", "87beff"],
-    "sun_energy": [0.46, 0.34],
-    "bloom": {"threshold": 0.92, "intensity": 0.73, "strength": 1.04, "bloom": 0.02},
+    "ambient": ["96b5d0", "6995c8"],
+    "ambient_energy": [0.626, 0.651],
+    "sun": ["c1cdd5", "89bbf8"],
+    "sun_energy": [0.404, 0.297],
+    "bloom": {"threshold": 0.941, "intensity": 0.531, "strength": 0.848, "bloom": 0.012},
     "carried": {"color": "ffcd8a", "day": 0, "night": 0.35, "range": 3.9}
   },
   "ground": {
@@ -59,7 +60,7 @@
     {"kind": "rock_pile", "at": [352, -112], "size": [96, 64], "count": 4, "colors": ["3e3a36", "4a4440", "36322e"]},
     {"kind": "rock_pile", "at": [208, -80], "size": [96, 48], "count": 5, "colors": ["4a4844", "56534e", "3e3c38"]},
     {"kind": "dead_log", "at": [704, 192], "size": [96, 24], "colors": ["5a4a3a", "4a3c2e", "3e3226"], "note": "driftwood thrown up by the last storm"},
-    {"kind": "light_shaft", "at": [255, 84], "size": [68, 130], "height": 2.1, "soft": true, "rays": 4, "day": 0.5, "night": 0.68, "range": 5.4, "color": "87ceff", "light": "8bc6fa", "haze": [0.046, 0.062], "floor_patch": false},
+    {"kind": "light_shaft", "at": [255, 84], "size": [68, 130], "height": 2.1, "soft": true, "rays": 4, "day": 0.397, "night": 0.483, "range": 5.4, "color": "87ceff", "light": "8bc6fa", "haze": [0.024, 0.015], "floor_patch": false},
     {"kind": "glow", "at": [460, 206], "height": 1.5, "day": 0.49, "night": 0.77, "range": 4.8, "color": "7ac4ed"},
     {"kind": "far_ground", "at": [244, -128], "size": [2048, 1024], "elevation": -0.12, "colors": ["292a2c"], "trees": 0, "atlas": false}
   ]

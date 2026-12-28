@@ -1,5 +1,5 @@
 {
-  "finish": {"style": "clear", "wear": 0.081, "wet_shine": 0.215, "open_air": ["choyin.yamen_yard"], "water_shine": 0.32},
+  "finish": {"style": "clear", "wear": 0.081, "wet_shine": 0.215, "open_air": ["choyin.yamen_yard"], "water_shine": 0.32, "shelters": ["pavilion"]},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,

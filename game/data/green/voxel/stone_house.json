@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.068, "lamp_scale": 0.932, "dust": {"sources": ["incense_burner"], "color": "766452", "amount": 0.122}},
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
@@ -20,10 +21,11 @@
     {"rect": [64, -576, 752, -32], "style": "rock", "colors": ["455061", "555f5f", "495661", "586568", "57686b"], "seam": "2a353e"}
   ],
   "light": {
-    "ambient": ["b2c4c2", "7a94af"],
-    "ambient_energy": [0.435, 0.397],
-    "sun": ["f8e8cf", "8ab5db"],
-    "sun_energy": [0.31, 0.16],
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
+    "ambient": ["b4c6c6", "7d96b1"],
+    "ambient_energy": [0.415, 0.392],
+    "sun": ["f9e9cf", "90b8dc"],
+    "sun_energy": [0.289, 0.152],
     "sun_angle": {"dawn": [-26, -52], "day": [-47, 54], "dusk": [-18, 50], "night": [-39, -46]},
     "carried": {"color": "ffda9e", "range": 4.42, "day": 0.115, "night": 0.51}
   },

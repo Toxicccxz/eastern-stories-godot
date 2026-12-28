@@ -6,6 +6,7 @@ render_mode depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 uniform vec3 deep_ice : source_color;
 uniform vec3 clear_ice : source_color;
 uniform vec3 frost : source_color;
+uniform float bank_shine = 1.0;
 
 // The gap between the two nearest inclusions narrows to zero along
 // a fracture. Bend the fault lines through uneven layers of clear ice.
@@ -64,8 +65,10 @@ void fragment() {
 	vec2 tilt = vec2(silk, mist) - 0.5 + (grain - 0.5) * detail * 0.32;
 	NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * vec3(tilt.x, 0.0, tilt.y) * 0.13);
 	ALBEDO = ice;
-	ROUGHNESS = 0.29 + rime * 0.35 + 0.12 * silk;
-	SPECULAR = 0.38;
+	// Mute the broad reflection. Light passing through the lake and the
+	// fine, white fractures still read through the ice.
+	ROUGHNESS = mix(0.53, 0.29, bank_shine) + rime * 0.35 + 0.12 * silk;
+	SPECULAR = 0.38 * bank_shine;
 	EMISSION = clear_ice * (0.075 + light_band * (0.025 + 0.09 * depth)) +
-			frost * (0.34 * spark + 0.07 * split * fissure);
+			frost * (0.34 * spark * bank_shine + 0.07 * split * fissure);
 }

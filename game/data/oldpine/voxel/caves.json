@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.471, "haze_scale": 0.261, "bank_shine": 0.344, "keep_sky": true, "ink_strength": 0.691, "lamp_scale": 0.891},
   "indoor": false,
   "outside": "mist",
   "camera_size": 10.85,
@@ -12,13 +13,13 @@
   },
   "light": {
     "sky": ["0f131b", "080b12"],
-    "ambient": ["8b9ca5", "7185a2"],
-    "ambient_energy": [0.66, 0.55],
-    "sun": ["c0cbd1", "a8c4df"],
-    "sun_energy": [0.31, 0.25],
+    "ambient": ["8f9fa8", "7387a3"],
+    "ambient_energy": [0.641, 0.536],
+    "sun": ["c3cdd1", "a8c3dd"],
+    "sun_energy": [0.301, 0.246],
     "sun_angle": {"day": [-58, 68], "dawn": [-49, 57], "dusk": [-38, -53], "night": [-52, 51], "midnight": [-48, 59]},
     "carried": {"color": "ffd6a6", "range": 5.95, "day": 1.29, "night": 1.45, "attenuation": 0.95},
-    "bloom": {"intensity": 0.92, "strength": 1.01, "threshold": 0.9, "bloom": 0.012}
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012}
   },
   "cliffs": {
     "low": 0.97,
@@ -82,13 +83,13 @@
   },
   "props": [
     {"kind": "carved_wall", "at": [888, 296], "size": [168, 8], "from": 0.63, "rows": 5, "note": "cave5.c: 石壁上有一些用利剑雕刻的字", "incisions": ["605f54", "272727", "cbaa7a"]},
-    {"kind": "light_shaft", "at": [1038, 408], "size": [68, 125], "height": 2.72, "rotation": -90, "color": "b9e6f5", "light": "b9e6f5", "haze": [0.075, 0.033], "soft": true, "rays": 5, "floor_patch": false, "day": 2.18, "night": 0.83, "range": 7.43},
+    {"kind": "light_shaft", "at": [1038, 408], "size": [68, 125], "height": 2.72, "rotation": -90, "color": "b9e6f5", "light": "b9e6f5", "haze": [0.034, 0.015], "soft": true, "rays": 5, "floor_patch": false, "day": 1.729, "night": 0.59, "range": 7.43},
     {"kind": "glow", "at": [972, 395], "height": 1.65, "color": "88cdda", "range": 5.68, "day": 1.42, "night": 0.96},
     {"kind": "glow", "at": [854, 337], "height": 2.08, "color": "f0c381", "range": 3.94, "day": 1.39, "night": 0.97},
     {"kind": "glow", "at": [881, 473], "height": 1.16, "color": "b0c1be", "range": 3.49, "day": 0.7, "night": 0.59},
-    {"kind": "light_shaft", "at": [68, 43], "size": [43, 56], "height": 2.51, "rotation": 8, "color": "aed4f1", "light": "aed4f1", "haze": [0.045, 0.023], "soft": true, "rays": 5, "floor_patch": false, "day": 1.03, "night": 0.53, "range": 4.44},
-    {"kind": "light_shaft", "at": [291, 43], "size": [43, 56], "height": 2.51, "rotation": 8, "color": "aed4f1", "light": "aed4f1", "haze": [0.045, 0.023], "soft": true, "rays": 5, "floor_patch": false, "day": 1.03, "night": 0.53, "range": 4.44},
-    {"kind": "light_shaft", "at": [626, 43], "size": [43, 56], "height": 2.51, "rotation": 8, "color": "aed4f1", "light": "aed4f1", "haze": [0.045, 0.023], "soft": true, "rays": 5, "floor_patch": false, "day": 1.03, "night": 0.53, "range": 4.44},
+    {"kind": "light_shaft", "at": [68, 43], "size": [43, 56], "height": 2.51, "rotation": 8, "color": "aed4f1", "light": "aed4f1", "haze": [0.024, 0.012], "soft": true, "rays": 5, "floor_patch": false, "day": 0.817, "night": 0.377, "range": 4.44},
+    {"kind": "light_shaft", "at": [291, 43], "size": [43, 56], "height": 2.51, "rotation": 8, "color": "aed4f1", "light": "aed4f1", "haze": [0.024, 0.012], "soft": true, "rays": 5, "floor_patch": false, "day": 0.817, "night": 0.377, "range": 4.44},
+    {"kind": "light_shaft", "at": [626, 43], "size": [43, 56], "height": 2.51, "rotation": 8, "color": "aed4f1", "light": "aed4f1", "haze": [0.024, 0.012], "soft": true, "rays": 5, "floor_patch": false, "day": 0.817, "night": 0.377, "range": 4.44},
     {"kind": "glow", "at": [266, 366], "height": 1.74, "color": "70a6ad", "range": 4.53, "day": 0.93, "night": 0.76},
     {"kind": "glow", "at": [604, 499], "height": 1.54, "color": "d18a59", "range": 4.15, "day": 0.74, "night": 0.59},
     {"kind": "glow", "at": [131, 563], "height": 1.6, "color": "719f94", "range": 5.43, "day": 1.01, "night": 0.7},

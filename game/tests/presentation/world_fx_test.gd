@@ -83,7 +83,14 @@ func _check_rain(tree: SceneTree) -> void:
 	# a drop in front of it whose line runs on over its floor is left out, one behind it is not.
 	var roofed := VoxelWeather.new()
 	root.add_child(roofed)
-	roofed.configure("rain", false, [[0, 0, 512, 352, 3.0]])
+	var shed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/fanfang/voxel/boathouse.json"))
+	var roofs := VoxelWeather.dry_boxes(shed["dry"])
+	roofed.configure("rain", false, roofs)
+	var floor_wet := VoxelWetGround.new()
+	var floors: Dictionary[Vector2i, String] = {Vector2i(248, 152): "floor_wood", Vector2i(536, 152): "street"}
+	floor_wet.lay(floors, Callable(), [], roofs)
+	var mask := (floor_wet.material.get_shader_parameter("paved") as Texture2D).get_image()
+	check(mask.get_pixel(0, 0).g < 0.01 and mask.get_pixel(mask.get_width() - 1, 0).g > 0.99, "the storm wets the jetty but leaves the shed floor dry")
 	check(roofed._sheltered(Vector3(8.0, 1.0, 5.0)) and not roofed._sheltered(Vector3(30.0, 1.0, 5.0)) and not rain._sheltered(Vector3(8.0, 1.0, 5.0)), "under the roof: kept off; past it, and on a map with no roof: it falls")
 	check(not roofed._sheltered(Vector3(19.0, 6.0, 12.0)), "no camera given: only what is under the roof")
 	roofed.advance(fade * 2.0, 1.0, Vector3(8.0, 0.0, 5.0), Vector2.ZERO, Vector3(-0.53, -0.65, -0.53))

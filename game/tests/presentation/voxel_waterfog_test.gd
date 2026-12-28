@@ -260,7 +260,13 @@ func _check_interior(map: WorldMapController) -> void:
 		if node is Chimes.Strand:
 			bells += (node as Chimes.Strand).multimesh.instance_count
 	_check(bells > 0, "wind bells hang from the eaves")
+	var rain := VoxelWeather.new()
+	rain.open_air = view.geometry.open_air
 	if map.map_id() == &"waterfog.pavilion":
+		_check(view.geometry.open_air.size() == 3, "rain reaches both light wells and the kitchen court")
+		for zone: StringName in [&"waterfog.entrance", &"waterfog.guildhall", &"waterfog.kitchen"]:
+			_check(rain._sheltered(VoxelMapGeometry.point(map.physical_zone(zone).global_rect().get_center())),
+				"the carpet and stove stay dry at %s" % zone)
 		var crests: Array[String] = []
 		var scrawl: bool = false
 		var steamer := false
@@ -277,6 +283,11 @@ func _check_interior(map: WorldMapController) -> void:
 		for kind: String in ["grand_chair", "long_bed", "kang", "camellia_bed", "balustrade", "firewood", "cauldron", "sign", "stairs", "column"]:
 			_check(kind in kinds, "the ground floor has its %s" % kind)
 	else:
+		var courts := view.geometry.open_air
+		var hall := map.physical_zone(&"waterfog.forehall").global_rect().get_center()
+		_check(courts.size() == 1 and rain._sheltered(VoxelMapGeometry.point(hall))
+				and not rain._sheltered(VoxelMapGeometry.point(courts[0].get_center() * VoxelMapGeometry.UNIT)),
+			"only the white southern terrace takes rain, the hall shares its zone but stays dry")
 		var channels := 0
 		for node: Node in map.get_node("Furnishings").get_children():
 			var look: Dictionary = node.get_meta("look")
@@ -286,6 +297,7 @@ func _check_interior(map: WorldMapController) -> void:
 			"聆啸厅's five wind-worn stones reveal a walker behind them (forehall.c)")
 		for kind: String in ["drop", "balustrade", "closed_door", "column", "stairwell"]:
 			_check(kind in kinds, "the upper floor has its %s" % kind)
+	rain.free()
 
 
 ## Each stretch of the way between neighbouring rooms, with a body standing anywhere on it, can

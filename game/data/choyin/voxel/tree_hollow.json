@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.496, "haze_scale": 0.22, "bank_shine": 0.352, "keep_sky": true, "ink_strength": 0.668, "lamp_scale": 0.941},
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
@@ -21,14 +22,15 @@
     }
   },
   "light": {
-    "ambient": ["7d8894", "617094"],
-    "ambient_energy": [0.41, 0.34],
-    "sun": ["dbcca6", "9ec3e6"],
-    "sun_energy": [0.14, 0.11],
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
+    "ambient": ["84909b", "677697"],
+    "ambient_energy": [0.397, 0.354],
+    "sun": ["daceac", "a0c2e2"],
+    "sun_energy": [0.136, 0.104],
     "carried": {"color": "ffbe6b", "day": 1.27, "night": 1.53, "range": 5.84, "attenuation": 1.11}
   },
   "props": [
-    {"kind": "light_shaft", "at": [446, 428], "size": [93, 94], "height": 3.59, "rays": 8, "light": "ffe1a6", "day": 2.28, "night": 0.56, "note": "tomb1.c: the hole above", "rotation": -99, "range": 6, "soft": true, "color": "ffe5b5", "haze": [0.18, 0.053], "floor_patch": false},
+    {"kind": "light_shaft", "at": [446, 428], "size": [93, 94], "height": 3.59, "rays": 8, "light": "ffe1a6", "day": 1.808, "night": 0.398, "note": "tomb1.c: the hole above", "rotation": -99, "range": 6, "soft": true, "color": "ffe5b5", "haze": [0.034, 0.015], "floor_patch": false},
     {"kind": "vines", "at": [500, 300], "size": [48, 16], "rotation": 90, "height": 3.4, "count": 4, "length": [1.5, 2.8], "colors": ["5a4a3a", "6a5a46"], "stem": "4a3a2a", "note": "roots hanging from the rim"},
     {"kind": "vines", "at": [300, 500], "size": [48, 16], "height": 3.4, "count": 4, "length": [1.2, 2.4], "colors": ["5a4a3a", "6a5a46"], "stem": "4a3a2a"},
     {"kind": "mushrooms", "at": [300, 460], "size": [40, 24], "count": 4, "caps": true, "colors": ["89382d", "944129", "d47638"]},

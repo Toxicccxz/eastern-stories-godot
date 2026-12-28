@@ -1,17 +1,6 @@
 #include "contact.gdshaderinc"
 
 uniform vec4 settled_dust : source_color = vec4(0.0);
-uniform vec3 district_wear = vec3(0.0);
-
-float style_share(int style, vec3 weights) {
-	float share = map_style == style ? district_base(weights) : 0.0;
-	for (int i = 0; i < 3; i++) {
-		if (district_styles[i] == style) {
-			share += weights[i];
-		}
-	}
-	return share;
-}
 
 // Dry residue on top of the authored colour and dress_flag relief. It gathers
 // in sheltered spots and recedes in the rain. Never move a seam or cut a stone.

@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.533, "haze_scale": 0.293, "bank_shine": 0.368, "keep_sky": true, "ink_strength": 0.82},
   "indoor": true,
   "palette": {"footing": ["262834", "36373a", "404044", "55504e"]},
   "outside": "mist",
@@ -13,17 +14,17 @@
   },
   "light": {
     "sky": ["292738", "121021"],
-    "ambient": ["94adc4", "8198b5"],
-    "ambient_energy": [0.61, 0.52],
-    "sun": ["b5d2d3", "82aac3"],
-    "sun_energy": [0.41, 0.23],
+    "ambient": ["97afc3", "8197b3"],
+    "ambient_energy": [0.577, 0.51],
+    "sun": ["bad3d2", "88adc5"],
+    "sun_energy": [0.379, 0.222],
     "sun_angle": {"day": [-46, -71], "night": [-42, 62]},
     "carried": {"color": "ffcf8b", "day": 1.25, "night": 1.58, "range": 5.82, "attenuation": 0.91},
-    "bloom": {"intensity": 0.82, "strength": 0.8, "threshold": 0.93, "bloom": 0.014}
+    "bloom": {"intensity": 0.531, "strength": 0.8, "threshold": 0.941, "bloom": 0.012}
   },
   "props": [
-    {"kind": "light_shaft", "at": [453, 4], "size": [101, 109], "height": 4.5, "soft": true, "rotation": -90, "day": 2.92, "night": 0.98, "light": "bce9f0", "color": "ccf2ee", "haze": [0.067, 0.028], "rays": 5, "range": 8.9, "floor_patch": false},
-    {"kind": "light_shaft", "at": [-457, -7], "size": [90, 117], "height": 4.21, "soft": true, "rotation": 90, "day": 2.68, "night": 0.49, "light": "ffdb9c", "color": "ffdf9e", "haze": [0.057, 0.017], "rays": 4, "range": 8.3, "floor_patch": false},
+    {"kind": "light_shaft", "at": [453, 4], "size": [101, 109], "height": 4.5, "soft": true, "rotation": -90, "day": 2.316, "night": 0.697, "light": "bce9f0", "color": "ccf2ee", "haze": [0.034, 0.015], "rays": 5, "range": 8.9, "floor_patch": false},
+    {"kind": "light_shaft", "at": [-457, -7], "size": [90, 117], "height": 4.21, "soft": true, "rotation": 90, "day": 2.125, "night": 0.348, "light": "ffdb9c", "color": "ffdf9e", "haze": [0.03, 0.009], "rays": 4, "range": 8.3, "floor_patch": false},
     {"kind": "vines", "at": [457, -171], "size": [102, 20], "height": 4.33, "length": [0.65, 2.3], "count": 7, "colors": ["355c49", "55815a", "7f8651"]},
     {"kind": "ferns", "at": [447, -110], "size": [127, 21], "count": 6, "scale": 0.87},
     {"kind": "ferns", "at": [459, 87], "size": [51, 16], "count": 3, "scale": 0.69},

@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.654, "haze_scale": 0.626, "dust": {"sources": ["weapon_rack"], "color": "74523a", "amount": 0.259, "planks": true}},
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
@@ -20,11 +21,11 @@
   },
   "light": {
     "sky": ["322e33", "191a24"],
-    "bloom": {"threshold": 1.09, "intensity": 0.37, "strength": 0.68, "bloom": 0.022},
-    "ambient": ["c7b9b1", "9494aa"],
-    "ambient_energy": [0.47, 0.36],
-    "sun": ["ffe9c4", "bccce3"],
-    "sun_energy": [0.54, 0.19],
+    "bloom": {"threshold": 1.09, "intensity": 0.37, "strength": 0.68, "bloom": 0.012},
+    "ambient": ["bfb6b1", "8e91a3"],
+    "ambient_energy": [0.453, 0.373],
+    "sun": ["f7deb5", "aebfd8"],
+    "sun_energy": [0.466, 0.179],
     "sun_angle": {"day": [-40, -69], "night": [-52, 38]},
     "lamp_glow": 1.02,
     "carried": {"color": "ffce95", "range": 4.05, "attenuation": 1.3, "day": 0, "night": 0.31}
@@ -39,7 +40,7 @@
     {"kind": "torch", "at": [87, 288], "size": [16, 16], "rotation": 180, "sconce": "42352b", "height": 1.75, "range": 5.42, "day": 0.63, "night": 1.29, "wall_mounted": true, "light": "ffb369"},
     {"kind": "stone_door", "at": [354, 160], "wall_mounted": true, "size": [64, 16], "rotation": -90, "colors": ["37373d", "484341", "55483a"], "moss": ["6b563d", "756048"]},
     {"kind": "rough_steps", "at": [349, 160], "size": [66, 10], "rotation": -90, "count": 1, "colors": ["746454", "8f7057"]},
-    {"kind": "light_shaft", "at": [347, 160], "size": [55, 72], "rotation": -90, "height": 2.81, "rays": 2, "soft": true, "haze": [0.066, 0.009], "floor_patch": false, "color": "f1ecda", "light": "f1ecda", "day": 1.18, "night": 0.41, "range": 4.92},
+    {"kind": "light_shaft", "at": [347, 160], "size": [55, 72], "rotation": -90, "height": 2.81, "rays": 2, "soft": true, "haze": [0.034, 0.005], "floor_patch": false, "color": "f1ecda", "light": "f1ecda", "day": 0.936, "night": 0.292, "range": 4.92},
     {"kind": "cobweb", "at": [50, 46], "size": [27, 8], "rotation": -45, "height": 3.05, "color": "857968"},
     {"kind": "rug", "at": [176, 248], "size": [151, 42], "cloth": "633428", "motif": "b58048", "border": "915f37"},
     {"kind": "rubble", "at": [324, 262], "size": [46, 34], "count": 6, "colors": ["8f633b", "86583b", "694530"]},

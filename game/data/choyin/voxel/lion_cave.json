@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.421, "haze_scale": 0.084, "bank_shine": 0.38, "keep_sky": true, "ink_strength": 0.382, "lamp_scale": 1},
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
@@ -14,13 +15,13 @@
   },
   "light": {
     "sky": ["0b0818", "060613"],
-    "ambient": ["94a6e3", "819bd5"],
-    "ambient_energy": [0.19, 0.17],
-    "sun": ["abc5ec", "9fbde5"],
-    "sun_energy": [0.27, 0.23],
+    "ambient": ["96a7e0", "819ad1"],
+    "ambient_energy": [0.196, 0.186],
+    "sun": ["aec7ea", "a0bde3"],
+    "sun_energy": [0.249, 0.219],
     "sun_angle": [[-51, -46], [-51, -46]],
     "carried": {"color": "ffbe77", "range": 5.95, "day": 1.64, "night": 1.85, "attenuation": 1.12},
-    "bloom": {"intensity": 0.85, "strength": 0.92, "threshold": 0.86, "bloom": 0.06}
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012}
   },
   "props": [
     {"kind": "glow", "at": [313, 79], "size": [16, 16], "color": "ff2a1a", "day": 3.1, "night": 3.1, "range": 0.81, "height": 1.15, "flicker": 0.24, "note": "lionroom.c: 两点红光闪烁 — the beast's eyes"},
@@ -28,7 +29,7 @@
     {"kind": "bones", "at": [250, 60], "size": [56, 32], "count": 6, "rotation": 42, "colors": ["bca683", "c1a99a", "917f74"]},
     {"kind": "bones", "at": [60, 280], "size": [40, 24], "skull": false, "count": 3},
     {"kind": "tracks", "at": [193, 167], "size": [200, 120], "note": "the beast's tracks", "points": [[65, 253], [131, 205], [163, 143], [242, 125], [293, 74]], "print": "paw", "spacing": 0.54, "color": "311f2d", "wet": true},
-    {"kind": "light_shaft", "at": [47, 261], "size": [71, 85], "rotation": 126, "height": 3.95, "rays": 4, "range": 6.3, "color": "93d4ff", "light": "93d4ff", "soft": true, "day": 1.88, "night": 1.14, "haze": [0.155, 0.08], "floor_patch": false, "note": "w_street1.c: 漏出向下的洞穴 — a grey glimmer from the lion's stone above"},
+    {"kind": "light_shaft", "at": [47, 261], "size": [71, 85], "rotation": 126, "height": 3.95, "rays": 4, "range": 6.3, "color": "93d4ff", "light": "93d4ff", "soft": true, "day": 1.491, "night": 0.811, "haze": [0.034, 0.015], "floor_patch": false, "note": "w_street1.c: 漏出向下的洞穴 — a grey glimmer from the lion's stone above"},
     {"kind": "glow", "at": [104, 57], "size": [16, 16], "color": "7c93eb", "day": 1.03, "night": 0.85, "range": 5.6, "height": 1.75},
     {"kind": "glow", "at": [292, 255], "size": [16, 16], "color": "898fff", "day": 0.73, "night": 0.73, "range": 5.2, "height": 2.08},
     {"kind": "overhang", "at": [80, 0], "size": [108, 38], "height": 3.08, "count": 6, "karst": true, "occludes": true, "colors": ["46304c", "6f4951", "855a57"]},

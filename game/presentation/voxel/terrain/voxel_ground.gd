@@ -16,7 +16,7 @@ const PavingRing = preload("res://presentation/voxel/terrain/voxel_paving_ring.g
 var _ring: PavingRing
 var footprints: Array[Rect2] = []
 var weather: Array = []
-## Specular response of the existing damp seams in loose rock and shingle.
+## Specular response of damp seams, wet limestone and frozen ground.
 var bank_shine: float = 1.0
 ## Map colours for shoulders and chips (layout `ground_tints`); defaults are the town's.
 var tints: Dictionary = {}
@@ -1076,7 +1076,8 @@ func polish_floor(cell: Vector2i, amount: float) -> bool:
 ## furniture over the boards cannot change their lengths, joints or figure.
 func finish_surfaces(wet: VoxelWetGround) -> void:
 	loess.finish(parent,CORNERS,_polish,wet)
-	limestone.finish(parent,CORNERS,_polish,wet,preload("res://presentation/voxel/shaders/limestone.gdshader"))
+	limestone.finish(parent, CORNERS, _polish, wet,
+		preload("res://presentation/voxel/shaders/limestone.gdshader"), bank_shine)
 	var surfaces: Dictionary[Array,Dictionary] = {}
 	for start: Vector2i in _planks:
 		var colors: Array = _planks[start]
@@ -1211,6 +1212,7 @@ func finish_glacier() -> void:
 				surface.add_index(indices[corner])
 		var material := ShaderMaterial.new()
 		material.shader = GLACIER
+		material.set_shader_parameter("bank_shine", bank_shine)
 		material.set_shader_parameter("deep_ice",Color(String(colors[0])))
 		material.set_shader_parameter("clear_ice",Color(String(colors[colors.size()/2])))
 		material.set_shader_parameter("frost",Color(String(colors[-1])))

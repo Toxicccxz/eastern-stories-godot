@@ -1,6 +1,8 @@
 // Thin washes over the rendered world. Work in the canvas's display colours so the
 // material palette and the sky share one ink ramp. The light pass needs one fetch.
 uniform float night;
+// A scene already lit by coloured ice, fire or mist carries less ink.
+uniform float ink_strength = 1.0;
 #include "map_finish.gdshaderinc"
 uniform vec2 ground_origin;
 uniform vec2 ground_x;
@@ -136,7 +138,7 @@ vec3 wash(vec3 c, vec2 uv, vec2 pixel, vec2 s, int wash_style, float rough) {
 	}
 	ink *= 1. - edge * smoothstep(.33,.73,length((uv - .5) * vec2(.95,1.)));
 	ink += dot(stock, grain_rgb) * (1. - .32 * night);
-	return ink;
+	return mix(c, ink, ink_strength);
 }
 
 void fragment() {

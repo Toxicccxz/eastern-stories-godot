@@ -33,6 +33,7 @@ var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
+var bank_shine: float = 1.0
 var data: Dictionary
 var sliders: Array[SlidingStone] = []
 var _eyes: Dictionary[String, Vector3] = {}
@@ -237,7 +238,7 @@ func _ice_stair(w: float, d: float) -> void:
 ## so it hides nobody on the floor (the fish are the map's `ambience`).
 func _ice_dome(w: float, d: float) -> void:
 	if data.get("vaulted",false):
-		Vault.new().draw(s,root,data,w,d)
+		Vault.new().draw(s,root,data,w,d,bank_shine)
 		return
 	var tall: float = float(data.get("height",10.0))
 	var colors: Array = _colors("colors",["9fd4ea","b6e2f2","84c4e0"])
@@ -1406,7 +1407,7 @@ func _frost_shelf(w: float, d: float, height: float, stone: Array) -> void:
 ## Slime the leeches leave: glossy puddles and trailing smears (cavern4's 暗黄色的黏稠物).
 func _slime(w: float, d: float) -> void:
 	if data.get("viscous",false):
-		preload("res://presentation/voxel/props/voxel_slime.gd").new().draw(root,w,d,data,ambience)
+		preload("res://presentation/voxel/props/voxel_slime.gd").new().draw(root,w,d,data,ambience,bank_shine)
 		return
 	var color: String = String(data.get("color","9a8a3c"))+":gloss"
 	for lobe: int in int(data.get("lobes",4)):
@@ -1424,6 +1425,7 @@ func _pool(w: float, d: float) -> void:
 	if data.get("ripples",false):
 		var skin := ShaderMaterial.new()
 		skin.shader = preload("res://presentation/voxel/shaders/seep_pool.gdshader")
+		skin.set_shader_parameter("bank_shine", bank_shine)
 		skin.set_shader_parameter("water",Color(String(data.get("color","2f4246"))))
 		skin.set_shader_parameter("lip",Color(String(data.get("rim","4b4a42"))))
 		var pool := MeshInstance3D.new()

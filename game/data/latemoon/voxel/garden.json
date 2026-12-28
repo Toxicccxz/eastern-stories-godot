@@ -1,5 +1,5 @@
 {
-  "finish": {"style": "clear", "wear": 0.12, "wet_shine": 0.4, "water_shine": 0.535},
+  "finish": {"style": "clear", "wear": 0.12, "wet_shine": 0.4, "water_shine": 0.535, "shelters": ["pavilion_roof"], "roofed_zones": ["latemoon.park.moroom", "latemoon.park.moon4"]},
   "indoor": false,
   "camera_size": 18.45,
   "note": "湘园 (latemoon/park): the forecourt by the rockery pool and its fish, the moon gate, the white rockery screen, willows and the 西府海棠, the rockery tunnel with its banana plants, the osmanthus garden and its pebble paths of many figures, 紫翎小轩 and 暖香榭, the pond with 沁芳桥, 朱栏板桥, 翠嫣桥 of white jade and its peacocks, 沁芳亭 under purple glaze, 稻香榭 of thatch and mud walls among the apricots, the path between bamboo to the back gate.",

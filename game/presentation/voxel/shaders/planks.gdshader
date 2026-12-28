@@ -11,8 +11,7 @@ uniform vec4 settled_dust : source_color = vec4(0.0);
 
 // Dust collects across boards but is rubbed off on the paths already worn
 // smooth. Scratches and dirt in the joints follow the original board grain.
-vec3 weathered_wood(vec3 wood, vec2 at, float wall, vec2 p, float polish, float fibre, float joint, float detail) {
-	bool interior_ash = map_style == ASH;
+vec3 weathered_wood(vec3 wood, vec2 at, float wall, vec2 p, float polish, float fibre, float joint, float detail, float ash) {
 	vec2 surface = floor(at * 44.0) / 44.0;
 	float basin = fold(surface * vec2(0.47, 0.63) + 3.1) * 0.46 + fold(surface * 1.83) * 0.275
 		+ fold(surface * 4.6) * 0.16 + fold(surface * 10.15) * 0.105;
@@ -26,16 +25,16 @@ vec3 weathered_wood(vec3 wood, vec2 at, float wall, vec2 p, float polish, float 
 	float pit = smoothstep(0.60, 0.75, dirt + 0.10 * basin + 0.094 * joint - 0.09 * polish);
 	float grit = smoothstep(0.66, 0.88, dirt * 0.6 + basin * 0.38 + tooth * 0.18);
 	float scratch = smoothstep(0.78, 0.89, fold(p * vec2(1.9, 75.0)) * 0.63 + fibre * 0.37) * detail;
-	vec3 dry = wood * (interior_ash ? 0.85 + 0.25 * dirt + 0.22 * (fibre - 0.5) : 0.91 + 0.20 * dirt + 0.21 * (fibre - 0.5));
-	dry *= 1.0 - (interior_ash ? 0.22 : 0.16) * joint;
-	vec3 marks = interior_ash ? vec3(0.32, 0.17, 0.22) : vec3(0.13, 0.075, 0.105);
+	vec3 dry = wood * mix(0.91 + 0.20 * dirt + 0.21 * (fibre - 0.5), 0.85 + 0.25 * dirt + 0.22 * (fibre - 0.5), ash);
+	dry *= 1.0 - mix(0.16, 0.22, ash) * joint;
+	vec3 marks = mix(vec3(0.13, 0.075, 0.105), vec3(0.32, 0.17, 0.22), ash);
 	dry *= 1.0 - dot(marks, vec3(spill, bleed, pit));
-	dry = mix(dry, vec3(0.067, 0.047, 0.032), grit * (interior_ash ? 0.61 : 0.28));
+	dry = mix(dry, vec3(0.067, 0.047, 0.032), grit * mix(0.28, 0.61, ash));
 	dry += vec3(0.127, 0.109, 0.082) * scratch;
-	dry *= interior_ash ? mix(vec3(1.0), vec3(0.59, 0.65, 0.68), soil * 0.76)
-		: mix(vec3(1.0), vec3(0.70, 0.79, 0.81), soil * 0.63);
-	dry += (interior_ash ? vec3(0.038, 0.032, 0.025) : vec3(0.036, 0.028, 0.021)) * polish;
-	return dry * (interior_ash ? 0.74 + 0.58 * basin : 0.856 + 0.315 * basin);
+	dry *= mix(mix(vec3(1.0), vec3(0.70, 0.79, 0.81), soil * 0.63),
+		mix(vec3(1.0), vec3(0.59, 0.65, 0.68), soil * 0.76), ash);
+	dry += mix(vec3(0.036, 0.028, 0.021), vec3(0.038, 0.032, 0.025), ash) * polish;
+	return dry * mix(0.856 + 0.315 * basin, 0.74 + 0.58 * basin, ash);
 }
 
 void fragment() {
@@ -85,20 +84,20 @@ void fragment() {
 	SPECULAR = 0.27 + 0.12 * polish + 0.36 * nail;
 	if (map_style != 0) {
 		vec2 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
-		float local = district_at(at, 1.6);
-		float scuffs = finish_scuffs(local);
+		float wear, scuffs, ash;
+		interior_wear(at, wear, scuffs, ash);
 		vec3 layers = finish_layers(at);
 		float wall = finish_wall_distance(layers);
 		wood *= mix(vec3(0.61, 0.65, 0.71), vec3(1.0), smoothstep(-0.2, 1.8, wall));
 		if (scuffs > 0.0) {
-			wood = mix(wood, weathered_wood(wood, at, wall, p, polish, fibre, joint, detail), scuffs);
+			wood = mix(wood, weathered_wood(wood, at, wall, p, polish, fibre, joint, detail, ash), scuffs);
 		}
 		// Residue follows the existing grain and joints, thinning on polished paths.
 		if (settled_dust.a > 0.0 && layers.b > 0.0) {
 			float residue = smoothstep(0.35, 0.78, fibre + 0.18 * joint - 0.21 * polish);
 			wood = mix(wood, settled_dust.rgb, layers.b * settled_dust.a * residue);
 		}
-		ALBEDO = wood * (1.0 - layers.r * (0.22 + 0.23 * finish_wear(local)));
+		ALBEDO = wood * (1.0 - layers.r * (0.22 + 0.23 * wear));
 		ROUGHNESS = 0.96 - polish * 0.06 - 0.04 * batch.y + 0.068 * ribbon + 0.10 * joint;
 		SPECULAR = 0.085 + 0.04 * polish + 0.36 * nail;
 	}

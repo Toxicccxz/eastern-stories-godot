@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.067, "wet_shine": 0.177, "paving_only": true, "shelters": ["pavilion"], "open_air": ["city.shangshu.yuan", "city.shangshu.road1", "city.shangshu.road2", "city.shangshu.road3", "city.shangshu.road4", "city.shangshu.huayuan"], "local": {"zones": ["city.shangshu.chufang", "city.shangshu.feiwu"], "wear": 0.277}, "dust": {"sources": ["firewood", "hearth"], "color": "57483b", "amount": 0.139, "planks": true}},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -8,19 +9,19 @@
   "light": {
     "sun_angle": {"dawn": [-17, -55], "day": [-43, -57], "dusk": [-20, 65], "night": [-43, -65], "midnight": [-51, -56]},
     "sky": {"dawn": "90786f", "day": "81929a", "dusk": "a16656", "night": "1c1d38", "midnight": "14132a"},
-    "ambient": ["b5b5cd", "7b8fda"],
-    "ambient_energy": [0.54, 0.45],
-    "sun": ["ffdda3", "a2bafb"],
-    "sun_energy": [0.66, 0.29],
-    "lamp_glow": 1.31,
-    "window_glow": 1.42,
-    "bloom": {"intensity": 0.85, "strength": 1.04, "threshold": 0.71, "bloom": 0.05},
+    "ambient": ["b7bcd1", "7f93d2"],
+    "ambient_energy": [0.514, 0.438],
+    "sun": ["ffe2ae", "a5bdf5"],
+    "sun_energy": [0.568, 0.262],
+    "lamp_glow": 1.07,
+    "window_glow": 1.085,
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
     "areas": [
-      {"rect": [-752, -1248, 480, 1184], "ambient": {"dawn": "95aace", "day": "9cb6cd", "dusk": "8a85bb", "night": "7488ce", "midnight": "4a5b9b"}, "ambient_energy": [0.69, 0.75], "sun": {"day": "ffedc6", "dawn": "ffc88a", "dusk": "ff9453", "night": "96beff", "midnight": "83a2ea"}, "sun_energy": {"day": 1.27, "dawn": 1.12, "dusk": 1.21, "night": 0.55, "midnight": 0.37}},
-      {"rect": [480, -1248, 974, -848], "ambient": ["74778b", "7884b4"], "ambient_energy": [0.29, 0.26], "sun_energy": [0.13, 0.07]},
-      {"rect": [-1330, 642, -752, 1175], "ambient": ["718699", "5d87a7"], "ambient_energy": [0.46, 0.52], "sun": ["c6e7fd", "84bdd3"], "sun_energy": [0.63, 0.3]},
-      {"rect": [480, 144, 1060, 610], "ambient": ["cbb1ae", "ab9abb"], "ambient_energy": [0.56, 0.42], "sun_energy": [0.44, 0.2]},
-      {"rect": [480, 614, 1212, 1148], "ambient": ["cdc3bd", "9c96c3"], "sun": ["ffe6cc", "bbcfff"], "sun_energy": [0.79, 0.32]}
+      {"rect": [-752, -1248, 480, 1184], "ambient": {"dawn": "9aafd0", "day": "a2bcd0", "dusk": "918fc0", "night": "798cca", "midnight": "5667a1"}, "ambient_energy": [0.657, 0.73], "sun": {"day": "ffeec8", "dawn": "ffcd93", "dusk": "ffa063", "night": "9bc0fa", "midnight": "8ba9e9"}, "sun_energy": {"day": 1.093, "dawn": 0.979, "dusk": 1.058, "night": 0.497, "midnight": 0.334}},
+      {"rect": [480, -1248, 974, -848], "ambient": ["82889a", "7c89b5"], "ambient_energy": [0.276, 0.253], "sun_energy": [0.112, 0.063]},
+      {"rect": [-1330, 642, -752, 1175], "ambient": ["7f94a6", "668baa"], "ambient_energy": [0.438, 0.506], "sun": ["d1e9f5", "8cbfd6"], "sun_energy": [0.542, 0.271]},
+      {"rect": [480, 144, 1060, 610], "ambient": ["c9b7b7", "a59bbb"], "ambient_energy": [0.533, 0.409], "sun_energy": [0.379, 0.181]},
+      {"rect": [480, 614, 1212, 1148], "ambient": ["cac6c3", "9997c1"], "sun": ["ffe8cd", "b9cefa"], "sun_energy": [0.68, 0.289]}
     ],
     "carried": {"color": "ffe1a7", "range": 5.2, "attenuation": 1.15, "day": 0.13, "night": 0.54}
   },
@@ -144,7 +145,7 @@
   "canopy_light": {
     "height": 7,
     "mist": "ffcf90",
-    "haze": 0.16,
+    "haze": 0.018,
     "openings": [[-133, -246, 63, 0.76], [89, -128, 78, 0.95], [349, -46, 63, 0.75], [-107, -638, 58, 0.63], [131, -968, 51, 0.58], [-94, 316, 65, 0.85], [200, 662, 53, 0.61], [-116, 935, 83, 1.16], [356, 910, 62, 0.84], [-667, 838, 46, 0.52]]
   },
   "actors": {"city.npc.shangshu.gardener": {"prop": "dipper", "prop_color": "c68232"}, "city.npc.shangshu.maid": {"hair_tie": "e3ae76", "accent": "e6bfa2"}},
