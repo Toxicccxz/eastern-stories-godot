@@ -13,7 +13,7 @@ sys.path.insert(0, str(REPOSITORY / "tools/ci"))
 import start_smoke  # noqa: E402
 
 
-PASSING = "Godot Engine v4.7.2\nSTART SMOKE start: Eastern Stories dev\nSTART SMOKE: saved\nSTART SMOKE PASS\n"
+PASSING = "Godot Engine v4.8\nSTART SMOKE start: Eastern Stories dev\nSTART SMOKE: saved\nSTART SMOKE PASS\n"
 
 
 class ErrorLineTests(unittest.TestCase):
@@ -78,7 +78,7 @@ class CommandTests(unittest.TestCase):
 
             def fake_run(command: list[str], env: dict[str, str], timeout: float, log: Path) -> tuple[str, int]:
                 seen.append(command)
-                Path(command[command.index("--log-file") + 1]).write_text("Eastern Stories 1a2b3c4d · Godot 4.7.2\n", encoding="utf-8")
+                Path(command[command.index("--log-file") + 1]).write_text("Eastern Stories 1a2b3c4d · Godot 4.8\n", encoding="utf-8")
                 return "", 0
 
             with mock.patch.object(start_smoke, "_run", side_effect=fake_run):

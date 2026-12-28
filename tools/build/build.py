@@ -23,7 +23,9 @@ from prepare_release_project import (
 )
 
 
-SUPPORTED_GODOT_VERSION = "4.7.2"
+SUPPORTED_GODOT_VERSION = "4.8"
+# What the export templates' version.txt says, and the name of their folder.
+TEMPLATE_VERSION = f"{SUPPORTED_GODOT_VERSION}.stable"
 PROJECT_NAME = "Eastern-Stories-Godot"
 PACKAGE_ID = "com.example.easternstoriesgodot"
 JDK_VERSION = "17.0.18+8"
@@ -92,7 +94,7 @@ def resolve_godot(explicit: str | None, environment: dict[str, str] | None = Non
 def validate_godot_version(godot: Path) -> str:
     result = _run([str(godot), "--version"], capture=True)
     version_line = (result.stdout or "").strip().splitlines()[0]
-    if not re.match(r"^4\.7\.2(?:\.|$)", version_line):
+    if not re.match(rf"^{re.escape(TEMPLATE_VERSION)}(?:\.|$)", version_line):
         raise BuildError(
             f"unsupported Godot version {version_line!r}; Phase 10A requires {SUPPORTED_GODOT_VERSION}"
         )
@@ -101,16 +103,16 @@ def validate_godot_version(godot: Path) -> str:
 
 def _standard_template_roots(godot: Path) -> list[Path]:
     roots: list[Path] = []
-    roots.append(godot.parent / "editor_data" / "export_templates" / "4.7.2.stable")
+    roots.append(godot.parent / "editor_data" / "export_templates" / TEMPLATE_VERSION)
     system = platform.system()
     if system == "Windows" and os.environ.get("APPDATA"):
-        roots.append(Path(os.environ["APPDATA"]) / "Godot" / "export_templates" / "4.7.2.stable")
+        roots.append(Path(os.environ["APPDATA"]) / "Godot" / "export_templates" / TEMPLATE_VERSION)
     elif system == "Darwin":
-        roots.append(Path.home() / "Library/Application Support/Godot/export_templates/4.7.2.stable")
+        roots.append(Path.home() / "Library/Application Support/Godot/export_templates" / TEMPLATE_VERSION)
     else:
         data_home = os.environ.get("XDG_DATA_HOME")
         root = Path(data_home) if data_home else Path.home() / ".local/share"
-        roots.append(root / "godot/export_templates/4.7.2.stable")
+        roots.append(root / "godot/export_templates" / TEMPLATE_VERSION)
     return roots
 
 
@@ -140,9 +142,9 @@ def resolve_template(
                 invalid_roots.append(f"{resolved_root} (missing version.txt)")
                 continue
             version = version_file.read_text(encoding="utf-8").strip()
-            if version != "4.7.2.stable":
+            if version != TEMPLATE_VERSION:
                 invalid_roots.append(
-                    f"{resolved_root} (version.txt is {version!r}, expected '4.7.2.stable')"
+                    f"{resolved_root} (version.txt is {version!r}, expected {TEMPLATE_VERSION!r})"
                 )
                 continue
             return candidate
@@ -328,8 +330,8 @@ def _godot_environment(work_root: Path) -> dict[str, str]:
 
 def _editor_settings_path(env: dict[str, str]) -> Path:
     if platform.system() == "Windows":
-        return Path(env["APPDATA"]) / "Godot/editor_settings-4.7.tres"
-    return Path(env["XDG_CONFIG_HOME"]) / "godot/editor_settings-4.7.tres"
+        return Path(env["APPDATA"]) / "Godot/editor_settings-4.8.tres"
+    return Path(env["XDG_CONFIG_HOME"]) / "godot/editor_settings-4.8.tres"
 
 
 def _write_android_editor_settings(env: dict[str, str], java_sdk: Path, android_sdk: Path) -> None:
@@ -583,7 +585,7 @@ def _xcode_scheme(metadata: dict[str, object]) -> str:
 def _compile_ios_sdl_compat_shim(xcrun: str, export_dir: Path, env: dict[str, str]) -> Path:
     source = Path(__file__).with_name("ios_sdl_compat_shim.m")
     if not source.is_file():
-        raise BuildError(f"Godot 4.7 iOS SDL compatibility shim is missing: {source}")
+        raise BuildError(f"Godot iOS SDL compatibility shim is missing: {source}")
     shim_dir = export_dir / "Phase10ACompat"
     shim_dir.mkdir(parents=True, exist_ok=True)
     output = shim_dir / "ios_sdl_compat_shim.o"
