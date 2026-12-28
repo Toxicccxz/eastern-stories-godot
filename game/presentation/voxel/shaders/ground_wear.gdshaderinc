@@ -1,0 +1,42 @@
+#include "contact.gdshaderinc"
+#include "map_finish.gdshaderinc"
+
+uniform vec2 surface_wear = vec2(0.0);
+
+// Dry residue on top of the authored colour and dress_flag relief. It gathers
+// in sheltered spots and recedes in the rain. Never move a seam or cut a stone.
+vec3 worn_ground(vec3 base, vec2 at, float rain) {
+	float local = district_at(at, 1.6);
+	float wear = mix(surface_wear.x, surface_wear.y, local);
+	float shelter = finish_contact(at);
+	vec2 p = floor(at * 51.0) / 51.0;
+	float dust = wet_noise(p * 0.54) * 0.37 + wet_noise(p * 2.46) * 0.27
+			+ wet_noise(p * 6.4) * 0.23 + wet_noise(p * 19.0) * 0.13;
+	float fleck = wet_noise(p * 16.0) * 0.42 + wet_noise(p * 4.3) * 0.36 + wet_noise(p * 32.0) * 0.22;
+	float grit = wet_hash(floor(p * 68.0)) - 0.5;
+	float stain = smoothstep(0.535, 0.76, dust + 0.043 * grit);
+	float track = 1.0 - smoothstep(0.335, 0.447, dust + fleck * 0.06);
+	float patina = smoothstep(0.592, 0.62, dust * 0.74 + fleck * 0.26);
+	float glint = smoothstep(0.814, 0.887, fleck + 0.075 * grit);
+	float value = dot(base, vec3(0.31, 0.6, 0.09));
+	vec3 clay = mix(base, value * vec3(1.05, 0.95, 0.85), 0.22);
+	clay *= 1.028 - 0.24 * stain - 0.09 * patina + 0.3 * (fleck - 0.5) + 0.112 * grit;
+	clay += vec3(0.044, 0.032, 0.022) * track + vec3(0.068, 0.06, 0.039) * glint;
+	vec3 soil = clay;
+	if (map_style == RURAL) {
+		float grass = smoothstep(0.006, 0.14, base.g - base.r);
+		soil = mix(clay * vec3(1.09, 1.064, 1.026), base * vec3(1.09, 1.055, 0.945), grass);
+		if (district_style == CLEAR) {
+			soil = mix(soil, clay, local);
+		}
+	} else if (map_style == ASH) {
+		soil *= vec3(0.74, 0.78, 0.79);
+	}
+	if (map_style == ROUGH || district_style == ROUGH) {
+		float mud = smoothstep(0.47, 0.72, dust * 0.58 + fleck * 0.42 + 0.16 * shelter + 0.08 * grit);
+		vec3 earth = clay * mix(vec3(0.98, 0.943, 0.864), vec3(0.657, 0.61, 0.571), mud);
+		earth += vec3(0.035, 0.027, 0.018) * (1.0 - mud) * track;
+		soil = mix(soil, earth, map_style == ROUGH ? 1.0 : local);
+	}
+	return mix(base, soil, wear * (1.0 - 0.43 * rain)) * (1.0 - (0.12 + 0.22 * wear) * shelter);
+}

@@ -1,14 +1,15 @@
 {
+  "finish": {"style": "rural", "wear": 0.436, "wet_shine": 0.471, "local": {"style": "rough", "wear": 0.82, "zones": ["green.field1", "green.station0", "green.station1"]}},
   "indoor": false,
   "camera_size": 17.8,
   "sunbreaks": {"rect": [-240, -160, 2440, 2304], "axis": [0.8, -0.6], "shade": "8aa9bd", "amount": 0.42, "clearings": ["green.field0", "green.path4", "green.station0", "green.field1"], "flecks": 0.18, "stone_wear": 0.56},
   "light": {
-    "ambient": {"dawn": "85a29b", "day": "bdd1d1", "dusk": "a38a95", "night": "7096c2", "midnight": "557594"},
-    "ambient_energy": {"dawn": 0.66, "day": 0.65, "dusk": 0.64, "night": 0.61, "midnight": 0.49},
-    "sun": {"dawn": "ffbf70", "day": "ffdfad", "dusk": "ff954c", "night": "99dce2", "midnight": "93b6da"},
-    "sun_energy": {"dawn": 1.5, "day": 1.28, "dusk": 1.46, "night": 0.64, "midnight": 0.45},
+    "ambient": {"dawn": "8eaba4", "day": "c0d9d6", "dusk": "a8969f", "night": "7fa7c5", "midnight": "7196ad"},
+    "ambient_energy": {"dawn": 0.64, "day": 0.724, "dusk": 0.621, "night": 0.545, "midnight": 0.438},
+    "sun": {"dawn": "ffc67c", "day": "ffe8b9", "dusk": "ffa25d", "night": "9dd9e4", "midnight": "9ac5e0"},
+    "sun_energy": {"dawn": 1.211, "day": 1.105, "dusk": 1.178, "night": 0.443, "midnight": 0.311},
     "carried": {"color": "ffd395", "range": 5.4, "attenuation": 1.34, "day": 0.0, "night": 1.27},
-    "bloom": {"intensity": 0.42, "strength": 0.91, "threshold": 0.87}
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016}
   },
   "note": "青石村 (README: 三面环山, 产石材. 因山壁上覆满青苔而得名): grey-green stone everywhere — the slab road with its ruts, the square of great blocks, houses of dry-laid stone under stone-slab roofs, the cut cliff of the quarry — moss on every face and in every joint, earth-brown yards and wood, the hills close round on three sides. Colours 青灰, 苔绿, 土褐; nothing of 雪亭镇's blossom, 水烟阁's maples or 绮云镇's grey-blue tiles.",
   "edge": {"minimum_margin": 48, "maximum_margin": 112, "depth": 2.6, "top": "4a5a3c", "bottom": "3a3f34", "strata": ["5e6156", "686b5f", "55584e"]},

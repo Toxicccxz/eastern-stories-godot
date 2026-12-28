@@ -170,3 +170,7 @@ static func _footprint(patches: Dictionary[Vector2i, bool]) -> Dictionary:
 		bytes[i] = clampi(roundi(float(field[i])/far*255.0), 0, 255)
 	var image := Image.create_from_data(wide, deep, false, Image.FORMAT_R8, bytes)
 	return {"texture": ImageTexture.create_from_image(image), "origin": Vector2(low), "size": Vector2(wide, deep), "image": image}
+
+func soften() -> void:
+	_far.set_shader_parameter("soft_air", true)
+	_near.set_shader_parameter("soft_air", true)

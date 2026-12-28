@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.995},
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
@@ -15,10 +16,11 @@
     "boundary": {"colors": ["262329", "32282b", "392e2e"]}
   },
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sky": ["484045", "1b1b26"],
     "sun_angle": {"day": [-43, -68], "dawn": [-22, -54], "dusk": [-26, 43], "night": [-51, -62]},
-    "sun": ["ffdfc8", "98b9df"], "sun_energy": [0.54, 0.21],
-    "ambient": ["a2b0bb", "8d9ab1"], "ambient_energy": [0.66, 0.58],
+    "sun": ["ffdfbc", "9ebadb"], "sun_energy": [0.505, 0.2],
+    "ambient": ["b4b9b4", "8d9cb3"], "ambient_energy": [0.564, 0.465],
     "carried": {"color": "ffc187", "range": 4.85, "day": 0.04, "night": 0.68}
   },
   "wall_looks": [

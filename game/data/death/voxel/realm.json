@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.48, "wet_shine": 0.42, "lamp_scale": 0.878, "haze_scale": 0.48},
   "indoor": false,
   "outside": "mist",
   "hold": {
@@ -16,14 +17,14 @@
   },
   "light": {
     "sky": ["15304a", "15304a"],
-    "ambient": ["a9c6e6", "a9c6e6"],
-    "ambient_energy": [0.63, 0.63],
-    "sun": ["abc9e6", "abc9e6"],
-    "sun_energy": [0.89, 0.89],
+    "ambient": ["a1bfde", "a1bfde"],
+    "ambient_energy": [0.542, 0.542],
+    "sun": ["a7c5e2", "a7c5e2"],
+    "sun_energy": [0.65, 0.65],
     "fog": {"color": ["244464", "244464"], "depth": [39, 84], "depth_density": 0.25, "height": -1, "height_density": 0.45},
     "carried": {"color": "fff2ca", "range": 4.8, "attenuation": 1.48, "day": 0.7, "night": 0.7},
     "sun_angle": [[-45, -52], [-45, -52]],
-    "bloom": {"intensity": 1.0, "strength": 1.15, "threshold": 0.61, "bloom": 0.04},
+    "bloom": {},
     "note": "no sun and no night"
   },
   "cliffs": {

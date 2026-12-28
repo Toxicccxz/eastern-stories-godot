@@ -14,6 +14,8 @@ var _pooled: StandardMaterial3D
 ## The material of the ground's pooled boxes (a parent with meta `flat`) in place of the plain
 ## one: the wet ground's (VoxelWetGround), the same picture while dry. Null: the plain one.
 var ground_material: Material
+## Only a map that specifies an interior finish shares it with its boards, rugs and paper panes.
+var interior_finish: VoxelInteriorFinish
 const LIGHT_SPLIT_DEPTH: int = 12
 var spatial_batching: bool = false
 var spatial_cell_size: float = 12.0
@@ -674,6 +676,10 @@ func material(hex: String) -> StandardMaterial3D:
 		if hex.ends_with(GLAZED_CLAY):
 			mat.vertex_color_use_as_albedo = true
 			mat.roughness = 0.32
+			if interior_finish != null:
+				# Glazed floor tiles keep their own material, outside the ground pool.
+				mat.roughness = 0.49
+				mat.metallic_specular = 0.22
 			mat.set_meta("glazed",true)
 		if hex.ends_with(":haze"):
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

@@ -2,6 +2,7 @@
 // vertex alpha says a bank or a rock is near. water.gdshader sees through it to the bed.
 // Presentation only; TIME drives it.
 uniform vec2 flow = vec2(0.0, 0.0);
+uniform float water_shine = 1.0;
 uniform float speed = 0.35;
 uniform float rapids = 0.0;
 uniform vec4 glint : source_color = vec4(0.82, 0.9, 0.9, 1.0);
@@ -45,7 +46,8 @@ vec3 river_color(vec3 base, float edge, vec2 drift) {
 	float broken = sin(stream.x * 21.3 - stream.y * 5.1 + TIME * 0.74);
 	float streak = smoothstep(0.64, 0.96, 0.58 * curl + 0.28 * wave + 0.24 * broken);
 	float fleck = smoothstep(0.79, 1.0, 0.69 * wave + 0.32 * broken);
-	vec3 water = mix(base, glint.rgb, (0.22 * fleck + 0.35 * streak) * rapids);
+	float gleam = water_shine < 1.0 ? 0.16 * fleck + 0.28 * streak : 0.22 * fleck + 0.35 * streak;
+	vec3 water = mix(base, glint.rgb, gleam * rapids);
 	float churn = smoothstep(0.14, 0.92, 0.46 * wave + 0.34 * curl + 0.26 * broken);
 	return mix(water, foam.rgb, edge * (0.08 + 0.84 * churn));
 }
@@ -59,10 +61,10 @@ vec3 water_color(vec3 base, float edge) {
 	float a = sin(cell.x * 2.3 + cell.y * 1.1 + TIME * 0.9) * 0.5 + 0.5;
 	float b = sin(cell.y * 3.1 - cell.x * 1.7 - TIME * 1.2) * 0.5 + 0.5;
 	float ripple = smoothstep(0.78, 0.97, a * b);
-	vec3 color = mix(base, glint.rgb, ripple * 0.45);
+	vec3 color = mix(base, glint.rgb, ripple * (water_shine < 1.0 ? 0.258 : 0.45));
 	// Foam churns where the water meets rock, in blocks that slide downstream.
 	float churn = sin(cell.x * 5.3 + cell.y * 4.1 - TIME * 2.6) * 0.5 + 0.5;
-	color = mix(color, foam.rgb, clamp(edge * (0.35 + churn * 0.65), 0.0, 1.0) * 0.85);
+	color = mix(color, foam.rgb, clamp(edge * (0.35 + churn * 0.65), 0.0, 1.0) * (water_shine < 1.0 ? 0.71 : 0.85));
 	// Whitecaps break along the rollers' crests, in broken blocks.
 	float crest = sin(dot(floor(world.xz * 4.0) / 4.0, vec2(0.35, 1.1)) - TIME * swell_speed);
 	float broken = step(0.45, sin(cell.x * 7.1 + cell.y * 3.7) * 0.5 + 0.5);

@@ -14,6 +14,8 @@ void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+uniform bool soft_air = false;
+
 void fragment() {
 	vec2 place = world.xz;
 	vec2 at = blocks(place, 0.25);
@@ -28,5 +30,5 @@ void fragment() {
 	float foot = 1.0 - smoothstep(0.4, 3.0, off_map(at));
 	ALBEDO = colour;
 	// None under the land itself: a pit in the land is open down to its own floor.
-	ALPHA = max(body * 0.58, foot * 0.84) * smoothstep(0.05, 0.45, away);
+	ALPHA = (soft_air ? max(body * 0.305, foot * 0.55) : max(body * 0.58, foot * 0.84)) * smoothstep(0.05, 0.45, away);
 }

@@ -6,6 +6,7 @@ uniform vec4 air;
 uniform vec2 travel;
 uniform float clock;
 uniform float phase;
+uniform bool soft_light = false;
 varying float gleam;
 
 void vertex() {
@@ -35,7 +36,7 @@ vec2 twig(vec2 p, vec2 a, vec2 b, float width) {
 
 void fragment() {
 	float light = (1.0-air.x)*(1.0-0.58*air.z);
-	vec3 tint = mix(vec3(0.27,0.44,0.91),vec3(1.0,0.77,0.4),light);
+	vec3 tint = mix(vec3(0.27,0.44,0.91),soft_light ? vec3(1.0,0.92,0.76) : vec3(1.0,0.77,0.4),light);
 	float t = clock*0.9+phase+0.13*travel.x;
 	vec2 p = UV;
 	float border = max(abs(p.x-0.5),abs(p.y-0.5));
@@ -49,7 +50,7 @@ void fragment() {
 		mark = max(mark,twig(p,vec2(0.38,0.68),vec2(0.26,0.77),0.012));
 		mark = max(mark,twig(p,vec2(0.6,0.53),vec2(0.69,0.71),0.011));
 		mark = max(mark,twig(p,vec2(0.18,0.35),vec2(0.09,0.61),0.019));
-		vec3 paper = mix(vec3(0.077,0.15,0.32),vec3(0.76,0.605,0.4),light);
+		vec3 paper = mix(vec3(0.077,0.15,0.32),soft_light ? vec3(0.81,0.803,0.679) : vec3(0.76,0.605,0.4),light);
 		paper *= 0.69+0.12*grain(floor(UV*vec2(128.0,80.0)))+0.26*UV.y;
 		// Blossoms on the outer side of the paper, breaking up at the edges.
 		float petals = mark.y*(0.58+0.42*grain(floor(p*vec2(25.0,17.0))));
@@ -64,12 +65,12 @@ void fragment() {
 		float gap = smoothstep(0.0,0.066,min(min(cross,fret),0.17*(0.5-bars)));
 		float shade = 0.77+0.23*sin(p.x*13.4+p.y*7.0+0.45*sin(t));
 		ALBEDO = tint;
-		ALPHA = (0.058+light*0.184)*shade*(0.18+gap*0.82)*(1.0-smoothstep(0.39,0.5,border));
+		ALPHA = (soft_light ? 0.036+light*0.107 : 0.058+light*0.184)*shade*(0.18+gap*0.82)*(1.0-smoothstep(0.39,0.5,border));
 	} else if (UV2.x < 2.5) {
 		ALBEDO = tint;
-		ALPHA = 0.048*light*(1.0-p.y)*(1.0-smoothstep(0.24,0.5,abs(p.x-0.5)));
+		ALPHA = (soft_light ? 0.026 : 0.048)*light*(1.0-p.y)*(1.0-smoothstep(0.24,0.5,abs(p.x-0.5)));
 	} else {
 		ALBEDO = tint*1.23;
-		ALPHA = gleam*light*(1.0-smoothstep(0.17,0.48,length(p-0.5)));
+		ALPHA = (soft_light ? gleam*0.46 : gleam)*light*(1.0-smoothstep(0.17,0.48,length(p-0.5)));
 	}
 }

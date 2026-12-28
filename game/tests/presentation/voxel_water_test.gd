@@ -15,10 +15,26 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var pond: Dictionary = await _pond(tree)
 	_test_bed(pond)
 	_test_fish(pond)
+	_test_water_finish()
 	await _test_stream_seam(pond["holder"])
 	(pond["holder"] as Node).queue_free()
 	_test_remains(tree)
 	return {"assertions": assertions, "failures": failures}
+
+
+func _test_water_finish() -> void:
+	var water := VoxelWater.new({"kinds": {
+		"deep_water": {"sparkle": 0.66, "surf": 1.36, "murk": 1.39},
+		"water": {"rapids": 0.21, "clear": true, "caustics": 0.8}
+	}}, 0.535)
+	var wave := water._material(water.look_at(Vector2i.ZERO, "deep_water"))
+	var stream := water._material(water.look_at(Vector2i.ZERO, "water"))
+	_check(wave.shader == VoxelWater.RIPPLES and is_equal_approx(float(wave.get_shader_parameter("water_shine")), 0.535)
+		and is_equal_approx(float(wave.get_shader_parameter("surf")), 1.36)
+		and is_equal_approx(float(wave.get_shader_parameter("murk")), 1.39), "softer reflections keep the surf and the deep water's clarity")
+	_check(stream.shader == VoxelWater.SHADER and is_equal_approx(float(stream.get_shader_parameter("water_shine")), 0.535)
+		and is_equal_approx(float(stream.get_shader_parameter("rapids")), 0.21)
+		and is_equal_approx(float(stream.get_shader_parameter("caustics")), 0.8), "the current and the net of light on the stream bed stay intact")
 
 
 ## Two cells in different chunks share a bank corner. A rock further along
@@ -73,6 +89,8 @@ func _pond(tree: SceneTree) -> Dictionary:
 
 func _test_bed(pond: Dictionary) -> void:
 	var water: VoxelWater = pond["water"]
+	for surface: ShaderMaterial in water.materials.values():
+		_check(surface.get_shader_parameter("water_shine") == 1.0, "the plain pond keeps its original shine")
 	var below: bool = true
 	var deepest: float = 0.0
 	for cell: Vector2i in water.levels:

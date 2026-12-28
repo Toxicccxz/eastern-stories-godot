@@ -28,6 +28,8 @@ void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+uniform bool soft_air = false;
+
 void fragment() {
 	vec2 at = blocks(world.xz, 0.5);
 	float light = daylight();
@@ -50,5 +52,9 @@ void fragment() {
 	// Thin cloud passing over, in blocks.
 	float cloud = smoothstep(0.56, 0.74, fbm(at * 0.05 - drift * 0.012));
 	cloud = floor(cloud * 3.0 + 0.5) / 3.0;
-	ALBEDO = mix(colour, mix(sky * 1.45 + vec3(0.006), sky * 1.14 + vec3(0.02), light), cloud * 0.62);
+	ALBEDO = mix(colour, mix(sky * 1.45 + vec3(0.006), sky * 1.14 + vec3(0.02), light), cloud * (soft_air ? 0.39 : 0.62));
+	if (soft_air) {
+		float grey = dot(ALBEDO, vec3(0.3, 0.61, 0.09));
+		ALBEDO = mix(ALBEDO, mix(vec3(0.041, 0.057, 0.075), vec3(0.91, 0.86, 0.69), light) * (0.59 + 0.65 * grey), 0.365);
+	}
 }

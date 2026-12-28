@@ -35,7 +35,7 @@ var _look: Dictionary = {}
 var _laid_for := Vector3.ZERO
 
 
-func _init(wear: float = 0.0) -> void:
+func _init(wear: float = 0.0, wet_shine: float = 1.0) -> void:
 	_look = VoxelWeather.part("wet")
 	material = ShaderMaterial.new()
 	material.shader = STONE if wear > 0.0 else GROUND
@@ -50,7 +50,10 @@ func _init(wear: float = 0.0) -> void:
 		if _look.has(key):
 			material.set_shader_parameter(key, float(_look[key]))
 			streak_material.set_shader_parameter(key, float(_look[key]))
-	streak_material.set_shader_parameter("streak", float(_look.get("streak", 1.0)))
+	# A stone, its puddle and its lamp reflection dry at the same rate with any finish.
+	var shine := clampf(wet_shine, 0.0, 1.0)
+	material.set_shader_parameter("wet_shine", shine)
+	streak_material.set_shader_parameter("streak", float(_look.get("streak", 1.0)) * shine)
 	_both("wet", 0.0)
 
 
@@ -164,7 +167,7 @@ func reflect_street(world: Node3D, street: Rect2) -> void:
 		material.set_shader_parameter("stone_rect", Vector4(centre.x, centre.y, patch.size.x * 0.5, patch.size.y * 0.5))
 	var film := ShaderMaterial.new()
 	film.shader = POOLS
-	for key: String in ["paved", "paved_rect"]:
+	for key: String in ["paved", "paved_rect", "wet_shine"]:
 		film.set_shader_parameter(key, material.get_shader_parameter(key))
 	pools = MeshInstance3D.new()
 	pools.name = "PavingPools"

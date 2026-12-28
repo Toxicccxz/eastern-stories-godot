@@ -178,6 +178,20 @@ func _check_wet(tree: SceneTree) -> void:
 	world.add_child(fill)
 	var lamps: Array[Light3D] = [lamp, fill]
 	wet.reflect_street(world, Rect2(0, 0, 64, 64))
+	_check(wet.material.get_shader_parameter("wet_shine") == 1.0 and (wet.pools.material_override as ShaderMaterial).get_shader_parameter("wet_shine") == 1.0
+		and is_equal_approx(float(wet.streak_material.get_shader_parameter("streak")), float(look["streak"])),
+		"without a local finish the flags, puddles and lamp streaks keep their original strength")
+	var quiet := VoxelWetGround.new(0.82, 0.4)
+	quiet.lay(cells, Callable())
+	quiet.reflect_street(world, Rect2(0, 0, 64, 64))
+	var film_finish := quiet.pools.material_override as ShaderMaterial
+	_check(is_equal_approx(float(quiet.material.get_shader_parameter("wet_shine")), 0.4)
+		and is_equal_approx(float(film_finish.get_shader_parameter("wet_shine")), 0.4)
+		and is_equal_approx(float(quiet.streak_material.get_shader_parameter("streak")), 0.4 * float(look["streak"])),
+		"the same finish softens stone, reflected scenery and lamp streaks together")
+	quiet.advance(INF, 1.0, null, lighting)
+	quiet.advance(dry * 0.25, 0.0, null, lighting)
+	_check(is_equal_approx(quiet.amount, 0.75), "softer reflections leave drying time alone")
 	_check(wet.material.shader == VoxelWetGround.STONE and is_equal_approx(float(wet.material.get_shader_parameter("stone_wear")), 0.82), "optional polished flags")
 	_check(wet.material.get_shader_parameter("stone_rect") == Vector4(1, 1, 1, 1), "wear and the pool share the same bounds in world units")
 	_check(not wet.pools.visible and wet.pools.position == Vector3(1, VoxelWetGround.LIFT, 1), "no reflection in the dry street")

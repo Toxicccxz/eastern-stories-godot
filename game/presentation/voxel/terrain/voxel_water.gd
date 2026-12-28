@@ -31,6 +31,8 @@ const BED_DEPTH: Dictionary = {"water": 1.1, "deep_water": 1.8, "shallow_water":
 const MURK: Dictionary = {"water": 0.85, "deep_water": 0.75, "shallow_water": 0.9}
 const DEFAULT_BED: Array = ["7a7058","6b6450","857a60","6e6a52"]
 var config: Dictionary = {}
+## Reflection strength of the finished surface. A value of 1 keeps the original water.
+var _shine: float = 1.0
 var root: Node3D
 ## Cell -> the height of the bed under it.
 var beds: Dictionary[Vector2i, float] = {}
@@ -51,8 +53,9 @@ var _look_cache: Dictionary[String, Dictionary] = {}
 ## Water cells that got an earth or stone bank on some side.
 var banked: Dictionary[Vector2i, bool] = {}
 
-func _init(settings: Dictionary = {}) -> void:
+func _init(settings: Dictionary = {}, water_shine: float = 1.0) -> void:
 	config = settings
+	_shine = clampf(water_shine, 0.0, 1.0)
 
 ## Every water kind cell, plus `extra` cells (cell -> {"kind", "level"}) such as a pit's bed.
 func collect(cells: Dictionary[Vector2i, String], extra: Dictionary = {}) -> void:
@@ -326,6 +329,7 @@ func _material(look: Dictionary) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	var sparkle: float = float(look.get("sparkle",0.0))
 	material.shader = RIPPLES if sparkle > 0.0 else SHADER
+	material.set_shader_parameter("water_shine", _shine)
 	if sparkle > 0.0:
 		material.set_shader_parameter("sparkle",sparkle)
 		if config.has("eddy"):

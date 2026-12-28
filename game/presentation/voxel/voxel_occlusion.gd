@@ -43,6 +43,7 @@ var plain_when_clear: bool = false:
 		if not value:
 			_reveal_all()
 var plain_materials: Dictionary[String, ShaderMaterial] = {}
+var finish: VoxelMapFinish
 ## The surfaces that stir in the wind (crowns), see-through and plain: `set_wind`.
 var _swaying: Array[ShaderMaterial] = []
 ## The plain swaying surface of crowns that are no occluders (`stir`).
@@ -188,6 +189,8 @@ func _surface(original: StandardMaterial3D, shader: Shader, exact: bool = false)
 	var emission: Color = _glow_of(original, exact)
 	var material := ShaderMaterial.new()
 	material.shader = shader
+	if finish != null and (not exact or original.get_meta("sways", false)):
+		finish.apply(material)
 	material.set_shader_parameter("tint", original.albedo_color)
 	material.set_shader_parameter("vertex_tint",original.vertex_color_use_as_albedo)
 	material.set_shader_parameter("emission_tint",emission)
@@ -225,6 +228,8 @@ func stir(root: Node3D) -> void:
 		if _stirring == null:
 			_stirring = ShaderMaterial.new()
 			_stirring.shader = PLAIN
+			if finish != null:
+				finish.apply(_stirring)
 			_stirring.set_shader_parameter("tint", original.albedo_color)
 			_stirring.set_shader_parameter("vertex_tint",original.vertex_color_use_as_albedo)
 			_stirring.set_shader_parameter("sway",1.0)
@@ -444,7 +449,9 @@ func _return_surface(entry: Dictionary) -> void:
 ## there is one, else one of the show's own.
 func _borrow(original: StandardMaterial3D) -> ShaderMaterial:
 	var key: String = _key_of(original, true)
-	if materials.has(key):
+	# A bystander's plain surface can share a key with finished scenery.
+	# Only a swaying crown was already wearing that finish before the show.
+	if (finish == null or original.get_meta("sways", false)) and materials.has(key):
 		return materials[key]
 	if not _borrowed.has(key):
 		_borrowed[key] = _surface(original, SHADER, true)
