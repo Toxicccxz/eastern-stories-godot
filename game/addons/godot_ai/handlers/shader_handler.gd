@@ -15,6 +15,7 @@ extends "res://addons/godot_ai/handlers/command_handler.gd"
 ## editor Output panel keeps the engine's line-tagged details.
 
 const ErrorCodes := preload("res://addons/godot_ai/utils/error_codes.gd")
+const TextPatch := preload("res://addons/godot_ai/utils/text_patch.gd")
 const MaterialValues := preload("res://addons/godot_ai/handlers/material_values.gd")
 
 const SHADER_EXT := "gdshader"
@@ -110,7 +111,7 @@ func create_shader(params: Dictionary) -> Dictionary:
 
 func get_shader(params: Dictionary) -> Dictionary:
 	var path: String = params.get("path", "")
-	var path_err = McpPathValidator.path_error(path, "path")
+	var path_err = McpPathValidator.read_error(path, "path")
 	if path_err != null:
 		return path_err
 	if not FileAccess.file_exists(path):
@@ -178,9 +179,11 @@ func validate_shader(params: Dictionary) -> Dictionary:
 		return type_err
 	## Standalone validation defaults to user:// scratch space. Pass base_dir to
 	## validate relative #include resolution against the directory the shader
-	## will live in.
+	## will live in. It is validated as a write target because validation writes
+	## scratch shader files there (#1305: a linked base_dir put them outside the
+	## project).
 	if not base_dir.is_empty():
-		var base_err = McpPathValidator.path_error(base_dir, "base_dir")
+		var base_err = McpPathValidator.path_error(base_dir, "base_dir", true)
 		if base_err != null:
 			return base_err
 		if not DirAccess.dir_exists_absolute(base_dir):
@@ -238,15 +241,12 @@ func patch_shader(params: Dictionary) -> Dictionary:
 	var content := read.get_as_text()
 	read.close()
 
-	var match_count := content.count(old_text)
-	if match_count == 0:
-		return ErrorCodes.make(ErrorCodes.INVALID_PARAMS, "old_text not found in %s" % path)
-	if match_count > 1 and not replace_all:
-		return ErrorCodes.make(
-			ErrorCodes.INVALID_PARAMS,
-			"old_text matches %d times; pass replace_all=true or provide a more specific snippet"
-			% match_count,
-		)
+	var found := TextPatch.locate(path, content, old_text, new_text, replace_all)
+	if found.has("error"):
+		return found
+	old_text = found.old_text
+	new_text = found.new_text
+	var match_count: int = found.count
 
 	var new_content: String
 	var replacements: int
