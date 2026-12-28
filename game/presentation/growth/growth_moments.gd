@@ -70,9 +70,10 @@ var _looks: int = 0
 var _state: CharacterState
 var _key_items: Array[StringName] = []
 var _effects: Array[Node] = []
-var _pose: Tween
-## The pose the figure was last given here (the bow): it is stood down only while it still has it.
-var _posed: String = ""
+## The bow the figure makes now (BattleDuelTake.act()), and the pose it was last given for it: it is stood down
+## only while it still has it.
+var _bow: BattleDuelTake.Part
+var _posed: VoxelFightPose
 var _rng := RandomNumberGenerator.new()
 
 
@@ -126,9 +127,7 @@ func _process(delta: float) -> void:
 			banner.advance(delta)
 		else:
 			_cut_short(banner)
-	# A fight (or a scene) has the figure now: the bow lets go of it.
-	if _pose != null and _pose.is_valid() and not _may_show():
-		_pose.kill()
+	_bend(delta)
 	_wait -= delta
 	if _wait <= 0.0 and not held:
 		look_now()
@@ -434,18 +433,12 @@ func _show(moment: GrowthWatch.Moment, objective_only: bool = false) -> void:
 	_effects.append_array(GrowthFx.play(self, model, String(look.get("art", "")), Color(String(look.get("colour", "ffd98a"))), seconds * 0.9, data.get("light", {}), _rng))
 	var person: Person = model as Person
 	var pose: String = String(look.get("pose", ""))
-	if person != null and Person.REACTIONS.has(pose) and not person.fighting and not person.sitting and not person.walking:
-		if _pose != null and _pose.is_valid():
-			_pose.kill()
-		_posed = pose
-		person.take_guard("", seconds * 0.12)
-		person.react = pose
-		person.react_amount = 0.0
-		_pose = create_tween()
-		_pose.tween_property(person, "react_amount", 1.0, seconds * 0.2).set_ease(Tween.EASE_OUT)
-		_pose.tween_interval(seconds * 0.45)
-		_pose.tween_property(person, "react_amount", 0.0, seconds * 0.25).set_ease(Tween.EASE_IN_OUT)
-		_pose.tween_callback(_stand.bind(person))
+	if person != null and not VoxelFightPose.act(pose).is_empty() and not person.fighting and not person.sitting and not person.walking:
+		person.take_guard("")
+		_bow = BattleDuelTake.act(&"", person, person.position, pose, seconds * 0.9)
+		# (From how it stands at ease, not from a guard.)
+		_bow.keys[0][1] = VoxelFightPose.named(&"rest")
+		_bend(0.0)
 
 
 ## The row a scroll carries (DECISIONS「跟师父学」): the moves of an art first learned, and those of the
@@ -505,11 +498,29 @@ func _show_quest(moment: GrowthWatch.Moment, text: String, accent: Color, second
 	return true
 
 
-func _stand(person: Variant) -> void:
+## The bow goes on by `delta`; over, the figure stands at ease again.
+func _bend(delta: float) -> void:
+	if _bow == null:
+		return
+	var person: Person = _bow.person if _bow.here() else null
 	# Something else has the figure meanwhile (a fight, a training run begun at once): its guard
-	# is theirs, and they have taken the bow off it.
-	if is_instance_valid(person) and _on() and _may_show() and (person as Person).react == _posed:
-		(person as Person).stand_down(0.2)
+	# is theirs.
+	if person == null or (_bow.at > 0.0 and not person.holds(_posed)):
+		_bow.gone = true
+		_bow = null
+		return
+	if not _on() or not _may_show() or person.walking or person.sitting:
+		_bow.let_go()
+		_bow = null
+		person.stand_down()
+		return
+	_bow.at += delta
+	_bow.show(_bow.at, Vector3.INF)
+	_posed = person.fight_pose
+	if _bow.over():
+		_bow.let_go()
+		_bow = null
+		person.stand_down()
 
 
 ## The player's figure on the map shown now, unless a fight has placed the figures (null then).

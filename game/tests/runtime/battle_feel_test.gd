@@ -316,7 +316,13 @@ func _test_special_moment(tree: SceneTree, trainee: NpcRuntimeState) -> void:
 	_ui._tell_lines(0.0)
 	_check(_ui._line_queue.is_empty() and not _ui.special_banner.showing() and not _ui.cut_in.showing() and BattlePresentationController.specials_seen.is_empty(), "the feel off: told at once, no moment, nothing written, nobody cut in")
 	_ui._line_spacing = spacing
+	# 打斗动作: a special's blow is an exchange too, and the next special of the same one waits for its end.
 	_ui._line_queue.append(opener)
+	_ui._line_wait = 0.0
+	_ui._tell_lines(0.01)
+	_check(_ui._line_queue.size() == 1 and not _ui.special_banner.showing(), "the last special's blow still on: the next one waits")
+	for step: int in 40: # TEST-ONLY: the scene's own time
+		_ui.scene_show._process(0.05)
 	_ui._line_queue.append(strike)
 	var full: float = _ui._special_hold(opener)
 	_check(full > 0.5, "a special that strikes: a moment of %.2f s" % full)

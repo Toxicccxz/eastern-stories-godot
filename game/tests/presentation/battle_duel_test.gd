@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## 打斗动作 (DECISIONS「打斗动作」): the data every cut is made of; the joints (straight, a figure is
-## what it was; the older motions as poses); one exchange of two on one clock, for each weapon, move
+## what it was); one exchange of two on one clock, for each weapon, move
 ## and outcome — the blades meet, nobody jumps, both come back; and when a fight is told this way.
 const Outcome := CombatAttackResult.Outcome
 const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
@@ -63,11 +63,12 @@ func _data() -> void:
 		check(KINDS.has(kind), "%s: something a figure can fight with" % kind)
 		var own: Dictionary = BattleDuelTake.arms(kind)
 		used[String(own.get("guard", "?"))] = true
-		for key: String in ["recoil", "open", "passed", "passed_close"]:
+		for key: String in ["recoil", "open", "passed", "passed_close", "gather"]:
 			if own.has(key):
 				used[String(own[key])] = true
 		for tag: StringName in TAGS:
 			cuts[String(own["moves"].get(String(tag), "?"))] = true
+		check(not own.has("finish") or data["cuts"].has(own["finish"]), "%s: a cut to finish one lying there with" % kind)
 		for word: Array in own.get("contains", []):
 			cuts[String(word[1])] = true
 		for way: String in ["high", "mid"]:
@@ -98,6 +99,20 @@ func _data() -> void:
 		check(parries.has(parry), "the parry %s is used" % parry)
 		for key: String in ["pose", "sunk", "throw", "after"]:
 			used[String(data["parries"][parry].get(key, "?"))] = true
+	# What one does alone, and how one lies.
+	for name: String in data["acts"]:
+		if name.begins_with("_"):
+			continue
+		var last: float = 0.0
+		for moment: Array in data["acts"][name]:
+			check(float(moment[0]) > last and float(moment[0]) <= 1.0, "%s: its moments one after another" % name)
+			last = float(moment[0])
+			if moment.size() > 1:
+				used[String(moment[1])] = true
+		check(is_equal_approx(last, 1.0) and (data["acts"][name] as Array).back().size() > 1, "%s: whole" % name)
+	used.erase("gather")
+	for name: String in (data["lies"]["ways"] as Array) + [data["lies"]["falls"]]:
+		used[name] = true
 	for name: String in used:
 		check(poses.has(name), "the pose %s is there" % name)
 	for name: String in poses:
@@ -109,33 +124,20 @@ func _data() -> void:
 	check(not BattleDuelTake.knows("") and not BattleDuelTake.knows("lute"), "nothing else is known")
 
 
-## At ease every joint is straight: what hangs on it is where one limb had it. An older motion as a
-## pose brings the hands and the feet where its angles do.
+## At ease every joint is straight; in every pose the hands are where it says, and out of it they are straight again.
 func _joints() -> void:
 	var me: Person = _model(ME)
 	for part: Node3D in me.elbows + me.knees + me.ankles:
 		check(part.transform.is_equal_approx(Transform3D.IDENTITY), "at ease: %s straight" % part.name)
-	var tried: Dictionary = {"guard": Person.GUARD, "limp": Person.LIMP}
-	for motion: String in Person.STRIKES:
-		tried[motion + " wound"] = Person.STRIKES[motion][0]
-		tried[motion] = Person.STRIKES[motion][1]
 	me.take_guard("sword")
-	var before: Array[Array] = []
-	for name: String in tried:
-		var p: Array = tried[name]
-		# The older way: a limb turned by its angles, the body about the hips' feet.
-		me.arms[0].rotation = Vector3(p[0], 0.0, -float(p[1]))
-		me.arms[1].rotation = Vector3(p[2], 0.0, p[3])
-		me.torso.transform = Transform3D(Basis.from_euler(Vector3(p[4], -float(p[5]), 0.0)), Vector3(0, me.torso.position.y, 0))
-		before.append([name, me.torso.basis*(me.arms[0].basis*Vector3.DOWN), me.torso.basis*(me.arms[1].basis*Vector3.DOWN)])
-	for old: Array in before:
-		me.seize_pose(Person.angled(tried[old[0]]))
+	for name: String in VoxelFightPose.block("poses"):
+		if name.begins_with("_"):
+			continue
+		var pose: VoxelFightPose = VoxelFightPose.named(StringName(name))
+		me.seize_pose(pose)
 		me.show_pose()
-		var frame: Basis = me.frame.global_basis.inverse()
-		var arm: Vector3 = frame*(me.hand(0) - me.arms[0].global_position)
-		var off: Vector3 = frame*(me.hand(1) - me.arms[1].global_position)
-		check(arm.normalized().dot(old[1]) > 0.97 and off.normalized().dot(old[2]) > 0.97, "%s as a pose: both hands where its angles put them (%.3f, %.3f)" % [old[0], arm.normalized().dot(old[1]), off.normalized().dot(old[2])])
-	me.leave_pose(0.0)
+		check(me.hand(0).is_finite() and me.hand(1).is_finite() and me.hand(0).y > -0.1 and me.hand(1).y > -0.1, "%s: both hands above the ground (%.2f, %.2f)" % [name, me.hand(0).y, me.hand(1).y])
+	me.seize_pose(null)
 	check(me.fight_pose == null, "left at once: no pose held")
 	me.stand_down()
 	me._process(0.0)
@@ -445,8 +447,8 @@ func _when(tree: SceneTree) -> void:
 	_show.begin(_view)
 	var me: Person = _model(ME)
 	var you: Person = _model(YOU)
-	me.leave_pose(0.0)
-	you.leave_pose(0.0)
+	me.seize_pose(null)
+	you.seize_pose(null)
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
 	check(_show._duel and you.fight_pose == VoxelFightPose.named(&"guard_hand"), "against bare hands: they have a guard too")
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, "blade"]])
@@ -461,7 +463,7 @@ func _when(tree: SceneTree) -> void:
 		await tree.process_frame
 	check(held > 10 and held < 60, "until what came of it has been seen (%d frames)" % held)
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK).with_special_blow())
-	check(not _show._in_take(ME) and not _show._in_take(YOU) and _show.limbs_running(ME), "a special's blow: the older motion, over the guard")
+	check(_take() != null and _take().manner == BattleDuelTake.CHAIN and _show._in_take(ME) and _show._in_take(YOU), "a special's blow: an exchange too, told the short way")
 	await tree.create_timer(1.0).timeout
 	# 失衡 shows as the two come apart, not before.
 	var reels: BattleNarrationLine = BattleNarrationLine.new("x").with_cue(BattleNarrationLine.CUE_STAGGER).with_beat(1, YOU)

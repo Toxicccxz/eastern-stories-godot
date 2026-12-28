@@ -39,12 +39,11 @@ var pin_at: float = 0.0
 ## before that end.
 var lash := Vector3(-0.3, 0.05, 0.75)
 var lash_bow := Vector3(0, 0.1, -0.3)
-## How far the lash trails straight from its handle instead (1: an older motion's angles).
-var lash_trails: float = 0.0
 
-const FIELDS: Array[StringName] = [&"lead", &"off", &"lead_elbow", &"off_elbow", &"blade", &"support", &"lean", &"turn", &"side", &"hip", &"foot_lead", &"foot_off", &"heel_lead", &"heel_off", &"look", &"head", &"pin", &"pin_at", &"lash", &"lash_bow", &"lash_trails"]
+const FIELDS: Array[StringName] = [&"lead", &"off", &"lead_elbow", &"off_elbow", &"blade", &"support", &"lean", &"turn", &"side", &"hip", &"foot_lead", &"foot_off", &"heel_lead", &"heel_off", &"look", &"head", &"pin", &"pin_at", &"lash", &"lash_bow"]
 const DATA_PATH: String = "res://data/common/fight_poses.json"
 static var _data: Dictionary = {}
+static var _arms: Dictionary[String, Dictionary] = {}
 static var _named: Dictionary[StringName, VoxelFightPose] = {}
 
 
@@ -54,6 +53,31 @@ static func data() -> Dictionary:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
 		_data = parsed if parsed is Dictionary else {}
 	return _data
+
+
+## A block of fight_poses.json (`arms`, `cuts`, `parries`, `tempo`, `acts`, `lies`).
+static func block(key: String) -> Dictionary:
+	var own: Variant = data().get(key, {})
+	return own if own is Dictionary else {}
+
+
+## How one fights with `kind` (VoxelPerson.fights_with()); one that fights `as` another has that one's, and its own
+## over it.
+static func arms(kind: String) -> Dictionary:
+	if not _arms.has(kind):
+		var own: Variant = block("arms").get(kind)
+		var all: Dictionary = own if own is Dictionary else {}
+		if all.has("as"):
+			all = all.merged(arms(String(all["as"])))
+		_arms[kind] = all
+	return _arms[kind]
+
+
+## The moments of what one does alone (`acts`): each [share of its time, the pose, how it comes there], or
+## [share] alone: held until then. [] when there is no such act.
+static func act(name: String) -> Array:
+	var own: Variant = block("acts").get(name, [])
+	return own if own is Array else []
 
 
 ## The pose called `name` (shared: mix() it, never write to it).
@@ -152,6 +176,17 @@ func lowered(by: float) -> VoxelFightPose:
 	return pose
 
 
+## This stance on a horse: the seat in the saddle, the legs down its sides.
+func astride() -> VoxelFightPose:
+	var pose: VoxelFightPose = copy()
+	pose.hip = Vector3.ZERO
+	pose.foot_lead = Vector3(-0.4, 0.13, 0.05)
+	pose.foot_off = Vector3(0.4, 0.13, 0.05)
+	pose.heel_lead = -0.15
+	pose.heel_off = -0.15
+	return pose
+
+
 ## Named poses are shared, including by enemies using the same move.
 func supported(swing: float, block: float = 0.0) -> VoxelFightPose:
 	var held := copy()
@@ -193,7 +228,6 @@ static func mix(a: VoxelFightPose, b: VoxelFightPose, share: float) -> VoxelFigh
 	pose.pin_at = b.pin_at if a.pin == 0.0 else a.pin_at if b.pin == 0.0 else lerpf(a.pin_at, b.pin_at, share)
 	pose.lash = a.lash.lerp(b.lash, share)
 	pose.lash_bow = a.lash_bow.lerp(b.lash_bow, share)
-	pose.lash_trails = lerpf(a.lash_trails, b.lash_trails, share)
 	return pose
 
 
