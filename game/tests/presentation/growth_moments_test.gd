@@ -36,7 +36,7 @@ func _check_data() -> void:
 		var form: Dictionary = forms[use]
 		var fine: bool = TrainingShow.FORMS.has(String(form.get("form", "")))
 		if form.get("form", "") == TrainingShow.FORM_REACT:
-			fine = fine and Person.REACTIONS.has(String(form.get("react", "")))
+			fine = fine and TrainingShow.ANSWERS.has(String(form.get("react", "")))
 		if form.has("colour"):
 			fine = fine and Color.html_is_valid(String(form["colour"]))
 		forms_fine += 1 if fine else 0
@@ -56,16 +56,9 @@ func _check_data() -> void:
 			fine = fine and TrainingShow.BEATS.has(what) and float(beat.get("span", 0.0)) >= 0.05
 			if what == TrainingShow.BEAT_STRIKE:
 				strikes += 1
-				var motions: Variant = beat.get("motions", [])
-				for motion: String in (motions as Dictionary).values() if motions is Dictionary else motions as Array:
-					fine = fine and Person.STRIKES.has(motion)
-				if motions is Dictionary:
-					# By the move's kind (跟师父学): one for a move of each.
-					for tag: String in motions:
-						fine = fine and (tag == "default" or CombatMoveTags.BEATS.has(StringName(tag)))
-				fine = fine and (not beat.has("motion") or Person.STRIKES.has(String(beat["motion"])))
+				fine = fine and (not beat.has("tag") or CombatMoveTags.BEATS.has(StringName(String(beat["tag"]))))
 			elif what == TrainingShow.BEAT_REACT:
-				fine = fine and Person.REACTIONS.has(String(beat.get("react", "")))
+				fine = fine and TrainingShow.ANSWERS.has(String(beat.get("react", "")))
 		drills_fine += 1 if fine and strikes > 0 and spans <= 1.0 else 0
 	check(drills.size() == 6 and drills_fine == drills.size(), "every school's drill is beats the show plays, within its round (%d of %d)" % [drills_fine, drills.size()])
 	var cultivation: Dictionary = training.get("cultivation", {})
@@ -81,7 +74,7 @@ func _check_data() -> void:
 			not look.is_empty() and float(tier.get("seconds", 0.0)) > 0.0 and int(tier.get("font", 0)) >= 18
 			and BattleArts.KINDS.has(String(look.get("art", ""))) and Color.html_is_valid(String(look.get("accent", ""))) and Color.html_is_valid(String(look.get("colour", "")))
 			and (look.get("sound") == "" or BattleSounds.FILES.has(StringName(String(look.get("sound", "")))))
-			and (look.get("fold_sound", "") == "" or BattleSounds.FILES.has(StringName(String(look.fold_sound)))) and (pose.is_empty() or Person.REACTIONS.has(pose)),
+			and (look.get("fold_sound", "") == "" or BattleSounds.FILES.has(StringName(String(look.fold_sound)))) and (pose.is_empty() or not VoxelFightPose.act(pose).is_empty()),
 			"moment %s: a tier, an art, colours, a sound the fight has, a pose the figure has" % kind,
 		)
 	check(kinds.size() == GrowthWatch.KINDS.size(), "no moment the watch never tells")
@@ -296,11 +289,10 @@ func _check_person(tree: SceneTree) -> void:
 		await tree.process_frame
 	check(person.arms[1].rotation.x > -0.9, "and stops when it is over")
 	person.take_guard("")
-	person.react = "bow"
-	person.react_amount = 1.0
-	for step: int in 5:
-		await tree.process_frame
-	check(person.torso.rotation.x > 0.6 and person.arms[0].rotation.x < -0.9, "the bow: bent low, the hands before the breast (%.2f)" % person.torso.rotation.x)
+	person.seize_pose(VoxelFightPose.named(&"salute_bow"))
+	person.show_pose()
+	var breast: Vector3 = person.frame.to_local(person.hand(0))
+	check(person.torso.rotation.x > 0.4 and person.hand(0).distance_to(person.hand(1)) < 0.25 and breast.z > 0.25, "the bow: bent low, the hands together before the breast (%.2f, %.2f apart, %s)" % [person.torso.rotation.x, person.hand(0).distance_to(person.hand(1)), breast])
 	root.free()
 	await tree.process_frame
 
@@ -374,24 +366,24 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	check(progress.staged() and progress.band.visible and progress.hud.ink.title == "柳家拳" and progress.hud.ink.from >= 10.0 and progress.hud.ink.to == 11.0 and progress.hud.row.pieces.size() == 4 and progress.show_stage.showing(), "a step taken: the art's row and its ink over the map, the show on (%s, %.1f to %.1f)" % [progress.hud.ink.title, progress.hud.ink.from, progress.hud.ink.to])
 	check(progress.show_stage.form.get("form") == TrainingShow.FORM_STRIKE and model.fighting and model.armed.is_empty(), "the player's figure on guard, bare-handed")
 	check(tree.root.gui_get_focus_owner() == progress.band_stop, "停止 on the band has the keys")
-	var swung: float = 0.0
+	var swung: bool = false
 	var faded: float = 1.0
 	var nearest: float = 1.0
 	for step: int in 400:
 		await tree.process_frame
-		swung = maxf(swung, absf(model.swing))
+		swung = swung or (progress.show_stage.moving(true) and model.fight_pose != model.guard_pose())
 		faded = minf(faded, window.modulate.a)
 		nearest = minf(nearest, view.zoom())
 		if not progress.running():
 			break
-	check(swung > 0.9 and progress.show_stage.rounds >= 1, "it strikes (swing %.2f, %d rounds)" % [swung, progress.show_stage.rounds])
+	check(swung and progress.show_stage.rounds >= 1, "it strikes (%d rounds)" % progress.show_stage.rounds)
 	check(faded < 0.05, "the window faded out meanwhile (%.2f)" % faded)
 	check(is_equal_approx(hud.menu.root.modulate.a, 1.0), "only the window and its scrim: what holds them is as it was")
 	check(nearest < zoom_before - 0.1, "the camera nearer (%.2f from %.2f)" % [nearest, zoom_before])
 	check(not progress.running() and not progress.staged() and not progress.band.visible and state.vitality.current == 10, "over: the band gone, the same three practices paid for (%d)" % state.vitality.current)
 	check(progress.status.text.begins_with("你练习柳家拳 3 次") and progress.is_visible_in_tree(), "the run's lines in the page as ever: %s" % progress.status.text.get_slice("\n", 0))
 	await tree.create_timer(0.6).timeout
-	check(is_equal_approx(window.modulate.a, 1.0) and not model.fighting and is_equal_approx(view.zoom(), zoom_before) and absf(model.swing) < 0.01, "the window back, the figure at ease, the camera where it was")
+	check(is_equal_approx(window.modulate.a, 1.0) and not model.fighting and is_equal_approx(view.zoom(), zoom_before) and model.fight_pose == null, "the window back, the figure at ease, the camera where it was")
 	var stage_time: float = float(GrowthFx.training().get("min_seconds", 0.0))
 	check(stage_time >= float(GrowthFx.training().get("round", 0.0)) + TrainingShow.SETTLE, "the least time fits a whole stroke")
 
@@ -402,15 +394,15 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	state.skills.set_learned_progress(&"liuh-ken", 11 * 11 - 4)
 	hud.growth_moments.watch.look(state)
 	check(TestArts.press(TestArts.practice(page, &"liuh-ken")), "and one: " + TestArts.words(page.practice))
-	swung = 0.0
+	swung = false
 	var staged_frames: int = 0
 	for step: int in 400:
 		await tree.process_frame
-		swung = maxf(swung, absf(model.swing))
+		swung = swung or (progress.show_stage.moving(true) and model.fight_pose != model.guard_pose())
 		staged_frames += 1 if progress.staged() else 0
 		if not progress.running():
 			break
-	check(state.vitality.current == 10 and swung > 0.9 and progress.show_stage.rounds == 1 and staged_frames > 60, "one step: one whole stroke before the window is back (swing %.2f, %d frames aside)" % [swung, staged_frames])
+	check(state.vitality.current == 10 and swung and progress.show_stage.rounds == 1 and staged_frames > 60, "one step: one whole stroke before the window is back (%d frames aside)" % staged_frames)
 	await tree.create_timer(0.6).timeout
 
 	# The level such a run ends on: its moment over the stage, the art on the figure.
@@ -531,11 +523,22 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	var bowed: float = 0.0
 	for step: int in 200:
 		await tree.process_frame
-		if model.react == "bow":
-			bowed = maxf(bowed, model.react_amount)
-	check(hud.growth_moments.shown.size() == told_before + 1 and hud.growth_moments.shown[-1][0] == GrowthWatch.APPRENTICED and bowed > 0.9, "a master taken: %s, the figure bows (%.2f)" % [hud.growth_moments.shown[-1], bowed])
+		if model.fight_pose != null:
+			bowed = maxf(bowed, model.torso.rotation.x)
+	check(hud.growth_moments.shown.size() == told_before + 1 and hud.growth_moments.shown[-1][0] == GrowthWatch.APPRENTICED and bowed > 0.4, "a master taken: %s, the figure bows (%.2f)" % [hud.growth_moments.shown[-1], bowed])
 	await tree.create_timer(1.5).timeout
-	check(not model.fighting and is_zero_approx(model.react_amount), "and stands at ease after")
+	check(not model.fighting and model.fight_pose == null, "and stands at ease after")
+	# Another, and the player walks off in the middle of it.
+	state.apprenticeship.master_teacher_id = &"test.other_master" # TEST-ONLY
+	for step: int in 200:
+		if hud.growth_moments._bow != null and hud.growth_moments._bow.at > 0.3:
+			break
+		await tree.process_frame
+	check(hud.growth_moments._bow != null and model.fighting, "another bow")
+	model.walking = true # TEST-ONLY: as the view has it when the body moves
+	hud.growth_moments._bend(0.01)
+	check(hud.growth_moments._bow == null and not model.fighting, "walking off, nobody goes on bowing")
+	await tree.create_timer(2.0).timeout
 	state.apprenticeship.master_teacher_id = &""
 	state.apprenticeship.legacy_master_name = ""
 	# During a fight a gain waits for its end (the fight's own show has the screen).

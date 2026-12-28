@@ -5,6 +5,7 @@ extends RefCounted
 const Places := preload("res://tests/support/map_places.gd")
 const City := preload("res://tests/runtime/city_doors_test.gd")
 const Finance := preload("res://tests/runtime/snow_finance_test.gd")
+const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 var count: int = 0
 var failures: Array[String] = []
 
@@ -223,6 +224,28 @@ func _clock(tree: SceneTree, map: WorldMapController, traffic: WorldMapTraffic) 
 		check(not traffic.feet.has(id), "left street")
 
 
+## The street performer on the map: one blow to a beat by the fight's own motions, on guard between two, and at
+## ease again when it is over.
+func _performs(tree: SceneTree, map: WorldMapController, traffic: WorldMapTraffic, artist: NpcRuntimeState) -> void:
+	var view: WorldVoxelView = map.get_node_or_null("MapView") as WorldVoxelView
+	if view == null or not view.actors.has(artist.character_id):
+		check(false, "the bridge and its performer are drawn")
+		return
+	var figure: Person = view.actors[artist.character_id].get_child(0)
+	var looks: Dictionary = {}
+	var jump: float = 0.0
+	await tree.process_frame
+	await tree.process_frame
+	var before: Vector3 = figure.hand(0)
+	for frame: int in ceili(traffic.book.show.beat*2.0*60.0):
+		await tree.process_frame
+		looks[figure.fight_pose] = true
+		jump = maxf(jump, figure.hand(0).distance_to(before))
+		before = figure.hand(0)
+	check(figure.fighting and looks.size() > 20 and jump < 0.6, "the performer goes through his moves (%d poses, %.2f in a frame)" % [looks.size(), jump])
+	traffic.elapsed = 0.0 # TEST-ONLY: from the start again
+
+
 func _play(tree: SceneTree, session: WorldSessionController, map: WorldMapController) -> void:
 	var traffic: WorldMapTraffic = map.traffic
 	var artist: NpcRuntimeState = map.npcs.npc_at_point(traffic.book.show.point)
@@ -233,6 +256,7 @@ func _play(tree: SceneTree, session: WorldSessionController, map: WorldMapContro
 	check(skill.action_set() != null and not skill.action_set().actions().is_empty(), "a real school")
 	traffic.watch(artist)
 	check(traffic.artist == artist, "artist starts")
+	await _performs(tree, map, traffic, artist)
 	check(map.place_player(&"city.bridge", Places.spot(map, &"city.bridge", Places.zone_centre(map, &"city.bridge") + Vector2(120,60))), "walk away")
 	traffic.advance(9.0)
 	check(traffic.artist == null and not state.marks.has(traffic.book.show.mark), "leaving early sees no move")

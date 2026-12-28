@@ -9,8 +9,11 @@ extends RefCounted
 ## parried, the poses of both and how long each lasts are data/common/fight_poses.json's (arms, cuts,
 ## parries, tempo). A beast's side of it is BattleBeastPart's (`beasts`): it leaps so that its jaws or its paw
 ## are on that same point. In a fight of more than two (`crowd`) each turns to the other first, and one far off
-## runs up; those between others are `brief`: no stop, no leaning on it. Presentation only: BattleSceneShow
-## makes one per told blow and moves the figures by it.
+## runs up; those between others are told short (BRIEF): no stop, no leaning on it. A 绝招's blows come one on the
+## heels of the other (CHAIN), each struck from where the last one ended; the blow that finishes one lying there
+## (FINISH; BattleLyingPart) is driven down beside them. What one does alone in a fight (drawing back for a 重,
+## opening a 绝招, 运功, 施法, a roar) is a Part of its own. Presentation only: BattleSceneShow makes one per told
+## blow and moves the figures by it.
 
 const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 const Outcome := CombatAttackResult.Outcome
@@ -26,7 +29,7 @@ const PAST_MISS: float = 0.16
 ## How fast one still away from where it stands goes back there (units a second) when the next blow
 ## finds it on its way: the blow is struck, or met, from where it has got to.
 const RETURN_SPEED: float = 7.0
-## One an older motion left leaning stands straight again within this (before any blow lands).
+## One left leaning (a reel, a hop) stands straight again within this (before any blow lands).
 const STRAIGHTENED: float = 0.12
 ## A parried blow is sent back this far (clear of the blade that parried it); a 重, thrown off, more.
 const TURNED_ASIDE: float = 0.32
@@ -36,9 +39,13 @@ const THROWN_OFF: float = 0.42
 const ON_BLADE: float = 0.55
 const NEAREST: float = 0.95
 const NEAREST_CAUGHT: float = 0.66
+## (Room for a horse's neck between them.)
+const NEAREST_HORSE: float = 1.45
 ## How far a lash strikes from the hand; the step behind a throw, and how fast it flies (units a second).
 const LASH: float = 1.45
 const SHORT_REACH: float = 0.35
+## The blow that fells the other: held at its end this much longer.
+const LOOKS_ON: float = 0.3
 const THROW_STEP: float = 0.3
 const FLIGHT: float = 15.0
 ## In a crowd: turned to the other within this; one farther off than NEAR_BY comes up to it first, in a bound
@@ -50,6 +57,16 @@ const RUN_UP: float = 13.0
 const BOUND: float = 0.09
 const LUNGE: float = 1.3
 const READY: float = 0.14
+## How a blow is told: in full, short between two others, one of a 绝招's, or on one who lies there.
+const FULL: StringName = &""
+const BRIEF: StringName = &"brief"
+const CHAIN: StringName = &"chain"
+const FINISH: StringName = &"finish"
+## A 绝招's blow draws back no farther than this share of the way in.
+const STAYS_IN: float = 0.6
+## Where one stands to finish another who lies there: short of the breast, and beside it.
+const OVER: float = 0.5
+const BESIDE: float = 0.42
 ## How far below what its arm reaches a figure can strike by bending down (VoxelFightPose.lowered()).
 const BENDS: float = 0.45
 
@@ -68,9 +85,13 @@ class Part:
 	var waits: bool = false
 	## When it came in, by the exchange's clock.
 	var since: float = 0.0
+	## Its show is its own (an art, a flourish): as it ends its figure goes back on guard.
+	var ends: bool = false
+	## When a blow at nothing would have landed (in_the_air()).
+	var lands: float = 0.0
 	## The stretch it trembles in (the blades locked).
 	var tremble := Vector2.ZERO
-	## How an older motion (a special's, a reel) left it: bent forward and sideways, and its height;
+	## How a reel (or a fall it got up from) left it: bent forward and sideways, and its height;
 	## upright again by `upright`.
 	var bent := Vector2.ZERO
 	var tall: float = 1.0
@@ -110,6 +131,33 @@ class Part:
 
 	func length() -> float:
 		return keys.back()[0]
+
+	## A blow of its own at nothing (a drill's, a street show's), `seconds` long from the last key on: back, held,
+	## through the air to `to`, held (`shares` of that time), and on guard again at `then`. When it is let go, and
+	## when it ends.
+	func strikes(own: Dictionary, seconds: float, shares: Array, to: Vector3, then: Vector3) -> Vector2:
+		var ends: float = length() + seconds
+		var t: float = length() + float(shares[0])*seconds
+		add(t, backed(pose(String(own.get("wind", "guard"))), -1.0), last(), &"draw")
+		t += float(shares[1])*seconds
+		hold(t)
+		var sets_off: float = t
+		t += float(shares[2])*seconds
+		add(t, backed(pose(String(own.get("meet", "guard"))), 1.0), to, &"in")
+		var struck: float = t
+		t += float(shares[3])*seconds
+		add(lerpf(struck, t, 0.5), backed(pose(String(own.get("through", "guard"))), 0.85), to, &"out")
+		hold(t)
+		add(maxf(ends, t + 0.01), guard(), then)
+		return Vector2(sets_off, struck)
+
+	## An answer held with nothing to meet (a drill's: parry, dodge, hit, or gather: the hand on the hilt), `seconds`
+	## long: up within `rise` of that, and on guard again over the last `fall`, at `to`.
+	func answers(how: String, seconds: float, rise: float, fall: float, to: Vector3) -> void:
+		var from: float = length()
+		add(from + rise*seconds, BattleDuelTake.answer_of(person, how), to, &"out")
+		hold(from + (1.0 - fall)*seconds)
+		add(from + seconds, guard(), to)
 
 	## Where the last key has it.
 	func last() -> Vector3:
@@ -189,8 +237,8 @@ class Part:
 	func cut(template: StringName, words: String) -> Dictionary:
 		return BattleDuelTake.cut_of(person, template, words)
 
-	func tempo(template: StringName, brief: bool) -> Dictionary:
-		return BattleDuelTake.tempo_of(template, brief)
+	func tempo(template: StringName, manner: StringName) -> Dictionary:
+		return BattleDuelTake.tempo_of(template, manner)
 
 	func pose(name: String) -> RefCounted:
 		return VoxelBeastPose.named(StringName(name)) if person == null else VoxelFightPose.named(StringName(name))
@@ -279,9 +327,12 @@ var meeting := Vector3.INF
 var trail: BattleSwingTrail
 ## What is still to happen, in order: [when, what to call].
 var events: Array[Array] = []
-## Which of the show's blows it is; whether it is one between others, told short.
+## Which of the show's blows it is; how it is told (FULL, BRIEF, CHAIN, FINISH), and whether it fells the other.
 var told: int = 0
-var brief: bool = false
+var manner: StringName = FULL
+var fells: bool = false
+var brief: bool:
+	get: return manner == BRIEF
 ## What both sides of it go by: the way from the one to the other and across it, where each stands and where a
 ## hit leaves the other, where they are when they meet, how long everything takes.
 var direction := Vector3.FORWARD
@@ -304,12 +355,8 @@ var speed: float = RETURN_SPEED
 var run_up: float = 0.0
 
 
-static var _arms: Dictionary[String, Dictionary] = {}
-
-
 static func _block(key: String) -> Dictionary:
-	var block: Variant = VoxelFightPose.data().get(key, {})
-	return block if block is Dictionary else {}
+	return VoxelFightPose.block(key)
 
 
 ## Whether these motions know what one fights with (VoxelPerson.fights_with()).
@@ -317,20 +364,14 @@ static func knows(kind: String) -> bool:
 	return _block("arms").get(kind) is Dictionary
 
 
-## How one fights with `kind`; one that fights `as` another has that one's, and its own over it.
+## How one fights with `kind`.
 static func arms(kind: String) -> Dictionary:
-	if not _arms.has(kind):
-		var own: Variant = _block("arms").get(kind)
-		var all: Dictionary = own if own is Dictionary else {}
-		if all.has("as"):
-			all = all.merged(arms(String(all["as"])))
-		_arms[kind] = all
-	return _arms[kind]
+	return VoxelFightPose.arms(kind)
 
 
 ## The guard `person` stands on.
 static func guard_of(person: Person) -> VoxelFightPose:
-	return _pose(String(arms(person.fights_with()).get("guard", "guard")))
+	return person.guard_pose()
 
 
 ## How far apart the two stand on guard, who are `apart` in the formation: one with little reach fights from
@@ -388,11 +429,11 @@ static func is_hard(person: Person) -> bool:
 	return bool(arms(person.fights_with()).get("hard", false))
 
 
-## (`brief`: one between others in a crowd.)
-static func tempo_of(template: StringName, is_brief: bool = false) -> Dictionary:
+## How long each part of a blow takes, told in `p_manner`.
+static func tempo_of(template: StringName, p_manner: StringName = FULL) -> Dictionary:
 	var block: Dictionary = _block("tempo")
 	var own: Dictionary = block.get(String(template), block.get("plain", {}))
-	return (block.get("brief", {}) as Dictionary).merged(own) if is_brief else own
+	return own if p_manner == FULL else (block.get(String(p_manner), {}) as Dictionary).merged(own)
 
 
 static func _pose(name: String) -> VoxelFightPose:
@@ -417,12 +458,71 @@ static func wound(id: StringName, figure: Node3D, p_home: Vector3, way: Vector3,
 	return part
 
 
-## Whether `figure` can fight by exchanges: a person on foot with what these motions know, or a beast.
+## `figure` opening a 绝招, `seconds` long: into the stance its weapon opens one from, and so until its first
+## blow is told.
+static func gathered(id: StringName, figure: Node3D, p_home: Vector3, way: Vector3, seconds: float) -> Part:
+	var part: Part = _part_for(figure, minf(STRAIGHTENED, seconds))
+	part.id = id
+	if part.person == null:
+		part.turn_to(way, seconds*0.5)
+	var stance: RefCounted = part.pose("crouch") if part.person == null else part.backed(part.person.stance_of("gather"), -1.0)
+	var feet: Vector3 = part.feet()
+	part.add(0.0, part.now(), feet)
+	part.add(minf(seconds*0.6, 0.3), stance, feet.move_toward(p_home - way*DRAWN_HEAVY, RETURN_SPEED*seconds*0.6), &"out")
+	part.hold(seconds)
+	return part
+
+
+## `figure` in what it does alone (fight_poses.json `acts`: 运功, 施法, a roar, a bow, a flinch, 收势), `seconds`
+## long in all, and back on guard. null: it is no person, or knows no such act.
+static func act(id: StringName, figure: Node3D, p_home: Vector3, named: String, seconds: float) -> Part:
+	var moments: Array = VoxelFightPose.act(named)
+	if moments.is_empty() or not figure is Person:
+		return null
+	var part: Part = _part_for(figure, minf(STRAIGHTENED, seconds*0.2))
+	part.id = id
+	part.ends = true
+	var feet: Vector3 = part.feet()
+	part.add(0.0, part.now(), feet)
+	for moment: Array in moments:
+		var when: float = float(moment[0])*seconds
+		if moment.size() < 2:
+			part.hold(when)
+		else:
+			part.add(when, part.person.stance_of(String(moment[1])), feet.move_toward(p_home, RETURN_SPEED*when), StringName(String(moment[2])) if moment.size() > 2 else &"io")
+	return part
+
+
+## A blow of `figure` with nobody left there to be struck: drawn back, through the air, and on guard again.
+static func in_the_air(id: StringName, figure: Node3D, p_home: Vector3, way: Vector3, template: StringName, words: String, p_scale: float) -> Part:
+	var part: Part = _part_for(figure, STRAIGHTENED*p_scale)
+	part.id = id
+	part.ends = true
+	var times: Dictionary = part.tempo(template, BRIEF)
+	var lasts: Array[float] = [float(times.get("draw", 0.0)), 0.0, float(times.get("strike", 0.0)), 0.2]
+	var long: float = lasts[0] + lasts[2] + lasts[3] + float(times.get("back", 0.3))
+	if part.person == null:
+		part.turn_to(way, (lasts[0] + lasts[2])*0.5*p_scale)
+	part.add(0.0, part.now(), part.feet())
+	part.lands = part.strikes(part.cut(template, words), long*p_scale, lasts.map(func(one: float) -> float: return one/long), p_home + way*0.5, p_home).y
+	return part
+
+
+## How `person` stands in an answer to nothing.
+static func answer_of(person: Person, how: String) -> VoxelFightPose:
+	if how != "parry":
+		return person.stance_of("thrown_open" if how == "hit" else how)
+	var own: Dictionary = parry_of(person, null, {"height": "mid"})
+	var pose: VoxelFightPose = _pose(String(own.get("pose", "parry_mid")))
+	return pose.supported(0.0, 1.0) if StringName(String(own.get("with", ""))) in [&"shield", &"second"] else pose
+
+
+## Whether `figure` can fight by exchanges: a person with what these motions know, or a beast.
 static func fights(figure: Node3D) -> bool:
 	if figure is VoxelBeast:
 		return true
 	var person: Person = figure as Person
-	return person != null and not person.has_meta("mounted") and knows(person.fights_with())
+	return person != null and knows(person.fights_with())
 
 
 static func _part_for(figure: Node3D, seconds: float) -> Part:
@@ -434,11 +534,13 @@ static func _part_for(figure: Node3D, seconds: float) -> Part:
 ## The exchange of `striker` (it stands at `p_home`) and `struck` (at `p_theirs`; `p_thrown`: where a hit
 ## leaves it), `way` from one to the other, `apart` how far; `words`: the move's own text;
 ## `is_wound`: drawn back already; `p_scale` the show's pace (1: as written); `stop` a weighty hit's own freeze.
-## `busy`: how long an earlier blow has the one struck at still (join() takes it over then).
-static func of(striker: Node3D, struck: Node3D, p_home: Vector3, p_theirs: Vector3, p_thrown: Vector3, way: Vector3, apart: float, template: StringName, words: String, p_outcome: int, is_wound: bool, p_scale: float, stop: float, crowd: bool = false, is_brief: bool = false, busy: float = 0.0) -> BattleDuelTake:
+## `p_manner`: how it is told; `busy`: how long an earlier blow has the one struck at still (join() takes it over
+## then); `is_last`: it fells the other, who does not stand on guard after it.
+static func of(striker: Node3D, struck: Node3D, p_home: Vector3, p_theirs: Vector3, p_thrown: Vector3, way: Vector3, apart: float, template: StringName, words: String, p_outcome: int, is_wound: bool, p_scale: float, stop: float, crowd: bool = false, p_manner: StringName = FULL, busy: float = 0.0, is_last: bool = false) -> BattleDuelTake:
 	var take := BattleDuelTake.new()
 	take.outcome = p_outcome
-	take.brief = is_brief
+	take.manner = p_manner
+	take.fells = is_last
 	take.scale = p_scale
 	take.speed = RETURN_SPEED/maxf(p_scale, 0.01)
 	take.direction = way
@@ -447,18 +549,25 @@ static func of(striker: Node3D, struck: Node3D, p_home: Vector3, p_theirs: Vecto
 	take.theirs = p_theirs
 	take.thrown = p_thrown
 	take.me = _part_for(striker, STRAIGHTENED*p_scale)
-	take.you = _part_for(struck, STRAIGHTENED*p_scale)
+	take.you = BattleLyingPart.new() if p_manner == FINISH else _part_for(struck, STRAIGHTENED*p_scale)
+	if p_manner == FINISH:
+		take.you.take_up(struck, 0.0)
+		take.heavy = true
+		take.cut = finish_of(striker as Person, words) if striker is Person else take.me.cut(template, words)
+		take.tempo = take.me.tempo(template, FINISH)
+		take._lay_over(stop)
+		return take
 	if crowd or take.me.person == null or take.you.person == null:
 		take.me.turn_to(way, TURNED*p_scale)
 		take.you.turn_to(-way, TURNED*p_scale)
 	take.heavy = template == BattleSceneShow.TEMPLATE_HEAVY
 	take.cut = take.me.cut(template, words)
-	take.tempo = take.me.tempo(template, is_brief)
+	take.tempo = take.me.tempo(template, p_manner)
 	take.joins = busy
 	take.you.waits = busy > 0.0
 	if crowd and String(take.cut.get("with", "")) != "thrown":
 		take.run_up = run_for(striker.position - p_home, way, apart)*p_scale
-	take._lay_out(apart, take.heavy and is_wound, stop)
+	take._lay_out(apart, take.heavy and is_wound and p_manner != CHAIN, stop)
 	return take
 
 
@@ -468,17 +577,25 @@ static func run_for(off: Vector3, way: Vector3, apart: float) -> float:
 
 
 ## How long a blow of `figure` takes to land, at the least (`words`: the move's own text; `run`: run_for()).
-static func lands_in(figure: Node3D, template: StringName, words: String, is_brief: bool, drawn: bool, run: float, p_scale: float) -> float:
+static func lands_in(figure: Node3D, template: StringName, words: String, p_manner: StringName, drawn: bool, run: float, p_scale: float) -> float:
 	var part: Part = BattleBeastPart.new() if figure is VoxelBeast else Part.new()
-	var own: Dictionary = part.tempo(template, is_brief)
+	var own: Dictionary = part.tempo(template, p_manner)
 	var long: float = float(own.get("strike", 0.0))
 	# (What is thrown goes that way itself.)
 	if not figure is Person or String(cut_of(figure as Person, template, words).get("with", "")) != "thrown":
 		long += run
-	if not (drawn and template == BattleSceneShow.TEMPLATE_HEAVY):
+	if not (drawn and template == BattleSceneShow.TEMPLATE_HEAVY and p_manner != CHAIN):
 		for key: String in ["draw", "hang", "half", "pull"]:
 			long += float(own.get(key, 0.0))
 	return long*p_scale
+
+
+## How long a blow of `person` told in full takes, from its drawing back until the next may be told.
+static func takes(person: Person, template: StringName, words: String, p_outcome: int) -> float:
+	var own: Dictionary = tempo_of(template)
+	var ends: String = {Outcome.HIT: "hit", Outcome.PARRY: "parry"}.get(p_outcome, "miss")
+	var long: float = lands_in(person, template, words, FULL, false, 0.0, 1.0) + float(own.get("stop_" + ends, 0.0)) + float(own.get("after_" + ends, 0.0))
+	return long + (float(own.get("press", 0.0)) if p_outcome == Outcome.PARRY and cut_of(person, template, words).has("press") else 0.0)
 
 
 ## The one struck at is free of what came before: from here on it is in this one.
@@ -489,6 +606,68 @@ func join() -> void:
 	if you.turned_by > 0.0:
 		you.turn_to(-direction, TURNED*scale)
 	_struck_side()
+
+
+## The cut `person` finishes one lying there with: its weapon's own (`finish`), else its 重.
+static func finish_of(person: Person, words: String = "") -> Dictionary:
+	var own: Dictionary = arms(person.fights_with())
+	return _block("cuts").get(String(own["finish"]), {}) if own.has("finish") else cut_of(person, BattleSceneShow.TEMPLATE_HEAVY, words)
+
+
+## The blow that finishes one who lies there: up beside them, the weapon driven down where the breast is, held,
+## drawn out, and back.
+func _lay_over(stop: float) -> void:
+	with = StringName(String(cut.get("with", "blade")))
+	share_on = float(cut.get("reach", 0.8))
+	me.aim_with = with
+	meeting = you.struck_at(cut)
+	var ground := Vector3(meeting.x, home.y, meeting.z) - (me.figure.global_position - me.figure.position)
+	ground.y = home.y
+	var way: Vector3 = ground - home
+	way.y = 0.0
+	direction = way.normalized() if way.length() > 0.01 else direction
+	side = Vector3(-direction.z, 0.0, direction.x)
+	# (On the far side of them, so that they are seen.)
+	var beside: Vector3 = side if side.z < 0.0 else -side
+	there = ground - direction*float(cut.get("over", OVER)) + beside*BESIDE
+	if with == &"thrown":
+		there = home + direction*minf(THROW_STEP, way.length()*0.5)
+	elif with == &"lash":
+		there = ground - direction*minf(LASH, way.length())
+	step = (there - home).dot(direction)
+	me.turn_to(ground - there, TURNED*2.0*scale)
+	_low = 1.0
+	if me.person != null:
+		me.person.poised = true
+		me.person.aim_round = Vector3.ZERO
+	var wind: RefCounted = me.pose(String(cut.get("wind", "guard")))
+	var meet: RefCounted = me.pose(String(cut.get("meet", "guard")))
+	if me.person != null:
+		wind = me.backed(wind, -1.0)
+		meet = _bent(me.backed(meet, 1.0) as VoxelFightPose)
+	run_up = maxf(0.0, me.feet().distance_to(there) - 0.6)/RUN_UP*1.6*scale
+	me.add(0.0, me.now(), me.feet())
+	var t: float = run_up + beat("draw")
+	me.add(t, wind, there - direction*0.12, &"io", 0.0, me.feet().distance_to(there)*BOUND)
+	t += beat("hang")
+	me.hold(t)
+	sets_off = t
+	t += beat("strike")
+	if with == &"thrown":
+		released = t
+		me.add(t, meet, there, &"in")
+		t += maxf(0.02, there.distance_to(ground)/FLIGHT)*scale
+		me.hold(t)
+	else:
+		me.add(t, meet, there, &"in", 1.0)
+	meets = t
+	freeze = stop if stop > 0.0 else beat("stop_hit")
+	me.hold(meets + freeze)
+	parts_at = meets + freeze
+	free_at = parts_at + beat("after_hit")
+	me.hold(free_at)
+	me.add(free_at + maxf(beat("back"), there.distance_to(home)/(speed*0.6)), me.guard(), home, &"io", 0.0, there.distance_to(home)*0.03)
+	you.add(free_at, null, you.feet())
 
 
 func beat(key: String) -> float:
@@ -561,6 +740,8 @@ func _comes(apart: float, drawn: bool, meet: VoxelFightPose) -> float:
 	var wind: VoxelFightPose = _bent(me.backed(_pose(String(cut.get("wind", "guard"))), -1.0), 0.5)
 	var is_hit: bool = outcome == Outcome.HIT
 	var enter: float = float(arms(striker.fights_with()).get("enter", 0.0))
+	if manner == CHAIN:
+		enter = maxf(enter, STAYS_IN)
 	if run_up > 0.0 and step > LUNGE:
 		enter = maxf(enter, 1.0 - LUNGE/step)
 	meet = _bent(meet)
@@ -626,6 +807,9 @@ func _is_met(parried: VoxelFightPose) -> void:
 		you.add(t + 0.02*scale, VoxelFightPose.mix(parried, answering("sunk", "parry_sunk"), 0.35) if pressed else parried, met_at + aside + direction*0.03, &"out", 1.0)
 	elif outcome == Outcome.HIT:
 		var on_guard: float = from + minf(0.1*scale, (t - from)*0.6) if you.keys.size() == 1 else t - 0.04*scale
+		if manner == CHAIN:
+			# (Not half on guard again when the next of them lands.)
+			passed = VoxelFightPose.mix(_now(struck), passed, 0.5)
 		you.add(maxf(you.length() + 0.001, on_guard), passed, met_at)
 		you.hold(t)
 		you.add(t + 0.02*scale, VoxelFightPose.mix(passed, _pose("struck"), lerpf(0.6, 1.0, float(tempo.get("weight", 1.0)))), met_at + direction*0.04, &"out")
@@ -665,7 +849,7 @@ func _goes(leans: VoxelFightPose, meet: VoxelFightPose) -> void:
 	elif outcome == Outcome.HIT:
 		if not flies:
 			me.add(m + 0.07*scale, through, there + direction*(PAST_HIT_HEAVY if heavy else PAST_HIT), &"out")
-		me.hold(free_at)
+		me.hold(free_at + (LOOKS_ON*scale if fells else 0.0))
 	elif outcome == Outcome.PARRY:
 		if not flies:
 			me.add(m + 0.09*scale, VoxelFightPose.mix(meet, open, 0.5), there - direction*TURNED_ASIDE, &"out")
@@ -693,6 +877,11 @@ func _goes_on() -> void:
 	elif outcome == Outcome.HIT:
 		var weight: float = float(tempo.get("weight", 1.0))
 		you.add(o + 0.1*scale, VoxelFightPose.mix(guard, _pose("thrown_open"), weight), thrown, &"out")
+		if fells:
+			# (From here it goes down: VoxelPerson.limp.)
+			you.add(o + 0.34*scale, _pose("buckle"), thrown + direction*0.06)
+			you.hold(maxf(free_at, o + 1.0*scale))
+			return
 		you.add(o + (0.14 + 0.16*weight)*scale, VoxelFightPose.mix(guard, _pose("stagger"), weight), thrown + direction*0.03)
 		you.hold(free_at + 0.06*scale)
 	elif outcome == Outcome.PARRY:
@@ -788,7 +977,7 @@ func _solve(from: Vector3, other_at: Vector3, apart: float, meet: RefCounted, pa
 	me.try_on(_bent(pose), from)
 	var limb: Array[Vector3] = striker.limb(with, share_on, in_units)
 	var reach: float = LASH if with == &"lash" else limb[0].distance_to(limb[1])
-	if first and you.person == null and with != &"thrown":
+	if first and (you.person == null or striker.saddle > 0.0) and with != &"thrown":
 		_low = clampf((limb[0].y - reach*0.8 - meeting.y)/BENDS, 0.0, 1.0)
 		if _low > 0.0:
 			me.try_on(_bent(pose), from)
@@ -818,6 +1007,8 @@ func _solve(from: Vector3, other_at: Vector3, apart: float, meet: RefCounted, pa
 	var near: float = float(cut.get("near", arms(striker.fights_with()).get("near", NEAREST)))
 	if caught:
 		near = minf(near, NEAREST_CAUGHT)
+	if striker.saddle > 0.0 or (you.person != null and you.person.saddle > 0.0):
+		near = maxf(near, NEAREST_HORSE)
 	# (A small one comes in closer.)
 	near *= minf(1.0, (me.grown()*2.0 + you.grown())/3.0)
 	# (Back from jaws that come this far out.)

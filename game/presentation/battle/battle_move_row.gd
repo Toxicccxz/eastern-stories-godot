@@ -61,6 +61,8 @@ class Piece extends RefCounted:
 	## Whether the player reads its tag; whether it is theirs to use.
 	var read: bool = true
 	var owned: bool = true
+	## The move's own text, by which a figure strikes it (BattleDuelTake.cut_of()).
+	var way: String = ""
 	## How often they watched it (0: not told).
 	var seen: int = 0
 
@@ -185,6 +187,7 @@ static func moves_of(actions: Array[CombatActionDefinition], state: CharacterSta
 			piece.picture = BattlePictures.shared().of_move(move.action_id, basic)
 			piece.name = MessageGrammar.capitalize(BattleNarrator.shown_move_name(move))
 			piece.owned = owned
+			piece.way = move.legacy_action_text
 			piece.read = MoveRecognition.recognised(state, move, rules, catalog)
 			if not piece.read:
 				piece.sub = BattleWords.intent_unread()[1]

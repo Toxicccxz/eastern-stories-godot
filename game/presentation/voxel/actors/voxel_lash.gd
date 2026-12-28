@@ -78,9 +78,8 @@ func rest() -> void:
 ## from there to this node's.
 func lay(into: Transform3D, held: Vector3, way: Vector3, p: VoxelFightPose, mirror: Vector3, target: Vector3, aimed: float, axis: Vector3) -> void:
 	var from: Vector3 = held + way*_handle
-	var trails: Vector3 = held + way*1.1 + Vector3.DOWN*0.3
-	var to: Vector3 = (p.lash*mirror).lerp(trails, p.lash_trails).lerp(target, aimed)
-	var bow: Vector3 = (p.lash_bow*mirror).lerp(way*-0.35, p.lash_trails)*(1.0 - 0.6*aimed)
+	var to: Vector3 = (p.lash*mirror).lerp(target, aimed)
+	var bow: Vector3 = p.lash_bow*mirror*(1.0 - 0.6*aimed)
 	var reach: float = from.distance_to(to)
 	var wound: bool = aimed > 0.0 and axis != Vector3.ZERO
 	var free: int = LINKS - (WINDING if wound else 0)

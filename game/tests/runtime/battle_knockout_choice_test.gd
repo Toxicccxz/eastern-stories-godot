@@ -15,6 +15,7 @@ const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 const Specials := preload("res://tests/runtime/combat_specials_test.gd")
 const Transaction := preload("res://tests/runtime/oldpine_save_load_transaction_test.gd")
 const QUARRYMAN: StringName = &"green.npc.worker2"
+const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 const HOST_SCENE: PackedScene = preload("res://scenes/runtime/oldpine_game_runtime_host.tscn")
 
 var _count: int = 0
@@ -42,6 +43,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_key_twice(tree, session)
 	await _test_two(tree, session)
 	await _test_auto_verdict(tree, session)
+	await _test_lies_until_seen(tree, session)
 	BattlePace.manual_turns = manual_before
 	BattlePace.after_knockout = knockout_before
 	session.free()
@@ -243,6 +245,97 @@ func _test_key_twice(tree: SceneTree, session: WorldSessionController) -> void:
 		await tree.process_frame
 	pacing.feel = feel_before
 	await _settle(tree, session)
+
+
+## 打斗动作: one who comes to before the player has chosen stands on guard again, struck at like anyone and falling
+## to the next blow; one to be finished lies there, however long the player takes over the move, until that blow
+## has been seen, and only then does what is left of him take his place.
+func _test_lies_until_seen(tree: SceneTree, session: WorldSessionController) -> void:
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	var feel_before: FeelDefinition = pacing.feel
+	TestFeel.use()
+	var npc: NpcRuntimeState = _sof._first(session.world_map_of(&"green.village"), QUARRYMAN)
+	_check(npc != null, "a 采石工 standing")
+	if npc == null:
+		pacing.feel = feel_before
+		return
+	var map: WorldMapController = await _sof._beside(tree, session, npc)
+	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
+	var weak: Callable = func() -> void: npc.character_state.vitality = CharacterResourceState.new(25, 100000, 100000) # TEST-ONLY: the next blows fell him, none kills him
+	weak.call()
+	BattlePace.manual_turns = true
+	map.select_npc(npc.character_id)
+	_check(map.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks a 采石工 (手动, the feel on)")
+	var ui: BattlePresentationController = _ui(session)
+	var show: BattleSceneShow = ui.scene_show
+	var view: WorldVoxelView = map.get_node("MapView")
+	session.set_process(true)
+	await _orders_until(tree, ui, func() -> bool: return show._felled.has(npc.character_id))
+	var figure: Person = view.actors[npc.character_id].get_child(0)
+	await _frames(tree, 90)
+	_check(coordinator.held_victims() == [npc.character_id] and figure.limp > 0.9 and view._lingering.get(npc.character_id, 0.0) == INF, "he falls, and lies there to be asked about (limp %.2f)" % figure.limp)
+	npc.set_revive_in_ms(100) # TEST-ONLY: he comes to now
+	await _frames(tree, 120)
+	_check(npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and not show._felled.has(npc.character_id) and not view._lingering.has(npc.character_id), "he comes to: nobody lying there any more")
+	_check(figure.fighting and figure.limp < 0.05 and view.fall_holds.has(npc.character_id), "on his feet and on guard, his next fall waiting on its blow (limp %.2f)" % figure.limp)
+	npc.character_state.vitality = CharacterResourceState.new(100000, 100000, 100000) # TEST-ONLY: he stands the next blow
+	var manners: Array[StringName] = []
+	await _orders_until(tree, ui, func() -> bool:
+		for take: BattleDuelTake in show._takes:
+			if take.you.id == npc.character_id and not manners.has(take.manner):
+				manners.append(take.manner)
+		return not manners.is_empty())
+	_check(not manners.is_empty() and not manners.has(BattleDuelTake.FINISH), "struck at as one who stands (%s)" % [manners])
+	weak.call()
+	await _orders_until(tree, ui, func() -> bool: return show._felled.has(npc.character_id))
+	await _until_ready(tree, ui)
+	await _frames(tree, 60)
+	var card: Plate = _plate(ui)
+	_check(card != null and card.choice_row.visible, "down again, and asked about")
+	if card == null:
+		_end_fight(coordinator)
+		pacing.feel = feel_before
+		return
+	_click(tree, card.finish_button)
+	await _frames(tree, 480) # (Eight seconds over the next move.)
+	_check(figure.limp > 0.9 and not coordinator.held_victims().has(npc.character_id), "了结: he lies there still as the player thinks")
+	var actor: Node3D = view.actors[npc.character_id]
+	var seen: Dictionary[StringName, bool] = {}
+	await _orders_until(tree, ui, func() -> bool:
+		var finishing: bool = show._takes.any(func(take: BattleDuelTake) -> bool: return take.manner == BattleDuelTake.FINISH)
+		if finishing:
+			seen[&"finished"] = true
+		if npc.life_status == CharacterRuntimeLifeStatus.Value.DEAD:
+			seen[&"dead"] = true
+			if not seen.has(&"finished") or finishing:
+				seen[&"swapped" if not is_instance_valid(actor) or not actor.visible or _remains(map, view, npc.character_id) else &"lying"] = true
+		return seen.has(&"finished") and not finishing)
+	_check(seen.has(&"dead") and seen.has(&"lying") and not seen.has(&"swapped"), "dead in the rules, he lies as he fell until the blow has been seen (%s)" % [seen.keys()])
+	await _frames(tree, 180)
+	_check(_remains(map, view, npc.character_id), "and then what is left of him lies there")
+	session.set_process(false)
+	pacing.feel = feel_before
+	await _settle(tree, session)
+
+
+## Whether what is left of `id` is drawn.
+func _remains(map: WorldMapController, view: WorldVoxelView, id: StringName) -> bool:
+	for corpse: CorpseState in map.corpses.corpse_states():
+		if corpse.victim_character_id == id and view.objects.has(corpse.corpse_item_instance_id):
+			return true
+	return false
+
+
+## The first move that can be pressed is, every 40 frames, until `done` (at most 30 s).
+func _orders_until(tree: SceneTree, ui: BattlePresentationController, done: Callable) -> void:
+	for frame: int in 1800:
+		if done.call():
+			return
+		if frame % 40 == 0:
+			var move: Button = _enabled_move(ui)
+			if move != null:
+				_click(tree, move)
+		await tree.process_frame
 
 
 ## Frames until 了结 / 放过 take the confirm key (at most 300).
