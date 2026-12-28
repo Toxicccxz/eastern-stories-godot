@@ -441,11 +441,13 @@ func _horse_body(horse: Node3D, long: float, coat: String, mane: String, grazing
 		var lift: float = 0.08 if i==3 else 0.0
 		s.box(horse,Vector3(x,(body_h-0.26)/2+lift,z),Vector3(0.12,body_h-0.26,0.14),coat)
 		s.box(horse,Vector3(x,0.05+lift,z+0.02),Vector3(0.13,0.1,0.17),"2e2a26")
-	# Neck up and forward, the head down to the post (or to the grass).
-	var tilt: float = -0.55 if not grazing else -1.05
+	# Neck up and forward out of the barrel, the head down to the post (or both down to the grass).
+	var tilt: float = 0.55 if not grazing else -1.05
 	var neck_y: float = body_h+0.4 if not grazing else body_h+0.1
 	s.tilted_box(horse,Vector3(0,neck_y,long*0.36),Vector3(0.3,0.75,0.3),coat,Vector3(tilt,0,0))
-	s.box(horse,Vector3(0,neck_y+0.1,long*0.44),Vector3(0.1,0.5,0.08),mane)
+	# The mane along the neck's upper side.
+	var neck := Basis(Vector3.RIGHT,tilt)
+	s.tilted_box(horse,Vector3(0,neck_y,long*0.36)+neck*Vector3(0,0.04,-0.17 if not grazing else 0.17),Vector3(0.1,0.7,0.08),mane,Vector3(tilt,0,0))
 	var head := Node3D.new()
 	head.position = Vector3(0,body_h+0.62 if not grazing else body_h-0.2,long*0.56)
 	head.rotation.x = 0.35 if not grazing else 0.9
@@ -462,7 +464,7 @@ func _horse_body(horse: Node3D, long: float, coat: String, mane: String, grazing
 ## Its tail, stirring.
 func _horse_tail(horse: Node3D, body_h: float, long: float, mane: String) -> void:
 	var tail := Node3D.new()
-	tail.position = Vector3(0,body_h+0.18,-long*0.46)
+	tail.position = Vector3(0,body_h+0.18,-long*0.36-0.09)
 	horse.add_child(tail)
 	s.tilted_box(tail,Vector3(0,-0.3,-0.06),Vector3(0.08,0.64,0.08),mane,Vector3(0.2,0,0))
 	if ambience != null:
