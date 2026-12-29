@@ -2,7 +2,7 @@
 
 This repository currently contains or builds with the following verified third-party material.
 
-## Godot AI 4.6.7
+## Godot AI 4.6.8
 
 Development-only addon under `game/addons/godot_ai/`.
 

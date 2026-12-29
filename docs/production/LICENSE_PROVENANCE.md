@@ -39,9 +39,9 @@ The facts on file (no conclusion about what they permit is drawn here):
 - Vendored locations: `game/addons/godot_ai/` and duplicate repository evidence at
   `game/godot-ai-LICENSE.txt`.
 - Both local license texts are MIT License, “Copyright (c) 2025 Godot AI contributors.”
-- `game/addons/godot_ai/plugin.cfg` currently identifies addon version **4.6.7**.
-  The [official v4.6.7 release](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.7)
-  points to upstream commit `b977bec93336ced95871a7b04214870132eaad79`; all 349 local files
+- `game/addons/godot_ai/plugin.cfg` currently identifies addon version **4.6.8**.
+  The [official v4.6.8 release](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.8)
+  points to upstream commit `a4ea572a052938d789604631da68430210cb817d`; all 351 local files
   match that tag's Git blob hashes (checked 2026-12-28).
 - The release manifest, its signature and the ZIP SHA-256 were **not checked**. The old 4.0.1
   hashes and 283-file comparison are historical only; see
@@ -49,7 +49,7 @@ The facts on file (no conclusion about what they permit is drawn here):
 - The retained 4.0.4 -> 4.2.3 update received a bounded independent dependency review in
   the [Snow Martial Final Audit](../migration/PHASE_SNOW_MARTIAL_PROGRESSION_II_FINAL_AUDIT.md#godot-ai-and-project-configuration).
   It is not Liuh-Ken gameplay or part of P2R2. The later updates (4.2.3 -> 4.4.0 ->
-  4.4.2 -> 4.6.7) had no independent code review.
+  4.4.2 -> 4.6.7 -> 4.6.8) had no independent code review.
 - The existing [release sanitizer](../../tools/build/prepare_release_project.py) removes the
   development addon, duplicate license file and helper/plugin activation from production output.
   Local MIT notices do not establish a license or commercial clearance for the project as a whole.
