@@ -1,18 +1,18 @@
 # Godot AI Development Boundary
 
-Godot AI **4.6.7**, as identified by the current `plugin.cfg`, is vendored under
+Godot AI **4.6.8**, as identified by the current `plugin.cfg`, is vendored under
 `game/addons/godot_ai/` for editor/MCP and live runtime inspection. The development project
 retains its editor plugin and `_mcp_game_helper` autoload; production sanitization excludes them.
 
 ## Vendor provenance
 
-### Current 4.6.7 evidence
+### Current 4.6.8 evidence
 
-Local `plugin.cfg` declares 4.6.7. Both `game/addons/godot_ai/LICENSE` and
+Local `plugin.cfg` declares 4.6.8. Both `game/addons/godot_ai/LICENSE` and
 `game/godot-ai-LICENSE.txt` contain MIT License text naming the 2025 Godot AI contributors.
-The [official v4.6.7 release](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.7)
-points to upstream commit `b977bec93336ced95871a7b04214870132eaad79`.
-On 2026-12-28 all 349 local files matched the Git blob hashes of `plugin/addons/godot_ai/` at that
+The [official v4.6.8 release](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.8)
+points to upstream commit `a4ea572a052938d789604631da68430210cb817d`.
+On 2026-12-28 all 351 local files matched the Git blob hashes of `plugin/addons/godot_ai/` at that
 tag: no missing, differing or extra files.
 
 Repository update commit `d9f6770a4dddb0b7fdc74e8a50ba6ff50964c150` retained the
@@ -21,9 +21,9 @@ owner-authorized 4.0.4 -> 4.2.3 update. The
 accepted it as an independent dependency/plugin update under bounded review, not
 Liuh-Ken gameplay or P2R2. The separately approved desktop viewport restoration left
 final `project.godot` equal to the pre-phase main version. The later updates
-(4.2.3 -> 4.4.0 -> 4.4.2 -> 4.6.7) had no independent code review.
+(4.2.3 -> 4.4.0 -> 4.4.2 -> 4.6.7 -> 4.6.8) had no independent code review.
 
-The release manifest, its signature and the release ZIP SHA-256 were **not checked** for 4.6.7.
+The release manifest, its signature and the release ZIP SHA-256 were **not checked** for 4.6.8.
 The older evidence below must not be reused as proof for this version.
 
 ### Historical 4.0.1 evidence
@@ -81,6 +81,6 @@ not Shell/Settings/Host/Session objects. See the
 [formal audit diagnosis](../migration/PHASE_10C1C_FORMAL_AUDIT.md#editor-only-lifetime-warning-explained-not-hidden).
 
 The vendor plugin was not patched for that diagnosis. This historical finding is not a claim about
-whether the current upstream 4.6.7 fixes that warning. Sanitized builds exclude the addon, and the independently validated
+whether the current upstream 4.6.8 fixes that warning. Sanitized builds exclude the addon, and the independently validated
 no-plugin game and automated runs did not show this warning. This is not permission to ignore other
 leaks: inspect resource names and reproduce any new warning before classifying it as tooling-only.
