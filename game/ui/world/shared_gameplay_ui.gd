@@ -135,6 +135,8 @@ var speech_bubbles: WorldSpeechBubbles
 var tips: TipCoach
 var _session: WorldSessionController
 var _bound_map: WorldResidentMapController
+## As with the viewing side, remember the player's choice for this session across maps.
+var _close_view: bool = false
 ## SceneBars' progress (scene_cover()), and whether the open menu hides the card and the toasts.
 var _scene_cover: float = 0.0
 var _menu_hides_hud: bool = false
@@ -621,8 +623,8 @@ func configure(player: WorldPlayerRuntimeType) -> bool:
 ## the player something and only people stand by; nearby_focus (Tab, Y), Q / LB and RB
 ## step the target through what is in reach; a menu key (C, K, I, J) opens that tab,
 ## menu_open (M, Start) the menu on its last tab, look_around (L, X) is 观察, view_side (V, the
-## right stick pressed) turns the voxel view to its other side. The open menu and the popup
-## take their own keys.
+## right stick pressed) turns the voxel view to its other side. Z or pressing the left stick
+## switches between far and near. The open menu and the popup take their own keys.
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or event.is_echo():
 		return
@@ -714,6 +716,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		if side != null and side.is_visible_in_tree():
 			get_viewport().set_input_as_handled()
 			side.toggle()
+	elif event.is_action_pressed(&"view_zoom"):
+		_zoom_view(not _close_view)
+	elif event is InputEventMouseButton:
+		var mouse := event as InputEventMouseButton
+		if mouse.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not card_rect().has_point(mouse.position):
+			_zoom_view(mouse.button_index == MOUSE_BUTTON_WHEEL_UP)
+
+
+func _zoom_view(close: bool) -> void:
+	if not is_instance_valid(_bound_map) or _bound_map != _session.active_map() or not _session.portable_inventory_available():
+		return
+	if card_over() or scene_covered() or _session.world_time_held() or _session.battle_panel_shown():
+		return
+	var view := _bound_map.get_node_or_null("MapView") as WorldVoxelView
+	if view == null or view.staged or view.placing():
+		return
+	get_viewport().set_input_as_handled()
+	if close != _close_view:
+		_close_view = close
+		view.set_exploration_close(close)
 
 
 ## Tap for the two actions. Holding E / A calls after this passer only, even if
@@ -1003,6 +1025,9 @@ func _process(delta: float) -> void:
 			menu.dismiss()
 		selection.set_selected_target(null)
 		_bound_map = current
+		var view := current.get_node_or_null("MapView") as WorldVoxelView if current != null else null
+		if view != null:
+			view.set_exploration_close(_close_view, false)
 		_elapsed = INF
 	# 系统 is the shell's pause: the card stays behind the menu there, as behind its other tabs.
 	var running: bool = (_session.can_process() and _session.application_gameplay_allows_encounter_advance()) or (menu.in_pause_view() and get_tree().paused)

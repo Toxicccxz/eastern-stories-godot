@@ -17,6 +17,7 @@ const ROWS: Array[Array] = [
 	["换目标", [&"nearby_focus", &"menu_tab_previous"]],
 	["观察", [&"look_around"]],
 	["切换视角", [&"view_side"]],
+	["镜头远近", [&"view_zoom"]],
 	["菜单", [&"menu_open"]],
 	["菜单翻页", [&"menu_tab_previous", &"menu_tab_next"]],
 	["角色", [&"menu_character"]],

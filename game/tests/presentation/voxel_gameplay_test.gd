@@ -25,6 +25,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var point: Vector2 = view.camera.unproject_position(view.actors[waiter.character_id].position+Vector3.UP)
 	_check(view.pick_at(point)==waiter.character_id,"click projection identifies the actual waiter")
 	await _check_words(tree,view,waiter.character_id)
+	_check_exploration_zoom(view, waiter.character_id)
 	var click := InputEventMouseButton.new()
 	click.position = point
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -327,6 +328,45 @@ func _check_furnishings(packed: PackedScene, scene: String) -> void:
 				blocked = blocked and tile != null and String(tile.get_custom_data("terrain"))=="blocked"
 	_check(count>0 and blocked,"%s: each of its %d furnishings stands on its blocked layout box" % [scene,count])
 	map.free()
+
+## Feed render deltas explicitly so a fast or slow frame cannot skip the reversal.
+func _check_exploration_zoom(view: WorldVoxelView, waiter: StringName) -> void:
+	var wide: float = view.camera.size
+	var basis: Basis = view.camera.basis
+	var letters: float = view.labels[waiter].pixel_size
+	var half: float = WorldVoxelView.ZOOM_SECONDS * 0.5
+	_check(view._focus_layer == null, "the ordinary wide view needs no depth pass")
+	view.set_exploration_close(true)
+	view._process(half)
+	var mid: float = view.camera.size
+	var blur: float = view._focus_amount
+	_check(mid < wide and mid > wide / 1.6 and blur > 0.0 and blur < 1.0, "both framing and focus ease in")
+	var at := Vector2(40, -50)
+	_check(view.camera.unproject_position(VoxelMapGeometry.point(at)).distance_to(view.map.view_ground * at) < 0.01, "the ground projection follows this frame's zoom")
+	view.set_exploration_close(false)
+	_check(is_equal_approx(view.camera.size, mid) and is_equal_approx(view._focus_amount, blur), "reversing starts at the picture on screen")
+	view._process(half)
+	_check(view.camera.size > mid and view._focus_amount < blur, "reversing widens and clears the view together")
+	view.set_exploration_close(true)
+	view._process(2.0 * half)
+	_check(is_equal_approx(view.camera.size, wide / 1.6) and view.camera.basis.is_equal_approx(basis), "close is 1.6x at the original angle")
+	var lens := view._focus_layer.material_override as ShaderMaterial
+	var player: Vector3 = VoxelMapGeometry.point(view.map.player_body.global_position, 0.7)
+	var depth: float = view.camera.basis.z.dot(view.camera.position - player)
+	_check(view._focus_layer.visible and is_equal_approx(lens.get_shader_parameter("focus_depth"), depth) and is_equal_approx(lens.get_shader_parameter("amount"), 1.0), "the close lens focuses on the player")
+	_check(lens.render_priority < view.labels[waiter].render_priority and is_equal_approx(view.labels[waiter].pixel_size, letters / 1.6), "labels draw above focus and keep the same screen size")
+	var point: Vector2 = view.camera.unproject_position(view.actors[waiter].position + Vector3.UP)
+	_check(view.pick_at(point) == waiter, "the same waiter is pickable at the new projection")
+	_check(view.pick_at(point + Vector2(24.0, 0.0)) == waiter, "the enlarged figure can be picked across its shoulders")
+	view.stage(player, 12.0, 0.4, 0.0)
+	view.nudge(0.9)
+	_check(not view._focus_layer.visible, "the battle and its impact strokes have their own lens")
+	view.unstage(0.0)
+	_check(is_equal_approx(view.camera.size, wide / 1.6) and view._focus_layer.visible, "the battle returns the close lens")
+	view.set_exploration_close(false, false)
+	view._process(0.0)
+	_check(is_equal_approx(view.camera.size, wide) and not view._focus_layer.visible, "wide restores the original unblurred picture")
+
 
 ## The words over the map (VoxelLabels): the interface's pixel face, and the size they show at kept
 ## through a push-in (owner, 2026-11-29: a scene's close-up grew the names over the faces).

@@ -29,6 +29,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var shell: ApplicationShellController = await _start(tree, "input-paths")
 	if shell != null:
 		await _test_card_after_pause(tree, shell)
+		await _test_exploration_zoom(tree, shell)
 		await _test_pause_in_dialogue(tree, shell)
 		await _test_pause_in_scene(tree, shell)
 		await _test_window_focus(tree, shell)
@@ -72,6 +73,8 @@ func _test_card_after_pause(tree: SceneTree, shell: ApplicationShellController) 
 	var session: WorldSessionController = shell.runtime_host().current_session()
 	var overlay: PlayerLifeOverlay = session.shared_ui().life_overlay
 	_check(overlay.card_shown(), "the opening card is up")
+	await _key(tree, KEY_Z, true)
+	_check(not (session.active_map().get_node("MapView") as WorldVoxelView).exploration_close, "the opening card keeps Z from the world")
 	var opening := overlay._opening
 	_check(opening != null and opening.visible, "the story has its own scroll")
 	var body := opening.scroll.get_child(0) as VBoxContainer
@@ -136,6 +139,19 @@ func _test_card_after_pause(tree: SceneTree, shell: ApplicationShellController) 
 		_check(not session.shared_ui().interaction_open(), "%s: and nothing under it was interacted with" % label)
 
 
+func _test_exploration_zoom(tree: SceneTree, shell: ApplicationShellController) -> void:
+	var session: WorldSessionController = shell.runtime_host().current_session()
+	var view := session.active_map().get_node("MapView") as WorldVoxelView
+	await _key(tree, KEY_Z, true)
+	_check(view.exploration_close, "Z zooms in while walking")
+	session.shared_ui().menu.open(GameMenu.Tab.CHARACTER)
+	await _joy(tree, JOY_BUTTON_LEFT_STICK)
+	_check(session.shared_ui().menu.is_presented() and view.exploration_close, "the menu keeps the stick press from the world")
+	session.shared_ui().menu.close()
+	await _joy(tree, JOY_BUTTON_LEFT_STICK)
+	_check(not view.exploration_close, "pressing the left stick zooms out")
+
+
 ## A key event whose keycode and physical keycode differ (AZERTY's Z at QWERTY's W) walks by
 ## its position: up.
 func _test_walk_by_position(tree: SceneTree, shell: ApplicationShellController) -> void:
@@ -169,6 +185,8 @@ func _test_pause_in_dialogue(tree: SceneTree, shell: ApplicationShellController)
 	await _frames(tree, 2)
 	box.finish_typing()
 	_check(box.is_open() and box.line() == "第一句话。", "the dialogue box reads its first line: %s" % box.line())
+	await _key(tree, KEY_Z, true)
+	_check(not (session.active_map().get_node("MapView") as WorldVoxelView).exploration_close, "Z leaves the dialogue shot alone")
 	await _key(tree, KEY_ESCAPE)
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.PAUSED and session.shared_ui().menu.is_presented(), "Esc in the dialogue box: 系统")
 	await _key(tree, KEY_E, true)
@@ -208,6 +226,8 @@ func _test_pause_in_scene(tree: SceneTree, shell: ApplicationShellController) ->
 	var session: WorldSessionController = shell.runtime_host().current_session()
 	session.hold_scene(true)
 	await _frames(tree, 2)
+	await _joy(tree, JOY_BUTTON_LEFT_STICK)
+	_check(not (session.active_map().get_node("MapView") as WorldVoxelView).exploration_close, "a stick press leaves a scene's shot alone")
 	await _key(tree, KEY_ESCAPE)
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.PAUSED, "Esc during a scene: 系统")
 	_check(tree.paused, "the scene stands still behind it")
@@ -287,7 +307,7 @@ func _test_dialogue_auto_setting() -> void:
 
 ## The letter keys are bound by position; the glyph names the letter (here, QWERTY's).
 ## Every A to Z key event in the game's actions has no keycode and a physical one
-## (20 actions have one; a binding written by key would print and act wrong on AZERTY).
+## (21 actions have one; a binding written by key would print and act wrong on AZERTY).
 func _test_key_names() -> void:
 	var lettered: Array[StringName] = []
 	for action: StringName in InputMap.get_actions():
@@ -303,7 +323,7 @@ func _test_key_names() -> void:
 			if not lettered.has(action):
 				lettered.append(action)
 			_check(key.keycode == KEY_NONE and key.physical_keycode >= KEY_A and key.physical_keycode <= KEY_Z, "%s: a letter by position only (keycode %d, physical %d)" % [action, key.keycode, key.physical_keycode])
-	_check(lettered.size() == 20, "20 actions have a letter key: %s" % [lettered])
+	_check(lettered.size() == 21, "21 actions have a letter key: %s" % [lettered])
 	# A key cap prints what the key types: the punctuation an AZERTY layout has where QWERTY's
 	# letters are shows as itself, not by its English name.
 	var caps: Dictionary[Key, String] = {
@@ -406,6 +426,7 @@ func _test_key_page(tree: SceneTree, shell: ApplicationShellController) -> void:
 	var walk: Array[String] = page.row_text("走路")
 	_check(walk.size() == 2 and walk[0] == "W / A / S / D / 方向键" and walk[1] == "LS / 十字键", "走路: keys and pad: %s" % [walk])
 	_check(page.row_text("暂停（系统）") == ["Esc", "视图键"], "暂停: %s" % [page.row_text("暂停（系统）")])
+	_check(page.row_text("镜头远近") == ["Z", "LS"], "exploration zoom: %s" % [page.row_text("镜头远近")])
 	_check(page.row_text("切换视角") == ["V", "RS"] and page.row_text("地图：缩放") == ["- / =", "LT / RT"] and page.row_text("地图：移动") == ["—", "LS"], "the view key and the map's: %s %s" % [page.row_text("切换视角"), page.row_text("地图：缩放")])
 	_check(page.row_text("战斗：按住看招名") == ["Alt", "LT"], "the key that writes the moves' names: %s" % [page.row_text("战斗：按住看招名")])
 	await _joy(tree, JOY_BUTTON_DPAD_UP)

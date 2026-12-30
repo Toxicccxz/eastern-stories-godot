@@ -40802,6 +40802,9 @@ msgstr "D-pad Right"
 msgid "切换视角"
 msgstr "Switch View"
 
+msgid "镜头远近"
+msgstr "Toggle Zoom"
+
 msgid "地图：移动"
 msgstr "Map: Move"
 
