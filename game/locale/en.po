@@ -55519,3 +55519,6 @@ msgstr "In Martial Arts, select Empty Mountain Force and choose \"Apply to Neigo
 
 msgid "你和店小二说起了楼上客房里的老鼠。"
 msgstr "You talked to the waiter about the rats in the upstairs guest rooms."
+
+msgid "按「详情」看看这项能怎么练。按 {ui_cancel} 回到武学谱，换一项再看。"
+msgstr "Open \"Details\" to see how to train. Press {ui_cancel} to return to the Martial Chart and choose another entry."

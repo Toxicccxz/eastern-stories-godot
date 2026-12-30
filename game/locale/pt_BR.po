@@ -55413,3 +55413,6 @@ msgstr "Em Artes, selecione Neigong da Montanha Vazia e pressione \"Ativar como 
 
 msgid "你和店小二说起了楼上客房里的老鼠。"
 msgstr "Você conversou com o moço da estalagem sobre os ratos nos quartos do andar de cima."
+
+msgid "按「详情」看看这项能怎么练。按 {ui_cancel} 回到武学谱，换一项再看。"
+msgstr "Abra \"Detalhes\" para ver como treinar. Pressione {ui_cancel} para voltar à Tabela de artes e escolher outra opção."

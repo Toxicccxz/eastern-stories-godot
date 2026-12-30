@@ -44,7 +44,7 @@ func rect_of(tip: TipDefinition) -> Rect2:
 			rect = _around([_ui.player_objective, _ui.player_advice])
 		&"vitals":
 			rect = _around([_ui.player_essence, _ui.player_essence_text, _ui.player_vitality, _ui.player_vitality_text, _ui.player_spirit, _ui.player_spirit_text])
-		&"arts_steps", &"arts_practice", &"arts_exercise", &"way_button":
+		&"arts_steps", &"arts_detail", &"arts_practice", &"arts_exercise", &"way_button":
 			if tip.target in [&"arts_practice", &"arts_exercise"]:
 				var plate: MartialPlate = _arts_plate(tip.target)
 				rect = _around([plate.plate, plate.time])
@@ -131,6 +131,10 @@ func control_of(tip: TipDefinition) -> Control:
 		&"arts_steps":
 			var page: MartialArtsPage = _arts_page()
 			found = page.steps_box if page != null and page.has_step_link() else null
+		&"arts_detail":
+			var page: MartialArtsPage = _arts_page()
+			if page != null and page.compact() and not page.sheet_open() and (_arts_plate(&"arts_practice") != null or _arts_plate(&"arts_exercise") != null):
+				found = page.detail_button
 		&"arts_practice", &"arts_exercise":
 			# On a small screen the plate isn't shown until the player opens 详情.
 			var plate: MartialPlate = _arts_plate(tip.target)

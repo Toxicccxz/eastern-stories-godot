@@ -291,6 +291,16 @@
 			"hint": "点「下一步」里带下划线的字，就能选中对应的功夫。看它的详情，能知道怎么练、还缺什么。"
 		},
 		{
+			"id": "arts_detail",
+			"source": "native: 新手引导，小屏武学页（DECISIONS「小屏菜单排法」「新手提示跟着操作走」）",
+			"shows_on": "arts",
+			"learned_by": "sheet_opened",
+			"after": "menu_pages",
+			"wait_ms": 600,
+			"points_at": "arts_detail",
+			"hint": "按「详情」看看这项能怎么练。按 {ui_cancel} 回到武学谱，换一项再看。"
+		},
+		{
 			"id": "practice",
 			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
 			"shows_on": "arts",

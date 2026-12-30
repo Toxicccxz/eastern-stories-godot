@@ -292,29 +292,30 @@ func _test_sheet(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	_check(_owner(tree) == page.practice.plate, "小屏: ↓ from the look is the sheet's first button (on %s)" % _name(_owner(tree)))
 	# 新手提示 pointing at 练习 / 打坐: 详情 while the tree shows, the button once its sheet is open.
 	var targets := TipTargets.new(ui, null)
+	var detail: TipDefinition = GameContent.catalog().tip(&"arts_detail")
 	for pair: Array in [[&"arts_practice", "skill:fonxansword"], [&"arts_exercise", "cap:max_force"]]:
 		var tip := TipDefinition.new()
 		tip.target = pair[0]
 		page.step_back()
 		view.node(pair[1]).grab_focus()
 		await _frames(tree, 3)
-		_check(targets.control_of(tip) == page.detail_button and targets.rect_of(tip).has_area(), "小屏: the %s tip points at 详情 while the tree shows (%s)" % [pair[0], _name(targets.control_of(tip))])
+		_check(targets.control_of(detail) == page.detail_button and targets.rect_of(detail).has_area() and targets.control_of(tip) == null, "小屏: lead to 详情 before teaching %s" % pair[0])
 		page.open_sheet()
 		await _frames(tree, 3)
 		var wanted: Control = page.practice.plate if pair[0] == &"arts_practice" else page.sittings[TrainingRun.Kind.EXERCISE].plate
-		_check(targets.control_of(tip) == wanted, "小屏: on the sheet the %s tip points at the button itself (%s)" % [pair[0], _name(targets.control_of(tip))])
+		_check(targets.control_of(detail) == null and targets.control_of(tip) == wanted, "小屏: on the sheet the %s tip points at the button itself (%s)" % [pair[0], _name(targets.control_of(tip))])
 	page.step_back()
 	var none := TipDefinition.new()
 	none.target = &"arts_practice"
 	view.node("skill:literate").grab_focus()
 	await _frames(tree, 3)
-	_check(targets.control_of(none) == null, "小屏: an entry with nothing to practise gives the tip no 详情")
+	_check(targets.control_of(none) == null and targets.control_of(detail) == null, "小屏: an entry with nothing to practise gives the tip no 详情")
 	# A dark plate has its own reason under it: the tip waits for one that can be pressed.
 	_state.skills.set_raw_level(&"fonxansword", 30)
 	page.refresh()
 	view.node("skill:fonxansword").grab_focus()
 	await _frames(tree, 3)
-	_check(TestArts.dark(page.practice) and targets.control_of(none) == null, "小屏: nor one whose plate is dark (%s)" % TestArts.words(page.practice))
+	_check(TestArts.dark(page.practice) and targets.control_of(none) == null and targets.control_of(detail) == null, "小屏: nor one whose plate is dark (%s)" % TestArts.words(page.practice))
 	# Another tab and back: the tree.
 	ui.menu.show_tab(GameMenu.Tab.INVENTORY)
 	ui.menu.show_tab(GameMenu.Tab.MARTIAL_ARTS)

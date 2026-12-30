@@ -963,7 +963,7 @@ func _test_growth(tree: SceneTree) -> void:
 	await _frames(tree, 5)
 
 	# The 武学 page: 下一步, then 练习 and 打坐 once there is something to practise.
-	await _only(tree, coach, [&"arts", &"practice", &"exercise"])
+	await _only(tree, coach, [&"arts", &"arts_detail", &"practice", &"exercise"])
 	ui.open_martial_arts()
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"arts", 120)
 	await _frames(tree, 3)
@@ -993,9 +993,10 @@ func _test_growth(tree: SceneTree) -> void:
 	page.set_compact(true)
 	page._choose("skill:fonxansword")
 	await _frames(tree, 60)
-	_check(page.detail_button.is_visible_in_tree() and not page.practice.plate.is_visible_in_tree() and coach.shown_tip() == &"", "详情 on its own does not teach 练习")
+	_check(page.detail_button.is_visible_in_tree() and not page.practice.plate.is_visible_in_tree() and coach.shown_tip() == &"arts_detail" and light.hole().encloses(page.detail_button.get_global_rect()) and not NewcomerTips.is_learned(&"practice"), "first, teach how to reach the sheet")
 	page.detail_button.pressed.emit()
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"practice", 120)
+	_check(NewcomerTips.is_learned(&"arts_detail"), "opening 详情 teaches that step alone")
 	await _frames(tree, 3)
 	_check(coach.shown_tip() == &"practice" and TestArts.lit(page.practice) and light.hole().encloses(page.practice.plate.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "练习's board, its plate framed: %s / %s" % [coach.shown_tip(), light.hole()])
 	_check(screen.encloses(coach.card_rect()), "the board on the screen: %s" % coach.card_rect())

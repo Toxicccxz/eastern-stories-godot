@@ -210,6 +210,9 @@ func _due(delta: float, steps_only: bool) -> TipDefinition:
 		if tip.learned_by in [&"asking", &"asked"] and _ui.ask.shown_panel() != null and _learned_now(tip):
 			NewcomerTips.learn(tip.tip_id)
 			continue
+		if tip.learned_by == &"sheet_opened" and _learned_now(tip):
+			NewcomerTips.learn(tip.tip_id)
+			continue
 		if not tip.after.is_empty() and not NewcomerTips.is_learned(tip.after):
 			continue
 		# What it points at is on the screen (the battle panel, the popup and the 武学 page
@@ -680,6 +683,8 @@ func _learned_now(tip: TipDefinition) -> bool:
 			return _ui.menu.is_presented() and _ui.menu.current_tab() != _from_tab
 		&"pointed":
 			return _ui.quest_page.ways_pointed > _from_ways
+		&"sheet_opened":
+			return _ui.menu.is_presented() and _ui.menu.current_tab() == GameMenu.Tab.MARTIAL_ARTS and _ui.martial_arts_page().sheet_open()
 		&"taught":
 			return _world.lessons() > _from_lessons
 		&"fight_move":

@@ -46,13 +46,14 @@ const FIGHT_PREFIX: String = "fight"
 ## - page_turned: the dialogue box went to another line or closed.
 ## - menu_opened / menu_closed / menu_tab: the menu opened / closed / showed another page.
 ## - pointed: 指路 set a waypoint.
+## - sheet_opened: 详情 on the compact 武学 page was opened.
 ## - taught: a lesson was taken (潜能 was spent on one).
 ## - fight_move: the player chose a move in the fight.
 ## - fight_chosen: 了结 or 放过 was chosen.
 ## - read: nothing to do; shown its whole time (FeelDefinition.tip_seconds()), it is learned.
 ## A window closing or a line changing counts only after the player pressed something (TipCoach).
 ## Any tip is also learned when clicked, and after MAX_SHOWS showings that ran out unlearned.
-const LEARNED_BY: Array[StringName] = [&"moved", &"popup_opened", &"popup_closed", &"asking", &"asked", &"page_turned", &"menu_opened", &"menu_closed", &"menu_tab", &"pointed", &"taught", &"fight_move", &"fight_chosen", &"read"]
+const LEARNED_BY: Array[StringName] = [&"moved", &"popup_opened", &"popup_closed", &"asking", &"asked", &"page_turned", &"menu_opened", &"menu_closed", &"menu_tab", &"pointed", &"sheet_opened", &"taught", &"fight_move", &"fight_chosen", &"read"]
 
 ## How it shows (DECISIONS「新手提示」, 引导步; owner 2026-12-03):
 ## - board: a board at the bottom right; the world goes on, and the board goes by itself.
@@ -73,6 +74,7 @@ const STYLES: Array[StringName] = [&"board", &"guide"]
 ## - way_button: 指路 beside the selected task.
 ## - vitals: the status card's 精, 气 and 神.
 ## - page: the interaction popup's page (what the chosen row opened).
+## - arts_detail: 详情 on the compact 武学 page.
 ## - arts_steps / arts_practice / arts_exercise: on the 武学 page, the 下一步 line; the chosen
 ##   skill's 练习 plate; 打坐's.
 ## On the battle panel (a fight's tips only; TipFight):
@@ -85,7 +87,7 @@ const STYLES: Array[StringName] = [&"board", &"guide"]
 ## - fight_flow: the big button beside the moves while it reads 开战, 继续 or 接管.
 ## - fight_flee: 逃跑.
 ## - fight_choice: 了结 / 放过 on the fallen one's panel.
-const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"key_word", &"objective", &"menu_button", &"menu_tabs", &"way_button", &"vitals", &"page", &"arts_steps", &"arts_practice", &"arts_exercise", &"fight_hands", &"fight_moves", &"fight_foe", &"fight_self", &"fight_ring", &"fight_stances", &"fight_exert", &"fight_flow", &"fight_flee", &"fight_choice"]
+const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"key_word", &"objective", &"menu_button", &"menu_tabs", &"way_button", &"vitals", &"page", &"arts_steps", &"arts_detail", &"arts_practice", &"arts_exercise", &"fight_hands", &"fight_moves", &"fight_foe", &"fight_self", &"fight_ring", &"fight_stances", &"fight_exert", &"fight_flow", &"fight_flee", &"fight_choice"]
 
 ## A tip that ran out unlearned comes back the next time its moment comes; this many such showings
 ## count as learned (it does not come back each time the game starts). Boards only.

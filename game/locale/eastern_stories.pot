@@ -30177,6 +30177,11 @@ msgstr ""
 msgid "点「下一步」里带下划线的字，就能选中对应的功夫。看它的详情，能知道怎么练、还缺什么。"
 msgstr ""
 
+#. arts_detail hint
+#: data/common/tips.json
+msgid "按「详情」看看这项能怎么练。按 {ui_cancel} 回到武学谱，换一项再看。"
+msgstr ""
+
 #. practice hint
 #: data/common/tips.json
 msgid "激发好的武功在这里练：不花潜能，最多练到和它底下的基本功一样高。牌上写着练到几级、约要多久，按一下就一口气练到，累了自己歇。"
