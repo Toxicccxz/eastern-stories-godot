@@ -28,7 +28,7 @@ const NAMED_ELSEWHERE: Dictionary[StringName, Array] = {
 	&"objective": ["指路"], # on the 任务 page, as the hint says
 	&"worn": ["歇到回满"], # on the 武学 page, as the hint says
 }
-const GROWTH: Array[StringName] = [&"apprentice", &"learn", &"spar", &"shop", &"arts", &"practice", &"exercise", &"gained", &"worn", &"supplies", &"ghost", &"autosaved"]
+const GROWTH: Array[StringName] = [&"apprentice", &"learn", &"spar", &"shop", &"arts", &"arts_detail", &"practice", &"exercise", &"gained", &"worn", &"supplies", &"ghost", &"autosaved"]
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -987,10 +987,15 @@ func _test_growth(tree: SceneTree) -> void:
 	# TEST-ONLY: enabling an inner art empties the 内力; practice asks for some (its plate is dark
 	# without, and a dark plate has no board).
 	state.recovery.inner_force.current = 50
+	# Use the game's short canvas so the whole menu (including the chart) reflows together.
+	var window: Vector2i = tree.root.size
+	var scale: float = tree.root.content_scale_factor
+	tree.root.size = Vector2i(1280, 720)
+	tree.root.content_scale_factor = 4.0 / 3.0
+	await _frames(tree, 4)
 	ui.open_martial_arts()
 	await _frames(tree, 10)
-	var compact: bool = page.compact()
-	page.set_compact(true)
+	_check(page.compact(), "960×540 shows the tree before the sheet")
 	page._choose("skill:fonxansword")
 	await _frames(tree, 60)
 	_check(page.detail_button.is_visible_in_tree() and not page.practice.plate.is_visible_in_tree() and coach.shown_tip() == &"arts_detail" and light.hole().encloses(page.detail_button.get_global_rect()) and not NewcomerTips.is_learned(&"practice"), "first, teach how to reach the sheet")
@@ -1019,8 +1024,9 @@ func _test_growth(tree: SceneTree) -> void:
 	await _frames(tree, 3)
 	var sitting: MartialPlate = page.sittings[TrainingRun.Kind.EXERCISE]
 	_check(coach.shown_tip() == &"exercise" and TestArts.lit(sitting) and light.hole().encloses(sitting.plate.get_global_rect()) and (not sitting.time.visible or light.hole().encloses(sitting.time.get_global_rect())) and not coach.card_rect().intersects(light.hole()), "打坐's board, its plate framed: %s / %s" % [coach.shown_tip(), light.hole()])
-	page.set_compact(compact)
 	ui.close_menu()
+	tree.root.content_scale_factor = scale
+	tree.root.size = window
 	await _frames(tree, 5)
 	_check(coach.shown_tip() == &"", "the menu shut: nothing shown")
 
