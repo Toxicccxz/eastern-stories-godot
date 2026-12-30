@@ -48,6 +48,10 @@ var _is_ready: int = -1
 var is_ghost: bool:
 	get:
 		return _ghost
+## A rat, a dog, a bird (NpcAuthoredCombatFacts.small_beast).
+var small_beast: bool:
+	get:
+		return _authored != null and _authored.small_beast
 
 
 func _init(

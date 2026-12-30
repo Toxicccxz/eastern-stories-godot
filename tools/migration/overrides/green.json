@@ -2,6 +2,7 @@
 	"items": ["d/green/obj/windsword.c", "d/green/obj/rope.c", "d/green/obj/hammer.c", "d/green/obj/jade.c", "obj/slumber_drug.c"],
 	"npcs": ["d/green/npc/spider.c"],
 	"set": {
+		"green.npc.spider": { "small_beast": true },
 		"green.npc.kid2": {
 			"attitude": { "random": 50, "below": 25, "then": "peaceful", "else": "friendly" },
 			"apply": { "dodge": { "base": 3, "plus_random": 2 } },

@@ -157,6 +157,9 @@ var _note_wound: Callable = Callable()
 ## 战斗拍数 E (DECISIONS「战斗拍数 E · 重招」): who stands open after a 重 of theirs was dodged
 ## or parried (露空), until the next blow at them.
 var _exposed: Dictionary[StringName, int] = {}
+## 小野兽 (DECISIONS「小野兽」): the player's own blows of this fight dodged or parried in a row, whoever they
+## were at; one that lands ends the run. Ripostes and specials neither count nor end it.
+var _player_misses: int = 0
 ## A single response before the next beat, after the player's own heavy missed.
 var _miss_answer: StringName = &""
 ## 收雪 leaves a gap only its author can exploit. Target -> attacker -> percent.
@@ -2271,6 +2274,7 @@ func _take_beat(
 	# 战斗拍数 E: the blow of this beat is the beat's own (a 重 weighs two); none other is.
 	if not _one_beat():
 		_modifiers.side(actor_id).beat_blow = true
+		_modifiers.side(actor_id).misses_in_row = _player_misses if is_player else 0
 	# Only a plain attack can meet the guard. Help the defender slip or turn that blow.
 	if not is_player and _guard_bonus > 0 and _steady.has(_player_id):
 		_modifiers.side(_player_id).add(0, 0, _guard_bonus, _guard_bonus)
@@ -2282,6 +2286,7 @@ func _take_beat(
 	event = _process_participant(participant, bindings, random_source, effect_registry, pick.chosen, pick.courage, pick.ordered)
 	if not _one_beat():
 		_modifiers.side(actor_id).beat_blow = false
+		_modifiers.side(actor_id).misses_in_row = 0
 		_use_opening(actor_id)
 	if event == null:
 		beats.spend(SPENT_WAIT, 1)
@@ -2528,6 +2533,8 @@ func _note_skeleton(resolution: CombatSliceOpportunityResult, bindings: Array[Co
 	var move: CombatActionDefinition = _struck_move(resolution)
 	if move != null and forward.ordinary_attack_result != null and forward.ordinary_attack_result.has_base_result:
 		var outcome: CombatAttackResult.Outcome = forward.ordinary_attack_result.base_result.outcome
+		if forward.attacker_id == _player_id:
+			_player_misses = _player_misses + 1 if outcome in [CombatAttackResult.Outcome.DODGE, CombatAttackResult.Outcome.PARRY] else 0
 		_note_blow(forward.attacker_id, forward.victim_id, move, outcome == CombatAttackResult.Outcome.HIT, bindings)
 		_note_heavy(forward.attacker_id, forward.victim_id, move, outcome, resolution.outcome in FELLED, bindings)
 		_settle_guard(forward.victim_id, outcome, resolution.outcome in FELLED, bindings)

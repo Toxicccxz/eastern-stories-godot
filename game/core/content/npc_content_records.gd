@@ -595,9 +595,12 @@ static func _combat_facts(reader: ContentRecordReader, apply: Dictionary[StringN
 	var has_facts: bool = reader.has("limbs") or reader.has("verbs") or not apply.is_empty()
 	var limbs: Array[String] = reader.text_list("limbs")
 	var verbs: Array[StringName] = _string_names(reader.text_list("verbs"))
-	if not has_facts:
+	var small_beast: bool = reader.boolean("small_beast", false)
+	if small_beast and reader.text("race") != "beast":
+		reader.fail("small_beast", "is for a beast")
+	if not has_facts and not small_beast:
 		return null
-	return NpcAuthoredCombatFacts.new(limbs, verbs, apply)
+	return NpcAuthoredCombatFacts.new(limbs, verbs, apply, small_beast)
 
 
 static func _string_names(values: Array[String]) -> Array[StringName]:

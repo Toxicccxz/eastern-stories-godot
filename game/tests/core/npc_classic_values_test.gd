@@ -42,7 +42,7 @@ func _test_catalog_by_knob() -> void:
 	var production: PacingDefinition = catalog.pacing()
 	_assert_true(not production.es2_npc_values, "pacing.json: the modern numbers")
 	var rat: NpcDefinition = catalog.npc(&"snow.npc.rat")
-	_assert_true(rat != null and rat.skill_levels()[0].raw_level == 15 and rat.es2_variant() != null, "老鼠 dodges at 15 today (ES2: 120)")
+	_assert_true(rat != null and rat.skill_levels()[0].raw_level == 0 and rat.es2_variant() != null, "老鼠 dodges at 0 today (ES2: 120)")
 	var bandit: NpcDefinition = catalog.npc(&"oldpine.npc.bandit")
 	_assert_true(bandit != null and bandit.combat_experience == 250 and bandit.es2_variant().combat_experience == 600, "土匪探哨 at 250 exp (ES2: 600)")
 	var dog: NpcDefinition = catalog.npc(&"snow.npc.dog")

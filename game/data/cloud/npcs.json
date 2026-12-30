@@ -78,7 +78,8 @@
 			"long": "一只绿头金翅的大苍蝇。\n",
 			"skills": { "dodge": 100 },
 			"limbs": ["头部", "身体", "翅膀"],
-			"verbs": ["bite"]
+			"verbs": ["bite"],
+			"small_beast": true
 		},
 		{
 			"id": "cloud.npc.tea_waiter",

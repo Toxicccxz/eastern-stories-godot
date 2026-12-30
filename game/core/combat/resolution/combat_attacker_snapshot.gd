@@ -37,6 +37,9 @@ var damage_percent_bonus: int = 0
 ## 战斗拍数 E: the blow is the beat's own (the move the fighter paid its beats for), so a 重 weighs
 ## two beats (CombatPowerRules.heavy_blow_percent); a riposte's or a special's blow does not.
 var beat_blow: bool = false
+## 小野兽 (DECISIONS「小野兽」): how many of the player's own blows missed in a row before this one (0 on
+## anyone else's, a riposte's, a special's); CombatPowerRules.small_beast_defense_percent() reads it.
+var misses_in_row: int = 0
 var facing_image: bool = false
 ## 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): the kind the blow counts as on the counter ring and for
 ## its attack power (CombatRoundModifiers.Fighter.ring_tag), its damage leaning as its move's own;
@@ -210,6 +213,7 @@ func duplicate_snapshot() -> CombatAttackerSnapshot:
 	copy.attack_power_percent = attack_power_percent
 	copy.damage_percent_bonus = damage_percent_bonus
 	copy.beat_blow = beat_blow
+	copy.misses_in_row = misses_in_row
 	copy.facing_image = facing_image
 	copy.ring_tag = ring_tag
 	return copy

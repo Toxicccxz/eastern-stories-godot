@@ -41,6 +41,7 @@
 				"野狗对著你摇了摇尾巴。\n",
 				"野狗用后腿抓了抓自己的耳朵。\n"
 			],
+			"small_beast": true,
 			"accept_object": [
 				{ "item_alias": "bone", "emote": "高兴地汪汪叫了起来。", "accept": true, "set_npc_flag": "follows_player" }
 			]
@@ -327,6 +328,7 @@
 			"chat_msg": [
 				{ "action": "random_move" }
 			],
+			"small_beast": true,
 			"classic": { "combat_exp": 100, "apply": { "attack": 15, "damage": 6, "armor": 2 } }
 		},
 		{
@@ -423,10 +425,11 @@
 			"race": "beast",
 			"age": 1,
 			"long": "一只贼头贼脑的大老鼠。\n",
-			"skills": { "dodge": 15 },
+			"skills": { "dodge": 0 },
 			"limbs": ["头部", "身体"],
 			"verbs": ["bite"],
-			"resources": { "kee": 15, "max_kee": 15 },
+			"small_beast": true,
+			"resources": { "kee": 40, "max_kee": 40 },
 			"classic": { "skills": { "dodge": 120 }, "without": ["resources"] }
 		},
 		{

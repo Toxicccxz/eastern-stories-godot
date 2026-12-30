@@ -1003,6 +1003,7 @@
 			"attitude": "friendly",
 			"limbs": ["头部", "身体", "前脚", "后脚", "尾巴"],
 			"verbs": ["bite", "claw"],
+			"small_beast": true,
 			"chat_chance": 15,
 			"chat_msg": [
 				{ "action": "random_move" },
@@ -1050,7 +1051,8 @@
 			"verbs": ["bite", "claw"],
 			"apply": { "dodge": 40 },
 			"chat_chance": 7,
-			"chat_msg": [{ "action": "random_move" }, "小金丝雀叽叽的叫! \n", "金丝雀用嘴整理羽毛。 \n"]
+			"chat_msg": [{ "action": "random_move" }, "小金丝雀叽叽的叫! \n", "金丝雀用嘴整理羽毛。 \n"],
+			"small_beast": true
 		},
 		{
 			"id": "latemoon.npc.park.maysan",
@@ -1086,7 +1088,8 @@
 			"verbs": ["bite", "claw"],
 			"apply": { "dodge": 30 },
 			"chat_chance": 7,
-			"chat_msg": [{ "action": "random_move" }, "小白兔蹦蹦跳跳的。\n", "小白兔用嘴舔前肢。 \n"]
+			"chat_msg": [{ "action": "random_move" }, "小白兔蹦蹦跳跳的。\n", "小白兔用嘴舔前肢。 \n"],
+			"small_beast": true
 		},
 		{
 			"id": "latemoon.npc.upstar.shinfun",
@@ -1156,7 +1159,8 @@
 			"verbs": ["bite", "claw"],
 			"apply": { "dodge": 40 },
 			"chat_chance": 7,
-			"chat_msg": [{ "action": "random_move" }, "小金丝雀叽叽的叫! \n", "金丝雀用嘴整理羽毛。 \n"]
+			"chat_msg": [{ "action": "random_move" }, "小金丝雀叽叽的叫! \n", "金丝雀用嘴整理羽毛。 \n"],
+			"small_beast": true
 		},
 		{
 			"id": "latemoon.npc.upstar.huei",
@@ -1196,7 +1200,8 @@
 			"verbs": ["bite"],
 			"apply": { "dodge": 50 },
 			"chat_chance": 15,
-			"chat_msg": [{ "action": "random_move" }, "蝴蝶拍动著翅膀! \n", "蝴蝶停在花上吸花蜜。 \n"]
+			"chat_msg": [{ "action": "random_move" }, "蝴蝶拍动著翅膀! \n", "蝴蝶停在花上吸花蜜。 \n"],
+			"small_beast": true
 		}
 	]
 }

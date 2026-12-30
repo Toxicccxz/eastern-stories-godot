@@ -131,7 +131,8 @@
 			"bellicosity": 3000,
 			"skills": { "dodge": 50 },
 			"limbs": ["头部", "身体", "尾巴"],
-			"verbs": ["bite"]
+			"verbs": ["bite"],
+			"small_beast": true
 		},
 		{
 			"id": "chuenyu.npc.smallgardener",
@@ -219,7 +220,8 @@
 			"long": "一只乖巧的小信鸽\n",
 			"skills": { "dodge": 250 },
 			"limbs": ["头部", "身体", "尾巴", "翅膀"],
-			"verbs": ["bite"]
+			"verbs": ["bite"],
+			"small_beast": true
 		},
 		{
 			"id": "chuenyu.npc.cook",
@@ -257,7 +259,8 @@
 			"chat_chance": 35,
 			"chat_msg": [
 				{ "action": "random_move" }
-			]
+			],
+			"small_beast": true
 		},
 		{
 			"id": "chuenyu.npc.chuenyu",
