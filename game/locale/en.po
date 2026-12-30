@@ -55515,7 +55515,7 @@ msgid "想先去这里，按「指路」，朱红箭头就会改指这条路。�
 msgstr "To go here first, press \"Guide\". The red arrow will point the way. Press the same button again to cancel."
 
 msgid "在武学页选「封山派内功」，按「激发为内功」。这会清空当前内力，上限不变。"
-msgstr "In Martial Arts, select Empty Mountain Force and choose “Apply to Neigong”. This drains your current Inner Force but leaves its maximum unchanged."
+msgstr "In Martial Arts, select Empty Mountain Force and choose \"Apply to Neigong\". This drains your current Inner Force but leaves its maximum unchanged."
 
 msgid "你和店小二说起了楼上客房里的老鼠。"
 msgstr "You talked to the waiter about the rats in the upstairs guest rooms."

@@ -55409,7 +55409,7 @@ msgid "想先去这里，按「指路」，朱红箭头就会改指这条路。�
 msgstr "Para ir aqui primeiro, pressione \"Rota\". A seta vermelha passa a indicar o caminho até aqui. Pressione de novo no mesmo lugar para cancelar."
 
 msgid "在武学页选「封山派内功」，按「激发为内功」。这会清空当前内力，上限不变。"
-msgstr "Em Artes, selecione Neigong da Montanha Vazia e pressione “Ativar como Neigong”. Sua Força interior atual cairá a zero. O limite não muda."
+msgstr "Em Artes, selecione Neigong da Montanha Vazia e pressione \"Ativar como Neigong\". Sua Força interior atual cairá a zero. O limite não muda."
 
 msgid "你和店小二说起了楼上客房里的老鼠。"
 msgstr "Você conversou com o moço da estalagem sobre os ratos nos quartos do andar de cima."
