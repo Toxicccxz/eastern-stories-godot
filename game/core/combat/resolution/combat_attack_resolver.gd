@@ -173,16 +173,19 @@ static func resolve(
 	if defender.busy:
 		@warning_ignore("integer_division")
 		calculation._dodge_power /= 3
-	# 小野兽 (DECISIONS「小野兽」): what the player's misses in a row left of its dodge and parry.
+	# 小野兽 (DECISIONS「小野兽」): what the player's misses in a row left of its dodge and parry. Only this
+	# blow's draws see it: the calculation keeps the dodge itself, by which both sides learn from
+	# the blow (CombatProgressionService).
 	var beast_percent: int = rules.small_beast_defense_percent(attacker.misses_in_row) if defender.small_beast else 100
+	var dodge_left: int = calculation._dodge_power
 	if beast_percent != 100:
 		@warning_ignore("integer_division")
-		calculation._dodge_power = maxi(1, calculation._dodge_power * beast_percent / 100)
+		dodge_left = maxi(1, dodge_left * beast_percent / 100)
 	calculation._reached_stage = (
 		CombatAttackCalculation.ReachedStage.ATTACK_AND_DODGE_POWER_READY
 	)
 
-	var dodge_bound: int = calculation._attack_power + calculation._dodge_power
+	var dodge_bound: int = calculation._attack_power + dodge_left
 	var dodge_roll: int = _draw(random_source, dodge_bound, calculation)
 	if not _is_valid_draw(dodge_roll, dodge_bound):
 		return _invalid_draw_result(
@@ -196,7 +199,7 @@ static func resolve(
 	calculation._reached_stage = CombatAttackCalculation.ReachedStage.DODGE_EVALUATED
 	# 留形 spoils the first paid heavy, never a riposte or a special's strike.
 	# At 0 % the blow lands, whatever the draw (taken all the same).
-	if (dodge_roll < calculation._dodge_power and beast_percent > 0) or (attacker.facing_image and attacker.beat_blow and action.tag == CombatMoveTags.HEAVY):
+	if (dodge_roll < dodge_left and beast_percent > 0) or (attacker.facing_image and attacker.beat_blow and action.tag == CombatMoveTags.HEAVY):
 		return _finish(
 			CombatAttackResult.Outcome.DODGE,
 			CombatAttackResult.FailureStage.NONE,

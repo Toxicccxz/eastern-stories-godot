@@ -93,6 +93,11 @@ func _test_misses_in_a_row() -> void:
 	_assert_eq(_blow(_input(_rules(), true, 2), 50, 0)[0], hit, "and a blow that would have missed lands")
 	for misses: int in [3, 4, 9]:
 		_assert_eq(_blow(_input(_rules(), true, misses), 0, 0)[0], hit, "%d missed in a row: the next lands on any draw" % misses)
+	# The player learns from a blow by the beast's own dodge (CombatProgressionService), eased or not.
+	for misses: int in [0, 2, 3]:
+		var rng := ScriptedCombatRandomSource.new([0, 100, 0, 0, 0, 0, 0, 0, 0, 0])
+		var landed: CombatAttackResult = CombatAttackResolver.resolve(_input(_rules(), true, misses), CharacterResourceState.new(100, 100, 100), CharacterResourceState.new(100, 100, 100), CharacterResourceState.new(100, 100, 100), rng)
+		_assert_eq([landed.outcome, landed.calculation.dodge_power], [hit, 100], "%d missed, then landed: the blow is recorded against its whole dodge" % misses)
 	# An image (留形) still spoils the first paid 重: it is what the 重 strikes, not the beast's dodge.
 	var image: CombatAttackInput = _input(_rules(), true, 3, true, CombatMoveTags.HEAVY)
 	var attacker: CombatAttackerSnapshot = image.attacker
