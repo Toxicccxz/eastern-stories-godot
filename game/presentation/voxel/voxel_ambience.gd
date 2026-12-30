@@ -85,6 +85,8 @@ const FLAG_REST := Vector3(0.0,0.2,0.0)
 ## Radians a hanging thing turns before it is written again (a bell's slow swing: well under
 ## a pixel at the view's scale).
 const SWAY_STEP: float = 0.004
+## A fan of leaves reaches much further from its pivot than a bell. Keep its tips from skipping.
+const CROWN_STEP: float = 0.0005
 ## Things that stay put while they stir, each kind's entries near the screen (`_STAYING`), worked
 ## out again only once the sight has moved: a few hundred hangings on a big map, a few dozen near.
 var _near: Dictionary[String, Array] = {}
@@ -524,7 +526,11 @@ func bubbles(parent: Node3D, at: Vector3, radius: float, color: String = "c9d8c4
 ## A hanging thing (a vine, a curtain's strip) that swings gently about its top.
 func sway(node: Node3D, phase: float, amount: float = 0.08) -> void:
 	node.set_meta("swinging", true)
-	_swaying.append({"node":node,"phase":phase,"amount":amount})
+	var crown := node.has_meta(VoxelCrown.HUNG)
+	_swaying.append({
+		"node": node, "phase": phase, "amount": amount * 0.6 if crown else amount,
+		"rate": 0.8 if crown else 1.1, "step": CROWN_STEP if crown else SWAY_STEP,
+	})
 
 ## A fish swimming its round under a water's surface: about `centre` (local units) on an ellipse
 ## of `radii` (x, z units), `rate` radians a second (negative: the other way round), now quicker,
@@ -990,10 +996,11 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 		(entry["node"] as Node3D).visible = cycle < float(entry["duty"])
 	for hanging: Dictionary in _near["_swaying"]:
 		var node: Node3D = hanging["node"]
-		var t: float = clock*1.1+float(hanging["phase"])
+		var t: float = clock * float(hanging["rate"]) + float(hanging["phase"])
 		var turn := Vector3(sin(t)*float(hanging["amount"]),0,sin(t*0.73+1.3)*float(hanging["amount"])*0.7)*(1.0+1.5*wind_blow)
 		var shown: Variant = hanging.get("shown")
-		if shown != null and absf(turn.x-(shown as Vector3).x) < SWAY_STEP and absf(turn.z-(shown as Vector3).z) < SWAY_STEP:
+		var step: float = hanging["step"]
+		if shown != null and absf(turn.x-(shown as Vector3).x) < step and absf(turn.z-(shown as Vector3).z) < step:
 			continue
 		hanging["shown"] = turn
 		node.rotation = turn

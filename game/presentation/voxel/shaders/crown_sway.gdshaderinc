@@ -25,15 +25,15 @@ vec3 crown_sway(mat4 model, vec3 vertex) {
 	float blow = wind_strength * (0.25 + 0.75 * smoothstep(-0.3, 1.0, wave));
 	vec2 across = vec2(-wind_dir.y, wind_dir.x);
 	// The lean under the wind and the tree's own rocking about it.
-	float rock = sin(wind_clock * (1.5 + 0.4 * sin(own)) + own);
-	float roll = sin(wind_clock * 1.1 + own * 1.7);
-	vec2 push = wind_dir * (blow * 0.42 + rock * (0.025 + 0.11 * blow)) + across * roll * (0.012 + 0.05 * blow);
-	vec3 moved = vec3(push.x, -blow * 0.07, push.y) * lift;
-	// Every tuft stirs on its own besides: slow ripples a tuft or so long run through the crown,
-	// quicker in a gust.
-	float pace = wind_clock * (1.9 + 2.2 * blow);
+	float rock = sin(wind_clock * (0.9 + 0.2 * sin(own)) + own);
+	float roll = sin(wind_clock * 0.7 + own * 1.7);
+	vec2 push = wind_dir * (blow * 0.19 + rock * (0.014 + 0.046 * blow)) + across * roll * (0.006 + 0.02 * blow);
+	vec3 moved = vec3(push.x, -blow * 0.03, push.y) * lift;
+	// A gust changes the amplitude only. Multiplying elapsed time by the
+	// changing wind would make the tufts jump further the longer we stay.
+	float pace = wind_clock * 1.4;
 	vec3 ripple = vec3(sin(dot(leaf, vec3(3.7, 2.1, 1.3)) + pace + own), sin(dot(leaf, vec3(1.9, 3.3, 2.7)) + pace * 1.3 + own), sin(dot(leaf, vec3(2.3, 1.1, 3.9)) + pace * 0.8 + own));
-	moved += ripple * vec3(1.0, 0.55, 1.0) * (0.016 + 0.085 * blow) * min(reach * 1.4, 1.0);
+	moved += ripple * vec3(1.0, 0.55, 1.0) * (0.006 + 0.024 * blow) * min(reach * 1.4, 1.0);
 	// Back into the crown's own frame (turned about the upright, scaled along its axes).
 	return vertex + vec3(dot(frame[0], moved) / dot(frame[0], frame[0]), dot(frame[1], moved) / dot(frame[1], frame[1]), dot(frame[2], moved) / dot(frame[2], frame[2]));
 }
