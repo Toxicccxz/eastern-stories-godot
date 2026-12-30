@@ -17,6 +17,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_test_rainbow(tree)
 	_test_only_what_is_seen_moves(tree)
 	_test_slow_sway_written_by_steps(tree)
+	_test_leaf_fans_sway_smoothly(tree)
 	_test_swarms_keep_in_their_box()
 	_test_swarm_out_of_sight_is_left(tree)
 	_test_flag_shadow_still_under_lamps(tree)
@@ -132,6 +133,33 @@ func _test_slow_sway_written_by_steps(tree: SceneTree) -> void:
 			_check(false, "never more than a step behind the clock: %s, %s" % [slow.rotation, due])
 			break
 	_check(writes > 10 and writes < 300, "a slow sway is written now and then, not every frame: %d of 600" % writes)
+	(stage["viewport"] as Node).free()
+
+
+func _test_leaf_fans_sway_smoothly(tree: SceneTree) -> void:
+	var stage: Dictionary = _stage(tree)
+	var air: VoxelAmbience = stage["ambience"]
+	air.camera = stage["camera"]
+	var fan := MultiMeshInstance3D.new()
+	air.add_child(fan)
+	VoxelCrown.leaves(fan, VoxelCrown.CUBE, true)
+	air.sway(fan, 0.0, 0.032)
+	air.clock = 600.0
+	for wind: float in [0.0, 1.0]:
+		air.wind_blow = wind
+		air.advance(0.0)
+		var peak := 0.0
+		var jump := 0.0
+		for frame: int in 600:
+			var before := fan.rotation
+			air.advance(1.0 / 60.0)
+			peak = maxf(peak, absf(fan.rotation.x))
+			jump = maxf(jump, before.distance_to(fan.rotation))
+		if wind == 0.0:
+			_check(peak > 0.01 and peak < 0.025, "a fan stirs gently in a calm (%.4f)" % peak)
+		else:
+			_check(peak > 0.03 and peak < 0.055, "a fan leans further in a gale (%.4f)" % peak)
+		_check(jump < 0.002, "a broad fan never jumps a hanging sign's full step (%.5f)" % jump)
 	(stage["viewport"] as Node).free()
 
 
