@@ -61,7 +61,7 @@
 				"ui_down"
 			],
 			"keeps_focus": true,
-			"hint": "选一个话题问他。问出来的事记在菜单的「任务」页，新的话题会越问越多。"
+			"hint": "选个话题，按 {ui_accept} 或点一下。朱红的话题有进展可问，答话写在下方，长了可以往下翻。问完还能接着问。"
 		},
 		{
 			"id": "key_word",
@@ -71,7 +71,7 @@
 			"wait_ms": 300,
 			"style": "guide",
 			"points_at": "key_word",
-			"hint": "朱红的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+			"hint": "闪亮的词是线索，告诉你去哪儿、找谁、带什么。按 {interact} 只收起提示，留在这一句。"
 		},
 		{
 			"id": "told",
@@ -90,7 +90,7 @@
 			"after": "move",
 			"wait_ms": 800,
 			"points_at": "objective",
-			"hint": "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
+			"hint": "「目标」是眼下的正事，「建议」是可以先试的事。朱红箭头通常跟着目标。想先办别的，去任务页选那件事，按「指路」。"
 		},
 		{
 			"id": "menu",
@@ -118,7 +118,17 @@
 				"menu_tab_previous",
 				"menu_tab_next"
 			],
-			"hint": "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
+			"hint": "按 {menu_tab_previous} 或 {menu_tab_next} 翻一页试试。任务页能查下一步，地图页能找人和店铺。翻完按 {ui_cancel} 返回。"
+		},
+		{
+			"id": "waypoint",
+			"source": "native: 新手引导，任务页的指路（DECISIONS「新手提示」）",
+			"shows_on": "journal",
+			"learned_by": "pointed",
+			"after": "menu_pages",
+			"wait_ms": 500,
+			"points_at": "way_button",
+			"hint": "想先去这里，按「指路」，朱红箭头就会改指这条路。再按同一处可以取消。"
 		},
 		{
 			"id": "fight_hands",
@@ -156,7 +166,7 @@
 				"ui_down"
 			],
 			"keeps_focus": true,
-			"hint": "招分快、重、虚、守四种，每张牌下面的菱格是它占几拍，指上去看它叫什么。选一张，打出去。"
+			"hint": "招分快、重、虚、守。牌下有几颗菱格就占几拍。选一张牌看招名，按 {ui_accept} 或点一下出招。"
 		},
 		{
 			"id": "fight_ring",
@@ -167,7 +177,7 @@
 			"wait_ms": 500,
 			"style": "guide",
 			"points_at": "fight_ring",
-			"hint": "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他头顶的方印，出克它的那一种；指着一张牌，克得住还是怕它，场上会标出来。按 {ui_accept} 继续。"
+			"hint": "看对手头顶的方印。快克重，重克守，守克虚，虚克快。比如他出重招，你就选快招。还是问号时，先用一拍的招试探。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_self",
@@ -187,7 +197,7 @@
 			"after": "fight_self",
 			"style": "guide",
 			"points_at": "fight_flow",
-			"hint": "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
+			"hint": "按这枚最大的圆章，让它替你一拍拍打。遇险、赢拍或换对手时会停。打到一半想自己出招，再按一下。按 {ui_accept} 收起提示。"
 		},
 		{
 			"id": "fight_exert",
@@ -278,14 +288,14 @@
 			"after": "menu_pages",
 			"wait_ms": 600,
 			"points_at": "arts_steps",
-			"hint": "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
+			"hint": "点「下一步」里带下划线的字，就能选中对应的功夫。看它的详情，能知道怎么练、还缺什么。"
 		},
 		{
 			"id": "practice",
 			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
 			"shows_on": "arts",
 			"learned_by": "read",
-			"after": "arts",
+			"after": "menu_pages",
 			"wait_ms": 600,
 			"points_at": "arts_practice",
 			"hint": "激发好的武功在这里练：不花潜能，最多练到和它底下的基本功一样高。牌上写着练到几级、约要多久，按一下就一口气练到，累了自己歇。"
@@ -295,7 +305,7 @@
 			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
 			"shows_on": "arts",
 			"learned_by": "read",
-			"after": "arts",
+			"after": "menu_pages",
 			"wait_ms": 600,
 			"points_at": "arts_exercise",
 			"hint": "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。牌上写着坐到多少、约要多久，按一下就坐到头，累了自己歇。"

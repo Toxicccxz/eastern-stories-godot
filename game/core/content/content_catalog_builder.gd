@@ -623,8 +623,9 @@ func _check_condition(origin: String, entry: JournalEntryDefinition) -> void:
 				_errors.append("%s.seen: no NPC '%s'" % [origin, entry.key])
 		JournalEntryDefinition.When.HEARD:
 			var npc: NpcDefinition = _npcs.get(StringName(entry.key))
-			if npc == null or not npc.talk().inquiry_topics().has(entry.topic):
-				_errors.append("%s.heard: '%s' has no topic '%s'" % [origin, entry.key, entry.topic])
+			for topic: String in [entry.topic] + entry.other_topics:
+				if npc == null or not npc.talk().inquiry_topics().has(topic):
+					_errors.append("%s.heard: '%s' has no topic '%s'" % [origin, entry.key, topic])
 		JournalEntryDefinition.When.CHAT:
 			if not _npcs.has(StringName(entry.key)):
 				_errors.append("%s.chat: no NPC '%s'" % [origin, entry.key])

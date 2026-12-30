@@ -2543,17 +2543,17 @@ msgstr "You wake up in Drinkwind Inn, and the waiter greets you with a grin."
 msgid "跟店小二打听「楼上」。"
 msgstr "Ask the waiter about \"Upstairs\"."
 
-msgid "店小二说楼上客房闹老鼠，请你上去收拾。"
-msgstr "The waiter says the guest rooms upstairs have rats, and asks you to go deal with them."
+#~ msgid "店小二说楼上客房闹老鼠，请你上去收拾。"
+#~ msgstr "The waiter says the guest rooms upstairs have rats, and asks you to go deal with them."
 
-msgid "上楼收拾老鼠。"
-msgstr "Go upstairs and deal with the rats."
+#~ msgid "上楼收拾老鼠。"
+#~ msgstr "Go upstairs and deal with the rats."
 
 msgid "楼上的老鼠都收拾干净了。"
 msgstr "The rats upstairs are all cleared out."
 
-msgid "下楼找店小二。"
-msgstr "Go back down and find the waiter."
+#~ msgid "下楼找店小二。"
+#~ msgstr "Go back down and find the waiter."
 
 msgid "店小二谢了你一根烤鸡腿。"
 msgstr "The waiter thanks you with a roast chicken leg."
@@ -38261,8 +38261,8 @@ msgstr "The menu has eight pages: Character, Martial Arts, Items, Quests, Map, R
 msgid "先做什么"
 msgstr "Where to Start"
 
-msgid "先在镇上走一圈，和人说说话。饮风客栈的店小二卖吃喝；想学武，就去淳风武馆看看，那里的人肯指点新人。"
-msgstr "First walk around town and talk to people. The waiter at Drinkwind Inn sells food and drink; if you want to learn martial arts, go and look at Pure Wind Hall, where they are willing to coach newcomers."
+#~ msgid "先在镇上走一圈，和人说说话。饮风客栈的店小二卖吃喝；想学武，就去淳风武馆看看，那里的人肯指点新人。"
+#~ msgstr "First walk around town and talk to people. The waiter at Drinkwind Inn sells food and drink; if you want to learn martial arts, go and look at Pure Wind Hall, where they are willing to coach newcomers."
 
 msgid "打不过的人别硬碰：交互窗口和动手前的确认页都会写出对方比你强还是弱。"
 msgstr "Don't take on people you can't beat: the interaction window and the confirmation before a fight both tell you whether the other side is stronger or weaker than you."
@@ -38417,8 +38417,8 @@ msgstr "Schools, Guilds and Stockades"
 msgid "门派重师门伦理和辈分，以入门先后排序，大多不许弟子再投别家。帮会、教派不以传授武功为主，帮规偏重要你去做事，进出也比门派容易。山寨、镖局、庄院规模小，入伙不易，入了以后有活干、有报酬。"
 msgstr "Schools value the bonds of master and disciple and of generation, ranked by who joined first, and most don't let their disciples join another house. Guilds and Orders aren't mainly about teaching martial arts; their rules lean toward giving you work, and they're easier to join and leave than schools. Stockades, escort agencies and manors are small and hard to get into, but once you're in, there's work to do and pay for it."
 
-msgid "角色页名字前方括号里写的是你的身份。一开始都是普通百姓；入了门派、出了家，身份会跟着变，往后的作为也会改它。"
-msgstr "The brackets before your name on the Character page show your identity. Everyone starts as a Commoner; joining a school or becoming a monk or nun changes it, and what you do later changes it too."
+#~ msgid "角色页名字前方括号里写的是你的身份。一开始都是普通百姓；入了门派、出了家，身份会跟着变，往后的作为也会改它。"
+#~ msgstr "The brackets before your name on the Character page show your identity. Everyone starts as a Commoner; joining a school or becoming a monk or nun changes it, and what you do later changes it too."
 
 msgid "见过门人的门派收在百科「门派」里；各家怎么看你，写在声望页。"
 msgstr "Schools whose members you've met are collected under \"Schools\" in the Codex; how each house sees you is written on the Repute page."
@@ -42477,8 +42477,8 @@ msgstr "Tips will show again from the start, but the setting couldn't be saved."
 msgid "{interact} 或点一下对话框，看下一句。"
 msgstr "{interact} or click the dialogue box for the next line."
 
-msgid "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
-msgstr "The Objective and Hint lines at the top left say what to do next. Arrows stand over the exits: walk through one to go next door. The vermilion one leads where you need to go."
+#~ msgid "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
+#~ msgstr "The Objective and Hint lines at the top left say what to do next. Arrows stand over the exits: walk through one to go next door. The vermilion one leads where you need to go."
 
 #~ msgid "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
 #~ msgstr "{menu_open} opens the menu: quests, items, martial arts and the map are all in there."
@@ -42598,14 +42598,14 @@ msgstr "Press {interact} to deal with them, or click the prompt beside them."
 msgid "左边是能对他做的事，选一样就做。现在选「打听」，向他问话。"
 msgstr "On the left is what you can do with them; pick one to do it. Now pick \"Ask\" to question them."
 
-msgid "选一个话题问他。问出来的事记在菜单的「任务」页，新的话题会越问越多。"
-msgstr "Pick a topic to ask about. What you learn goes on the Quests page of the menu, and asking opens up more topics."
+#~ msgid "选一个话题问他。问出来的事记在菜单的「任务」页，新的话题会越问越多。"
+#~ msgstr "Pick a topic to ask about. What you learn goes on the Quests page of the menu, and asking opens up more topics."
 
 msgid "按 {menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
 msgstr "Press {menu_open} to open the menu: quests, items, martial arts and the map are all in there."
 
-msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
-msgstr "{menu_tab_previous} {menu_tab_next} turn the pages. Try turning one. The Quests page keeps what you've learned, and the Map page is a sand table. {ui_cancel} takes you back."
+#~ msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
+#~ msgstr "{menu_tab_previous} {menu_tab_next} turn the pages. Try turning one. The Quests page keeps what you've learned, and the Map page is a sand table. {ui_cancel} takes you back."
 
 msgid "第一次走路、说话、打开菜单时，游戏停下来指给你看该怎么做，做对了再往下走（按住取消键可以跳过一步）；别的事在右下角提示一句。做过一次就不再提示"
 msgstr "The first time you walk, talk or open the menu, the game stops and shows you how, and goes on once you've done it (hold the cancel key to skip a step). Other things get a line at the bottom right. Once you've done something, it won't show again"
@@ -42613,8 +42613,8 @@ msgstr "The first time you walk, talk or open the menu, the game stops and shows
 msgid "按住 {ui_cancel} 跳过这一步"
 msgstr "Hold {ui_cancel} to skip this step"
 
-msgid "朱红的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
-msgstr "Words lit in vermilion are the leads that matter: where to go, whom to find, what to bring. Press {interact} to go on."
+#~ msgid "朱红的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+#~ msgstr "Words lit in vermilion are the leads that matter: where to go, whom to find, what to bring. Press {interact} to go on."
 
 msgid "；换了招，多得 1 拍（连）"
 msgstr "; a new move: +1 beat (Chain)"
@@ -46424,8 +46424,8 @@ msgstr "\"Spar\" stops at a touch: whoever first lands a solid hit wins, and no 
 msgid "点一行就买一份，钱从身上扣，买到的东西进背包。吃的喝的要在背包里选中了再用。"
 msgstr "Click a row to buy one: you pay on the spot, and what you buy goes into your Items. To eat or drink, select the food or drink in Items and use it there."
 
-msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
-msgstr "\"Next\" says what is most worth learning or practicing right now. Click an entry to select it; its description and what you can do with it are on the right."
+#~ msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
+#~ msgstr "\"Next\" says what is most worth learning or practicing right now. Click an entry to select it; its description and what you can do with it are on the right."
 
 #~ msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
 #~ msgstr "Practice an applied art here: it costs Qi and no Potential, and goes no higher than the basic art beneath it. \"Keep Practicing\" stops at a level-up."
@@ -54491,8 +54491,8 @@ msgstr "The six officers are down, but their captain Pei Zhao is still on his fe
 msgid "这一路有强人，先去淳风武馆拜师也不迟。"
 msgstr "There are robbers on this road. Find yourself a Shifu at Pure Wind Hall first; it can wait."
 
-msgid "去教练场北边的兵器储藏室拿把竹剑，装备在手里。"
-msgstr "Take a bamboo sword from the Armory north of the training ground and equip it."
+#~ msgid "去教练场北边的兵器储藏室拿把竹剑，装备在手里。"
+#~ msgstr "Take a bamboo sword from the Armory north of the training ground and equip it."
 
 #~ msgid "向柳淳风请教基本内功和封山派内功。"
 #~ msgstr "Ask Liu Chunfeng to teach you Basic Neigong and Empty Mountain Force."
@@ -54877,8 +54877,8 @@ msgstr "Your moves are the row of tiles below. A tile shows only a picture: poin
 msgid "运功、施法和绝招也占拍，每一样下面的菱格是它一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
 msgstr "Exerting, casting and specials take beats too; the diamonds under each one are how many it takes in all. After the longer ones you're still busy for some beats: a recovery takes two in all, Power Up four, the longest six. While busy you can't strike, and you can hardly dodge or parry."
 
-msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
-msgstr "If you'd rather not click beat by beat, press the largest round medal beside the moves, \"Fight\": it plays your beats one after another, with ordinary moves only. When you're in danger, gain a beat or change targets, it stops by itself and waits for you; press it again to go on. Press it while it's fighting and it hands the fight back to you."
+#~ msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
+#~ msgstr "If you'd rather not click beat by beat, press the largest round medal beside the moves, \"Fight\": it plays your beats one after another, with ordinary moves only. When you're in danger, gain a beat or change targets, it stops by itself and waits for you; press it again to go on. Press it while it's fighting and it hands the fight back to you."
 
 msgid "「战」上面围着几枚小章，指上去都写着是什么：一枚在「抢攻」「稳守」「应变」之间换，定它怎么挑招，随时能换，不占拍；一枚把「关键时停」改成「逐拍手动」，就每一拍都等你选。"
 msgstr "Above \"Fight\" sit a few small medals; point at one to see what it is. One switches between \"Rush\", \"Play safe\" and \"Adapt\", which set how it chooses moves; switch whenever you like, at no cost in beats. One turns \"Key pauses\" into \"By beat\", and then every beat waits for your choice."
@@ -54895,17 +54895,17 @@ msgstr "You have two beats a round: each move you choose plays one beat, and a H
 msgid "这是对手：气还剩多少，名字旁那枚圆印是打不打得过；他头顶的方印是他下一拍要出的招，没看熟的是个问号。按 {ui_accept} 继续。"
 msgstr "This is your opponent: how much Qi is left, and the round seal beside the name shows whether you can win. The square seal overhead is the move coming on the next beat; one you don't know well yet is a question mark. Press {ui_accept} to go on."
 
-msgid "招分快、重、虚、守四种，每张牌下面的菱格是它占几拍，指上去看它叫什么。选一张，打出去。"
-msgstr "Moves come in four kinds: Fast, Heavy, Feint and Guard. The diamonds under each tile are the beats it takes; point at a tile to see its name. Choose one and strike."
+#~ msgid "招分快、重、虚、守四种，每张牌下面的菱格是它占几拍，指上去看它叫什么。选一张，打出去。"
+#~ msgstr "Moves come in four kinds: Fast, Heavy, Feint and Guard. The diamonds under each tile are the beats it takes; point at a tile to see its name. Choose one and strike."
 
-msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他头顶的方印，出克它的那一种；指着一张牌，克得住还是怕它，场上会标出来。按 {ui_accept} 继续。"
-msgstr "The four kinds beat one another in a ring: Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. Read the square seal over your opponent's head and answer with the kind that beats it; point at a tile and the field marks whether it beats that move or is weak to it. Press {ui_accept} to go on."
+#~ msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他头顶的方印，出克它的那一种；指着一张牌，克得住还是怕它，场上会标出来。按 {ui_accept} 继续。"
+#~ msgstr "The four kinds beat one another in a ring: Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. Read the square seal over your opponent's head and answer with the kind that beats it; point at a tile and the field marks whether it beats that move or is weak to it. Press {ui_accept} to go on."
 
 msgid "这是你。气打空就倒下；打不过，右下角那枚三点小章里有逃跑。按 {ui_accept} 继续。"
 msgstr "This is you. When your Qi runs out, you fall. If you can't win, Flee is in the small three-dot medal at the bottom right. Press {ui_accept} to go on."
 
-msgid "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
-msgstr "This largest round medal: press it and it plays your beats for you, with ordinary moves only, and stops by itself in danger. Press it again while it's fighting and it hands the fight back to you. Press {ui_accept} to put this tip away."
+#~ msgid "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
+#~ msgstr "This largest round medal: press it and it plays your beats for you, with ordinary moves only, and stops by itself in danger. Press it again while it's fighting and it hands the fight back to you. Press {ui_accept} to put this tip away."
 
 msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面的菱格是它一共占几拍。按 {ui_accept} 继续。"
 msgstr "You have a neigong now: this round medal opens its uses. They cost Inner Force, and beats too; the diamonds under each one are how many beats it takes in all. Press {ui_accept} to go on."
@@ -55465,3 +55465,57 @@ msgstr "On the Learn page, each school art appears under its basic skill. Select
 
 msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐，耗气把内力存起来。存过了上限再坐下去，上限就慢慢往上长。能长多高，看基本内功的等级。武学页上可以一口气坐到眼下的头。若一门功夫要求更高的内力上限，在请教页选中它，底下就能看到打坐的牌或还缺的条件。"
 msgstr "Learn Basic Neigong and apply a special neigong to it. You can then Meditate, spending Qi to build up Inner Force. Once you store more than your cap, keep meditating to raise the cap little by little. How far it can rise depends on your Basic Neigong level. On the Martial Arts page, you can meditate to your current limit in one go. If an art requires a higher Inner Force cap, select it on the Learn page. Below it you'll see the Meditate plaque or the requirements you still need to meet."
+
+msgid "上楼靠近老鼠，选「攻击」。六只都要打倒。"
+msgstr "Go upstairs, approach a rat and choose \"Attack\". Defeat all six."
+
+msgid "下楼找店小二，打听「老鼠」领鸡腿。"
+msgstr "Go downstairs and ask the waiter about \"Rats\" to get your roast chicken leg."
+
+msgid "去教练场北边的兵器储藏室拿竹剑，在背包里选中它，按「装备」。"
+msgstr "Take a bamboo sword from the Armory north of the training ground. Select it in Items and press \"Gear\" to equip it."
+
+msgid "先找饮风客栈的店小二。问「官爷」能打听到广场的事，问「楼上」或「老鼠」能接一桩差事。两件事都能问。想先练手，就上楼打倒六只老鼠，再下楼问他「老鼠」。他也卖吃喝。"
+msgstr "Find the waiter at Drinkwind Inn. Ask about \"The Officials\" to hear what's happening in Town Square, and ask about \"Upstairs\" or \"Rats\" for an errand. You can ask about both. For practice, defeat all six rats upstairs, then go back down and ask him about \"Rats\". He also sells food and drink."
+
+msgid "角色页画轴上的朱印写着你的身份。起初是普通百姓，入了门派、出了家，身份会跟着变，往后的作为也会改它。"
+msgstr "The red seal on the scroll on the Character page shows your identity. You start as a Commoner. Joining a school or becoming a monk or nun changes your identity, as can your deeds later on."
+
+msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
+msgstr "To let the game fight for you, press \"Fight\", the largest round medal beside your moves. It pauses when you're in danger, gain a beat or change targets. Press it again to resume, or press it while it's fighting to take over."
+
+msgid "选个话题，按 {ui_accept} 或点一下。朱红的话题有进展可问，答话写在下方，长了可以往下翻。问完还能接着问。"
+msgstr "Choose a topic and press {ui_accept} or click it. Topics in red move things along. The answer appears below. Scroll down for more, or ask another question."
+
+msgid "闪亮的词是线索，告诉你去哪儿、找谁、带什么。按 {interact} 只收起提示，留在这一句。"
+msgstr "Glowing words tell you where to go, whom to find or what to bring. Press {interact} to close this tip and stay on this line."
+
+msgid "「目标」是眼下的正事，「建议」是可以先试的事。朱红箭头通常跟着目标。想先办别的，去任务页选那件事，按「指路」。"
+msgstr "Your Objective is the main task. A Hint suggests something to try first. The red arrow usually follows your Objective. To go elsewhere first, select a task in Quests and press \"Guide\"."
+
+msgid "按 {menu_tab_previous} 或 {menu_tab_next} 翻一页试试。任务页能查下一步，地图页能找人和店铺。翻完按 {ui_cancel} 返回。"
+msgstr "Try {menu_tab_previous} or {menu_tab_next} to turn a page. Quests shows your next step. Map helps you find people and shops. Then press {ui_cancel} to return."
+
+msgid "招分快、重、虚、守。牌下有几颗菱格就占几拍。选一张牌看招名，按 {ui_accept} 或点一下出招。"
+msgstr "Moves can be Fast, Heavy, Feint or Guard. Each diamond under a tile stands for one beat. Select a tile to see the move's name. Press {ui_accept} or click to use it."
+
+msgid "看对手头顶的方印。快克重，重克守，守克虚，虚克快。比如他出重招，你就选快招。还是问号时，先用一拍的招试探。按 {ui_accept} 继续。"
+msgstr "Read the square seal above your foe. Fast beats Heavy, Heavy beats Guard, Guard beats Feint, and Feint beats Fast. Against Heavy, pick Fast. If you see a question mark, try a one-beat move. Press {ui_accept} to go on."
+
+msgid "按这枚最大的圆章，让它替你一拍拍打。遇险、赢拍或换对手时会停。打到一半想自己出招，再按一下。按 {ui_accept} 收起提示。"
+msgstr "Press the largest round medal to fight automatically. It pauses when you're in danger, gain a beat or change targets. Press it again mid-fight to take over. Press {ui_accept} to close this tip."
+
+msgid "点「下一步」里带下划线的字，就能选中对应的功夫。看它的详情，能知道怎么练、还缺什么。"
+msgstr "Click the underlined text under \"Next\" to select the art. Its details tell you how to train and what you still need."
+
+msgid "想让箭头带你去办差事，就到任务页选「雪亭镇的头几天」，按「指路」。已经指向那里的时候，只需跟着朱红箭头走。走到出口就能换地方。"
+msgstr "For directions to the errand, open Quests, select \"First Days in Snow Pavilion\" and press \"Guide\". If the red arrow already points there, just follow it. Walk through an exit to change locations."
+
+msgid "想先去这里，按「指路」，朱红箭头就会改指这条路。再按同一处可以取消。"
+msgstr "To go here first, press \"Guide\". The red arrow will point the way. Press the same button again to cancel."
+
+msgid "在武学页选「封山派内功」，按「激发为内功」。这会清空当前内力，上限不变。"
+msgstr "In Martial Arts, select Empty Mountain Force and choose “Apply to Neigong”. This drains your current Inner Force but leaves its maximum unchanged."
+
+msgid "你和店小二说起了楼上客房里的老鼠。"
+msgstr "You talked to the waiter about the rats in the upstairs guest rooms."

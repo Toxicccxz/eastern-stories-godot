@@ -56,6 +56,8 @@ class Item:
 var see_on_map: Callable
 ## (Target) -> void: the world's marker leads there (指路); null takes it back.
 var point_the_way: Callable
+## Times the player has set a route here. Just browsing a route set earlier doesn't count.
+var ways_pointed: int = 0
 ## The follower apart the marker leads to first (WorldLeftBehind.follower_goal()), set before fill().
 var follower_goal: MapAtlas.Goal
 var index: VBoxContainer
@@ -1060,12 +1062,20 @@ func _way_button(row: Node, target: StoryQuestDefinition.Target) -> void:
 	caption.call()
 	button.pressed.connect(func() -> void:
 		point_the_way.call(null if _way_set(target) else target)
+		if _way_set(target):
+			ways_pointed += 1
 		caption.call()
 		# The button already reflects the waypoint. Preserve it and the map link
 		# for the pad's return focus when the rest of this page hasn't changed.
 		_signature = _signed()
 		_note_goal())
 	row.add_child(button)
+
+
+## 指路 on the selected page has become 取消指路.
+func chosen_way_set() -> bool:
+	var item: Item = _item(_chosen)
+	return _state != null and item != null and item.target != null and _way_set(item.target)
 
 
 func _way_set(target: StoryQuestDefinition.Target) -> bool:

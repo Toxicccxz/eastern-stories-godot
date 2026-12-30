@@ -145,6 +145,10 @@ func _process(delta: float) -> void:
 ## shut, since its gold tile is stamped into a row there is no room for over one.
 func _next_up() -> int:
 	var hud := _session.shared_ui()
+	# Finish a scroll already on screen, but don't start another while the player
+	# scrolls through their first 打听 answer with a clue (DECISIONS「新手提示」).
+	if not _queue.is_empty() and hud.tips != null and hud.tips.awaiting_answer_clue():
+		return -1
 	var covered: bool = hud.frame_seen() or hud.menu.is_presented()
 	return _queue.find_custom(func(moment: GrowthWatch.Moment) -> bool: return not covered or moment.kind != GrowthWatch.PERFORM_TAUGHT)
 

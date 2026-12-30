@@ -9,12 +9,13 @@ extends RefCounted
 ## - start: the world is up and nothing covers it (the opening card read).
 ## - person_near: someone is under E / A (the focus prompt is on a person).
 ## - popup: the interaction popup is open.
-## - asking: the dialogue box holds 打听's topics.
+## - asking: 打听's topics are open.
 ## - told: the dialogue box tells pages (a scene, a story).
-## - key_word: the dialogue box's line, typed out, has a lit word (DECISIONS「关键信息高亮」), and
+## - key_word: a dialogue or 打听 answer, typed out, has a lit word (DECISIONS「关键信息高亮」), and
 ##   nothing a scene stages is still under way.
 ## - objective: the status card shows a 目标 or 建议 row.
 ## - menu: the menu window is open (not 系统, the shell's pause).
+## - journal: the menu shows the 任务 page.
 ## - arts: the menu shows the 武学 page.
 ## - page: the interaction popup shows the page of its row `page_of` (the row's source text:
 ##   请教, 购买), with no question on it.
@@ -29,9 +30,9 @@ extends RefCounted
 ## In a fight (新手提示 B; TipFight reads the battle panel), where only these show:
 ## - fight: a fight goes on (its opening over, not yet ended).
 ## - fight_turn: the fight waits for the player's move, the panel standing to be read.
-## - fight_choice: it waits on 了结 / 放过 with nobody else to strike.
+## - fight_choice: it offers 了结 / 放过 for the selected foe.
 ## - fight_low: it goes on and the player's 气 is at or under three tenths (TipFight.LOW_SHARE).
-const SHOWS_ON: Array[StringName] = [&"start", &"person_near", &"popup", &"asking", &"told", &"key_word", &"objective", &"menu", &"arts", &"page", &"page_asks", &"gained", &"worn", &"supplies_low", &"ghost", &"autosaved", &"fight", &"fight_turn", &"fight_choice", &"fight_low"]
+const SHOWS_ON: Array[StringName] = [&"start", &"person_near", &"popup", &"asking", &"told", &"key_word", &"objective", &"menu", &"journal", &"arts", &"page", &"page_asks", &"gained", &"worn", &"supplies_low", &"ghost", &"autosaved", &"fight", &"fight_turn", &"fight_choice", &"fight_low"]
 ## The moments that are about one row of the interaction popup (`page_of` names it).
 const PAGE_MOMENTS: Array[StringName] = [&"page", &"page_asks"]
 ## The moments of a fight: nothing else shows in one, and these nowhere else.
@@ -41,16 +42,17 @@ const FIGHT_PREFIX: String = "fight"
 ## - moved: the player walked a little.
 ## - popup_opened / popup_closed: the interaction popup opened / closed.
 ## - asking: 打听's topics came up in the dialogue box.
-## - asked: an answer came (the dialogue box's line changed) or the box closed.
+## - asked: an answer came or asking ended the conversation.
 ## - page_turned: the dialogue box went to another line or closed.
 ## - menu_opened / menu_closed / menu_tab: the menu opened / closed / showed another page.
+## - pointed: 指路 set a waypoint.
 ## - taught: a lesson was taken (潜能 was spent on one).
 ## - fight_move: the player chose a move in the fight.
-## - fight_chosen: 了结 or 放过 was chosen (the question went after a press).
+## - fight_chosen: 了结 or 放过 was chosen.
 ## - read: nothing to do; shown its whole time (FeelDefinition.tip_seconds()), it is learned.
 ## A window closing or a line changing counts only after the player pressed something (TipCoach).
 ## Any tip is also learned when clicked, and after MAX_SHOWS showings that ran out unlearned.
-const LEARNED_BY: Array[StringName] = [&"moved", &"popup_opened", &"popup_closed", &"asking", &"asked", &"page_turned", &"menu_opened", &"menu_closed", &"menu_tab", &"taught", &"fight_move", &"fight_chosen", &"read"]
+const LEARNED_BY: Array[StringName] = [&"moved", &"popup_opened", &"popup_closed", &"asking", &"asked", &"page_turned", &"menu_opened", &"menu_closed", &"menu_tab", &"pointed", &"taught", &"fight_move", &"fight_chosen", &"read"]
 
 ## How it shows (DECISIONS「新手提示」, 引导步; owner 2026-12-03):
 ## - board: a board at the bottom right; the world goes on, and the board goes by itself.
@@ -63,11 +65,12 @@ const STYLES: Array[StringName] = [&"board", &"guide"]
 ## for a guide, framed for a board.
 ## - player / person: the player's figure; the person under E / A with the prompt on them.
 ## - popup_row: the interaction popup's row `points_at_row` (its source text: 打听).
-## - topics: 打听's topics in the dialogue box.
+## - topics: 打听's list of questions.
 ## - dialogue: the dialogue box.
-## - key_word: the first lit word of the dialogue box's line.
+## - key_word: the first visible lit word of the dialogue or 打听 answer.
 ## - objective: the status card's 目标 and 建议 rows.
 ## - menu_button / menu_tabs: the HUD's 菜单 button; the menu window's tabs.
+## - way_button: 指路 beside the selected task.
 ## - vitals: the status card's 精, 气 and 神.
 ## - page: the interaction popup's page (what the chosen row opened).
 ## - arts_steps / arts_practice / arts_exercise: on the 武学 page, the 下一步 line; the chosen
@@ -82,7 +85,7 @@ const STYLES: Array[StringName] = [&"board", &"guide"]
 ## - fight_flow: the big button beside the moves while it reads 开战, 继续 or 接管.
 ## - fight_flee: 逃跑.
 ## - fight_choice: 了结 / 放过 on the fallen one's panel.
-const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"key_word", &"objective", &"menu_button", &"menu_tabs", &"vitals", &"page", &"arts_steps", &"arts_practice", &"arts_exercise", &"fight_hands", &"fight_moves", &"fight_foe", &"fight_self", &"fight_ring", &"fight_stances", &"fight_exert", &"fight_flow", &"fight_flee", &"fight_choice"]
+const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"key_word", &"objective", &"menu_button", &"menu_tabs", &"way_button", &"vitals", &"page", &"arts_steps", &"arts_practice", &"arts_exercise", &"fight_hands", &"fight_moves", &"fight_foe", &"fight_self", &"fight_ring", &"fight_stances", &"fight_exert", &"fight_flow", &"fight_flee", &"fight_choice"]
 
 ## A tip that ran out unlearned comes back the next time its moment comes; this many such showings
 ## count as learned (it does not come back each time the game starts). Boards only.

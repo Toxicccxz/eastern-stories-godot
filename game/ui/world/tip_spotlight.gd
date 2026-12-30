@@ -3,7 +3,7 @@ extends Control
 
 ## What a 新手提示 points at, shown (TipCoach; DECISIONS「新手提示」, 引导步): a frame round the
 ## target that pulses, a ring that spreads from it and fades; for a guide the rest of the screen
-## dimmed, so the target is the one thing lit. A key the guide does not take makes the frame
+## dimmed, leaving the target and any sign to read lit. A key the guide does not take makes the frame
 ## shake once (`nudge`). It draws only: the input is the coach's.
 
 ## The dim over what is not the target.
@@ -23,6 +23,7 @@ const NUDGE_REACH: float = 7.0
 const FADE_SECONDS: float = 0.18
 
 var _hole := Rect2()
+var _also := Rect2()
 var _dims: bool = false
 var _lit: bool = false
 var _age: float = 0.0
@@ -38,11 +39,13 @@ func _init() -> void:
 
 
 ## Lights `rect` (empty: nothing framed); `dims`: the rest of the screen goes dark (a guide).
-func light(rect: Rect2, dims: bool) -> void:
+## A second thing to read (like the seal above the foe) stays lit but takes no input.
+func light(rect: Rect2, dims: bool, also: Rect2 = Rect2()) -> void:
 	if not _lit:
 		_age = 0.0
 	_lit = dims or rect.has_area()
 	_hole = rect
+	_also = also.grow(CORNER * 0.5) if also.has_area() else Rect2()
 	_dims = dims
 
 
@@ -54,6 +57,10 @@ func clear() -> void:
 ## The lit rectangle (empty for none).
 func hole() -> Rect2:
 	return _hole if _lit else Rect2()
+
+
+func reading_hole() -> Rect2:
+	return _also if _lit else Rect2()
 
 
 ## Whether the rest of the screen is dimmed now.
@@ -81,19 +88,31 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## The four bands around a hole, clipped to this part of the screen. Cutting the second
+## hole out of each band also handles the two touching or overlapping.
+static func _bands(view: Rect2, cut: Rect2) -> Array[Rect2]:
+	var hole: Rect2 = cut.intersection(view)
+	if not hole.has_area():
+		return [view]
+	return [
+		Rect2(view.position.x, view.position.y, view.size.x, hole.position.y - view.position.y),
+		Rect2(view.position.x, hole.end.y, view.size.x, view.end.y - hole.end.y),
+		Rect2(view.position.x, hole.position.y, hole.position.x - view.position.x, hole.size.y),
+		Rect2(hole.end.x, hole.position.y, view.end.x - hole.end.x, hole.size.y),
+	]
+
+
 func _draw() -> void:
 	var view := Rect2(Vector2.ZERO, size)
 	var hole: Rect2 = _hole.intersection(view) if _hole.has_area() else Rect2()
 	if _dims:
 		var dim := Color(DIM, DIM.a * _shown)
-		if not hole.has_area():
-			draw_rect(view, dim)
-		else:
-			# Four bands round the hole.
-			draw_rect(Rect2(0.0, 0.0, size.x, hole.position.y), dim)
-			draw_rect(Rect2(0.0, hole.end.y, size.x, size.y - hole.end.y), dim)
-			draw_rect(Rect2(0.0, hole.position.y, hole.position.x, hole.size.y), dim)
-			draw_rect(Rect2(hole.end.x, hole.position.y, size.x - hole.end.x, hole.size.y), dim)
+		for band: Rect2 in _bands(view, hole):
+			for part: Rect2 in _bands(band, _also):
+				if part.has_area():
+					draw_rect(part, dim)
+		if _also.has_area():
+			draw_rect(_also, Color(FRAME, _shown), false, FRAME_WIDTH)
 	if not hole.has_area():
 		return
 	var shake: float = 0.0

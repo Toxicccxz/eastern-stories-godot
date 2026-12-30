@@ -28807,17 +28807,17 @@ msgstr "Despertaste en la Posada Bebeviento y el mozo te saludó con una sonrisa
 msgid "跟店小二打听「楼上」。"
 msgstr "Preguntar al mozo por \"Piso de arriba\"."
 
-msgid "店小二说楼上客房闹老鼠，请你上去收拾。"
-msgstr "El mozo dijo que había ratas en las habitaciones del piso de arriba y te pidió que subieras a encargarte."
+#~ msgid "店小二说楼上客房闹老鼠，请你上去收拾。"
+#~ msgstr "El mozo dijo que había ratas en las habitaciones del piso de arriba y te pidió que subieras a encargarte."
 
-msgid "上楼收拾老鼠。"
-msgstr "Subir a deshacerse de las ratas."
+#~ msgid "上楼收拾老鼠。"
+#~ msgstr "Subir a deshacerse de las ratas."
 
 msgid "楼上的老鼠都收拾干净了。"
 msgstr "Acabaste con todas las ratas del piso de arriba."
 
-msgid "下楼找店小二。"
-msgstr "Bajar a buscar al mozo."
+#~ msgid "下楼找店小二。"
+#~ msgstr "Bajar a buscar al mozo."
 
 msgid "店小二谢了你一根烤鸡腿。"
 msgstr "El mozo te agradeció el favor con un muslo de pollo asado."
@@ -29218,8 +29218,8 @@ msgstr "El menú tiene ocho páginas: Personaje, Artes, Mochila, Misiones, Mapa,
 msgid "先做什么"
 msgstr "Por dónde empezar"
 
-msgid "先在镇上走一圈，和人说说话。饮风客栈的店小二卖吃喝；想学武，就去淳风武馆看看，那里的人肯指点新人。"
-msgstr "Da primero una vuelta por el pueblo y habla con la gente. El mozo de la Posada Bebeviento vende comida y bebida; si quieres aprender artes marciales, pasa por el Salón del Viento Puro, donde están dispuestos a guiar a los novatos."
+#~ msgid "先在镇上走一圈，和人说说话。饮风客栈的店小二卖吃喝；想学武，就去淳风武馆看看，那里的人肯指点新人。"
+#~ msgstr "Da primero una vuelta por el pueblo y habla con la gente. El mozo de la Posada Bebeviento vende comida y bebida; si quieres aprender artes marciales, pasa por el Salón del Viento Puro, donde están dispuestos a guiar a los novatos."
 
 msgid "打不过的人别硬碰：交互窗口和动手前的确认页都会写出对方比你强还是弱。"
 msgstr "No te metas con quien no puedas vencer: la ventana de interacción y la pantalla de confirmación previa al combate dicen si el otro es más fuerte o más débil que tú."
@@ -29374,8 +29374,8 @@ msgstr "Escuelas, hermandades y fortalezas"
 msgid "门派重师门伦理和辈分，以入门先后排序，大多不许弟子再投别家。帮会、教派不以传授武功为主，帮规偏重要你去做事，进出也比门派容易。山寨、镖局、庄院规模小，入伙不易，入了以后有活干、有报酬。"
 msgstr "Las escuelas valoran la ética entre maestro y discípulo y la jerarquía, ordenada por antigüedad de ingreso, y casi todas no permiten a sus discípulos unirse a otras casas. Las hermandades y las órdenes no se dedican sobre todo a enseñar artes marciales; sus reglas piden sobre todo que hagas encargos, y entrar y salir es más fácil que en una escuela. Las fortalezas, las agencias de escoltas y las mansiones son pequeñas y entrar es difícil, pero una vez dentro hay trabajo y paga."
 
-msgid "角色页名字前方括号里写的是你的身份。一开始都是普通百姓；入了门派、出了家，身份会跟着变，往后的作为也会改它。"
-msgstr "Lo que aparece entre corchetes delante de tu nombre en la página Personaje es tu condición. Al principio eres gente común; al entrar en una escuela o hacerte monje o monja, cambia, y tus actos posteriores también la modifican."
+#~ msgid "角色页名字前方括号里写的是你的身份。一开始都是普通百姓；入了门派、出了家，身份会跟着变，往后的作为也会改它。"
+#~ msgstr "Lo que aparece entre corchetes delante de tu nombre en la página Personaje es tu condición. Al principio eres gente común; al entrar en una escuela o hacerte monje o monja, cambia, y tus actos posteriores también la modifican."
 
 msgid "见过门人的门派收在百科「门派」里；各家怎么看你，写在声望页。"
 msgstr "Las escuelas cuyos miembros has conocido quedan en el Códice, en \"Escuelas\"; lo que cada una piensa de ti está en la página Renombre."
@@ -42324,8 +42324,8 @@ msgstr "Los consejos volverán a salir desde el principio, pero no se pudo guard
 msgid "{interact} 或点一下对话框，看下一句。"
 msgstr "{interact} o haz clic en el cuadro de diálogo para ver la línea siguiente."
 
-msgid "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
-msgstr "Las líneas Objetivo y Consejo, arriba a la izquierda, dicen qué hacer ahora. Sobre las salidas hay flechas: cruza una para pasar al lugar de al lado. La bermellón lleva adonde tienes que ir."
+#~ msgid "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
+#~ msgstr "Las líneas Objetivo y Consejo, arriba a la izquierda, dicen qué hacer ahora. Sobre las salidas hay flechas: cruza una para pasar al lugar de al lado. La bermellón lleva adonde tienes que ir."
 
 #~ msgid "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
 #~ msgstr "{menu_open} abre el menú: misiones, mochila, artes y mapa están ahí."
@@ -42441,14 +42441,14 @@ msgstr "Pulsa {interact} para tratar con esa persona; también puedes hacer clic
 msgid "左边是能对他做的事，选一样就做。现在选「打听」，向他问话。"
 msgstr "A la izquierda está lo que puedes hacer con esa persona; elige una opción para hacerla. Ahora elige \"Preguntar\" para interrogarla."
 
-msgid "选一个话题问他。问出来的事记在菜单的「任务」页，新的话题会越问越多。"
-msgstr "Elige un tema para preguntar. Lo que averigües queda en la página Misiones del menú, y al preguntar salen más temas."
+#~ msgid "选一个话题问他。问出来的事记在菜单的「任务」页，新的话题会越问越多。"
+#~ msgstr "Elige un tema para preguntar. Lo que averigües queda en la página Misiones del menú, y al preguntar salen más temas."
 
 msgid "按 {menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
 msgstr "Pulsa {menu_open} para abrir el menú: misiones, mochila, artes y mapa están ahí."
 
-msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
-msgstr "{menu_tab_previous} {menu_tab_next} pasan las páginas; prueba a pasar una. La página Misiones guarda lo que averigües y la página Mapa es una maqueta. {ui_cancel} te devuelve al jianghu."
+#~ msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
+#~ msgstr "{menu_tab_previous} {menu_tab_next} pasan las páginas; prueba a pasar una. La página Misiones guarda lo que averigües y la página Mapa es una maqueta. {ui_cancel} te devuelve al jianghu."
 
 msgid "第一次走路、说话、打开菜单时，游戏停下来指给你看该怎么做，做对了再往下走（按住取消键可以跳过一步）；别的事在右下角提示一句。做过一次就不再提示"
 msgstr "La primera vez que caminas, hablas o abres el menú, el juego se detiene y te muestra cómo hacerlo, y sigue cuando lo haces (mantén pulsada la tecla de cancelar para saltarte un paso). Lo demás sale en una línea abajo a la derecha. Una vez que lo hiciste, no vuelve a salir"
@@ -42456,8 +42456,8 @@ msgstr "La primera vez que caminas, hablas o abres el menú, el juego se detiene
 msgid "按住 {ui_cancel} 跳过这一步"
 msgstr "Mantén pulsado {ui_cancel} para saltar este paso"
 
-msgid "朱红的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
-msgstr "Las palabras encendidas en rojo bermellón son las pistas que importan: adónde ir, a quién buscar, qué llevar. Pulsa {interact} para continuar."
+#~ msgid "朱红的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+#~ msgstr "Las palabras encendidas en rojo bermellón son las pistas que importan: adónde ir, a quién buscar, qué llevar. Pulsa {interact} para continuar."
 
 msgid "；换了招，多得 1 拍（连）"
 msgstr "; otro golpe: +1 turno (Cadena)"
@@ -46267,8 +46267,8 @@ msgstr "El \"combate amistoso\" se detiene al primer toque: gana quien primero a
 msgid "点一行就买一份，钱从身上扣，买到的东西进背包。吃的喝的要在背包里选中了再用。"
 msgstr "Haz clic en una fila para comprar una unidad: pagas en el momento y lo comprado va a la Mochila. Para comer o beber, elige la comida o la bebida en la Mochila y úsala ahí."
 
-msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
-msgstr "\"Siguiente\" dice qué conviene aprender o practicar ahora. Haz clic en una entrada para seleccionarla; a la derecha están su descripción y lo que puedes hacer con ella."
+#~ msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
+#~ msgstr "\"Siguiente\" dice qué conviene aprender o practicar ahora. Haz clic en una entrada para seleccionarla; a la derecha están su descripción y lo que puedes hacer con ella."
 
 #~ msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
 #~ msgstr "Un arte aplicada se practica aquí: \"Practicar\" gasta Qi y nada de Potencial, y llega como mucho al nivel del arte básico que tiene debajo. \"Practicar seguido\" se detiene al subir de nivel."
@@ -53236,8 +53236,8 @@ msgstr "Los seis oficiales cayeron, pero su capitán, Pei Zhao, sigue en pie, co
 msgid "这一路有强人，先去淳风武馆拜师也不迟。"
 msgstr "Hay bandoleros en este camino; aún estás a tiempo de hacerte {jugador:discípulo|discípula} en el Salón del Viento Puro."
 
-msgid "去教练场北边的兵器储藏室拿把竹剑，装备在手里。"
-msgstr "Tomar una espada de bambú en el Depósito de armas, al norte del campo de entrenamiento, y equiparla."
+#~ msgid "去教练场北边的兵器储藏室拿把竹剑，装备在手里。"
+#~ msgstr "Tomar una espada de bambú en el Depósito de armas, al norte del campo de entrenamiento, y equiparla."
 
 #~ msgid "向柳淳风请教基本内功和封山派内功。"
 #~ msgstr "Pedirle a Liu Chunfeng que te enseñe Neigong básico y Neigong de la Montaña Vacía."
@@ -54681,8 +54681,8 @@ msgstr "Tus movimientos son la fila de fichas de abajo. Cada ficha solo lleva un
 msgid "运功、施法和绝招也占拍，每一样下面的菱格是它一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
 msgstr "Canalizar, lanzar conjuros y las técnicas especiales también ocupan turnos; los rombos bajo cada una son cuántos en total. Tras las acciones más largas pasas aún varios turnos sin poder moverte: recuperarse una vez ocupa dos en total, Potenciar cuatro, y la más larga seis. En esos turnos no puedes golpear y apenas puedes esquivar o parar."
 
-msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
-msgstr "Si no quieres ir turno a turno, pulsa el medallón más grande junto a los movimientos, \"Lucha\": pelea por ti turno a turno, solo con golpes normales. Cuando corres peligro, ganas un turno o cambias de rival, se detiene solo y te espera; púlsalo otra vez y sigue peleando. Si lo pulsas mientras pelea, el combate vuelve a ti."
+#~ msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
+#~ msgstr "Si no quieres ir turno a turno, pulsa el medallón más grande junto a los movimientos, \"Lucha\": pelea por ti turno a turno, solo con golpes normales. Cuando corres peligro, ganas un turno o cambias de rival, se detiene solo y te espera; púlsalo otra vez y sigue peleando. Si lo pulsas mientras pelea, el combate vuelve a ti."
 
 msgid "「战」上面围着几枚小章，指上去都写着是什么：一枚在「抢攻」「稳守」「应变」之间换，定它怎么挑招，随时能换，不占拍；一枚把「关键时停」改成「逐拍手动」，就每一拍都等你选。"
 msgstr "Sobre \"Lucha\" hay varios medallones pequeños; señala cualquiera y dirá qué es. Uno alterna entre \"Atacar\", \"Cubrir\" y \"Adaptar\", que deciden cómo elige los movimientos; puedes cambiar cuando quieras sin gastar turnos. Otro cambia \"Pausas\" por \"Manual\", y entonces cada turno esperará tu elección."
@@ -54699,17 +54699,17 @@ msgstr "Cada ronda tienes dos turnos: cada movimiento que eliges gasta un turno,
 msgid "这是对手：气还剩多少，名字旁那枚圆印是打不打得过；他头顶的方印是他下一拍要出的招，没看熟的是个问号。按 {ui_accept} 继续。"
 msgstr "Este es tu rival: cuánto Qi le queda, y el sello redondo junto al nombre dice si puedes vencerlo. El sello cuadrado sobre su cabeza es el movimiento que hará en su próximo turno; el que aún no conoces bien es un signo de interrogación. Pulsa {ui_accept} para continuar."
 
-msgid "招分快、重、虚、守四种，每张牌下面的菱格是它占几拍，指上去看它叫什么。选一张，打出去。"
-msgstr "Los movimientos son de cuatro tipos: Rápido, Pesado, Finta y Guardia; los rombos bajo cada ficha son los turnos que ocupa, y al señalarla ves cómo se llama. Elige una y golpea."
+#~ msgid "招分快、重、虚、守四种，每张牌下面的菱格是它占几拍，指上去看它叫什么。选一张，打出去。"
+#~ msgstr "Los movimientos son de cuatro tipos: Rápido, Pesado, Finta y Guardia; los rombos bajo cada ficha son los turnos que ocupa, y al señalarla ves cómo se llama. Elige una y golpea."
 
-msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他头顶的方印，出克它的那一种；指着一张牌，克得住还是怕它，场上会标出来。按 {ui_accept} 继续。"
-msgstr "Los cuatro tipos se vencen en círculo: Rápido vence a Pesado, Pesado a Guardia, Guardia a Finta y Finta a Rápido. Fíjate en el sello cuadrado sobre la cabeza del rival y responde con el tipo que lo vence; señala una ficha y en el campo se marcará si lo vence o si pierde ante él. Pulsa {ui_accept} para continuar."
+#~ msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他头顶的方印，出克它的那一种；指着一张牌，克得住还是怕它，场上会标出来。按 {ui_accept} 继续。"
+#~ msgstr "Los cuatro tipos se vencen en círculo: Rápido vence a Pesado, Pesado a Guardia, Guardia a Finta y Finta a Rápido. Fíjate en el sello cuadrado sobre la cabeza del rival y responde con el tipo que lo vence; señala una ficha y en el campo se marcará si lo vence o si pierde ante él. Pulsa {ui_accept} para continuar."
 
 msgid "这是你。气打空就倒下；打不过，右下角那枚三点小章里有逃跑。按 {ui_accept} 继续。"
 msgstr "Este eres tú. Si tu Qi se agota, caes. Si no puedes ganar, Huir está en el medallón pequeño de tres puntos, abajo a la derecha. Pulsa {ui_accept} para continuar."
 
-msgid "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
-msgstr "Este medallón, el más grande: púlsalo y peleará por ti turno a turno, solo con golpes normales, y se detendrá solo si corres peligro. Púlsalo otra vez mientras pelea y el combate vuelve a ti. Pulsa {ui_accept} para cerrar este consejo."
+#~ msgid "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
+#~ msgstr "Este medallón, el más grande: púlsalo y peleará por ti turno a turno, solo con golpes normales, y se detendrá solo si corres peligro. Púlsalo otra vez mientras pelea y el combate vuelve a ti. Pulsa {ui_accept} para cerrar este consejo."
 
 msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面的菱格是它一共占几拍。按 {ui_accept} 继续。"
 msgstr "Ya tienes un neigong: este medallón redondo abre sus usos. Gastan Fuerza interior y también ocupan turnos; los rombos bajo cada uno son cuántos en total. Pulsa {ui_accept} para continuar."
@@ -55269,3 +55269,57 @@ msgstr "En Aprender, cada arte de escuela aparece bajo su arte básica. Elige un
 
 msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐，耗气把内力存起来。存过了上限再坐下去，上限就慢慢往上长。能长多高，看基本内功的等级。武学页上可以一口气坐到眼下的头。若一门功夫要求更高的内力上限，在请教页选中它，底下就能看到打坐的牌或还缺的条件。"
 msgstr "Aprende Neigong básico y activa en él un neigong especial. Ya puedes meditar y gastar Qi para acumular Fuerza interior. Si sigues meditando tras superar el máximo, este sube poco a poco. Tu nivel de Neigong básico determina hasta dónde. En Artes puedes meditar de una vez hasta tu límite actual. Si un arte exige un máximo de Fuerza interior más alto, elígelo en Aprender. Debajo verás la tablilla de meditación o los requisitos que aún no cumples."
+
+msgid "上楼靠近老鼠，选「攻击」。六只都要打倒。"
+msgstr "Subir, acercarse a las ratas y elegir \"Atacar\". Derribar a las seis."
+
+msgid "下楼找店小二，打听「老鼠」领鸡腿。"
+msgstr "Bajar y preguntar al mozo por \"Ratas\" para recibir el muslo de pollo."
+
+msgid "去教练场北边的兵器储藏室拿竹剑，在背包里选中它，按「装备」。"
+msgstr "Tomar una espada de bambú en el Depósito de armas, al norte del campo de entrenamiento. Seleccionarla en Mochila y pulsar \"Equipo\"."
+
+msgid "先找饮风客栈的店小二。问「官爷」能打听到广场的事，问「楼上」或「老鼠」能接一桩差事。两件事都能问。想先练手，就上楼打倒六只老鼠，再下楼问他「老鼠」。他也卖吃喝。"
+msgstr "Busca primero al mozo de la Posada Bebeviento. Pregunta por \"Oficiales\" para saber qué pasa en la plaza y por \"Piso de arriba\" o \"Ratas\" para aceptar un encargo. Puedes preguntar por ambas cosas. Si prefieres practicar primero, sube, derriba a las seis ratas y baja a preguntarle por \"Ratas\". El mozo también vende comida y bebida."
+
+msgid "角色页画轴上的朱印写着你的身份。起初是普通百姓，入了门派、出了家，身份会跟着变，往后的作为也会改它。"
+msgstr "El sello rojo del pergamino de Personaje indica tu condición. Al principio eres del pueblo llano. Tu condición cambia al entrar en una escuela o tomar los hábitos, y también según tus actos."
+
+msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
+msgstr "Si no quieres jugar turno a turno, pulsa \"Lucha\", el medallón más grande junto a los movimientos. Si corres peligro, ganas un turno o cambias de rival, se detiene y te espera. Púlsalo de nuevo para seguir. Si lo pulsas en plena lucha, recuperas el control."
+
+msgid "选个话题，按 {ui_accept} 或点一下。朱红的话题有进展可问，答话写在下方，长了可以往下翻。问完还能接着问。"
+msgstr "Elige un tema y pulsa {ui_accept} o haz clic. Los temas en rojo bermellón te permiten avanzar. La respuesta aparece abajo. Si es larga, desplázate hacia abajo para leerla. Puedes seguir preguntando."
+
+msgid "闪亮的词是线索，告诉你去哪儿、找谁、带什么。按 {interact} 只收起提示，留在这一句。"
+msgstr "Las palabras que brillan indican adónde ir, a quién buscar o qué llevar. Pulsa {interact} para cerrar el consejo sin pasar a la frase siguiente."
+
+msgid "「目标」是眼下的正事，「建议」是可以先试的事。朱红箭头通常跟着目标。想先办别的，去任务页选那件事，按「指路」。"
+msgstr "El Objetivo es tu tarea principal. El Consejo sugiere qué probar antes. La flecha bermellón suele señalar el objetivo. Para seguir otra misión, elígela en Misiones y pulsa \"Guía\"."
+
+msgid "按 {menu_tab_previous} 或 {menu_tab_next} 翻一页试试。任务页能查下一步，地图页能找人和店铺。翻完按 {ui_cancel} 返回。"
+msgstr "Prueba a pasar de página con {menu_tab_previous} o {menu_tab_next}. En Misiones verás el siguiente paso. En Mapa puedes buscar personas y tiendas. Pulsa {ui_cancel} para volver."
+
+msgid "招分快、重、虚、守。牌下有几颗菱格就占几拍。选一张牌看招名，按 {ui_accept} 或点一下出招。"
+msgstr "Los movimientos pueden ser de tipo Rápido, Pesado, Finta o Guardia. Cada rombo bajo la ficha equivale a un turno. Elige una ficha para ver el nombre y pulsa {ui_accept} o haz clic para atacar."
+
+msgid "看对手头顶的方印。快克重，重克守，守克虚，虚克快。比如他出重招，你就选快招。还是问号时，先用一拍的招试探。按 {ui_accept} 继续。"
+msgstr "Mira el sello cuadrado sobre el rival. Rápido vence a Pesado, Pesado a Guardia, Guardia a Finta y Finta a Rápido. Si sale Pesado, elige Rápido. Si ves una interrogación, prueba un movimiento de un turno. Pulsa {ui_accept} para continuar."
+
+msgid "按这枚最大的圆章，让它替你一拍拍打。遇险、赢拍或换对手时会停。打到一半想自己出招，再按一下。按 {ui_accept} 收起提示。"
+msgstr "Pulsa el medallón más grande para que luche por ti turno a turno. Se detiene si corres peligro, ganas un turno o cambias de rival. Púlsalo en plena lucha para recuperar el control. Pulsa {ui_accept} para cerrar el consejo."
+
+msgid "点「下一步」里带下划线的字，就能选中对应的功夫。看它的详情，能知道怎么练、还缺什么。"
+msgstr "Pulsa el texto subrayado en \"Siguiente\" para seleccionar el arte correspondiente. En Detalles verás cómo practicar y qué te falta."
+
+msgid "想让箭头带你去办差事，就到任务页选「雪亭镇的头几天」，按「指路」。已经指向那里的时候，只需跟着朱红箭头走。走到出口就能换地方。"
+msgstr "Para que la flecha te guíe en el encargo, elige \"Los primeros días en Pabellón Nevado\" en Misiones y pulsa \"Guía\". Si la flecha bermellón ya apunta hacia allí, síguela. Llega a una salida para cambiar de lugar."
+
+msgid "想先去这里，按「指路」，朱红箭头就会改指这条路。再按同一处可以取消。"
+msgstr "Para ir aquí primero, pulsa \"Guía\". La flecha bermellón te mostrará el camino. Pulsa de nuevo en el mismo lugar para cancelar."
+
+msgid "在武学页选「封山派内功」，按「激发为内功」。这会清空当前内力，上限不变。"
+msgstr "En Artes, elige Neigong de la Montaña Vacía y presiona «Activar como Neigong». Tu Fuerza interior actual bajará a cero. El máximo se conserva."
+
+msgid "你和店小二说起了楼上客房里的老鼠。"
+msgstr "Hablaste con el mozo de las ratas de las habitaciones del piso de arriba."

@@ -27689,12 +27689,12 @@ msgstr ""
 
 #. snow.newcomer advice
 #: data/common/journal.json
-msgid "上楼收拾老鼠。"
+msgid "上楼靠近老鼠，选「攻击」。六只都要打倒。"
 msgstr ""
 
 #. snow.newcomer advice
 #: data/common/journal.json
-msgid "下楼找店小二。"
+msgid "下楼找店小二，打听「老鼠」领鸡腿。"
 msgstr ""
 
 #. snow.newcomer advice
@@ -27714,7 +27714,7 @@ msgstr ""
 
 #. snow.newcomer advice
 #: data/common/journal.json
-msgid "去教练场北边的兵器储藏室拿把竹剑，装备在手里。"
+msgid "去教练场北边的兵器储藏室拿竹剑，在背包里选中它，按「装备」。"
 msgstr ""
 
 #. snow.newcomer advice
@@ -27725,6 +27725,11 @@ msgstr ""
 #. snow.newcomer advice
 #: data/common/journal.json
 msgid "再请柳淳风安排一次：实战经验多了，武功能再上一层。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "在武学页选「封山派内功」，按「激发为内功」。这会清空当前内力，上限不变。"
 msgstr ""
 
 #. snow.newcomer advice
@@ -27754,7 +27759,7 @@ msgstr ""
 
 #. snow.newcomer/errand text
 #: data/common/journal.json
-msgid "店小二说楼上客房闹老鼠，请你上去收拾。"
+msgid "你和店小二说起了楼上客房里的老鼠。"
 msgstr ""
 
 #. snow.newcomer/rats text
@@ -29251,7 +29256,12 @@ msgstr ""
 
 #. guide.start paragraphs
 #: data/common/codex.json
-msgid "先在镇上走一圈，和人说说话。饮风客栈的店小二卖吃喝；想学武，就去淳风武馆看看，那里的人肯指点新人。"
+msgid "先找饮风客栈的店小二。问「官爷」能打听到广场的事，问「楼上」或「老鼠」能接一桩差事。两件事都能问。想先练手，就上楼打倒六只老鼠，再下楼问他「老鼠」。他也卖吃喝。"
+msgstr ""
+
+#. guide.start paragraphs
+#: data/common/codex.json
+msgid "想让箭头带你去办差事，就到任务页选「雪亭镇的头几天」，按「指路」。已经指向那里的时候，只需跟着朱红箭头走。走到出口就能换地方。"
 msgstr ""
 
 #. guide.start paragraphs
@@ -29526,7 +29536,7 @@ msgstr ""
 
 #. guide.family paragraphs
 #: data/common/codex.json
-msgid "角色页名字前方括号里写的是你的身份。一开始都是普通百姓；入了门派、出了家，身份会跟着变，往后的作为也会改它。"
+msgid "角色页画轴上的朱印写着你的身份。起初是普通百姓，入了门派、出了家，身份会跟着变，往后的作为也会改它。"
 msgstr ""
 
 #. guide.family paragraphs
@@ -29616,7 +29626,7 @@ msgstr ""
 
 #. guide.combat paragraphs
 #: data/common/codex.json
-msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
+msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
 msgstr ""
 
 #. guide.combat paragraphs
@@ -30059,12 +30069,12 @@ msgstr ""
 
 #. ask hint
 #: data/common/tips.json
-msgid "选一个话题问他。问出来的事记在菜单的「任务」页，新的话题会越问越多。"
+msgid "选个话题，按 {ui_accept} 或点一下。朱红的话题有进展可问，答话写在下方，长了可以往下翻。问完还能接着问。"
 msgstr ""
 
 #. key_word hint
 #: data/common/tips.json
-msgid "朱红的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+msgid "闪亮的词是线索，告诉你去哪儿、找谁、带什么。按 {interact} 只收起提示，留在这一句。"
 msgstr ""
 
 #. told hint
@@ -30074,7 +30084,7 @@ msgstr ""
 
 #. objective hint
 #: data/common/tips.json
-msgid "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
+msgid "「目标」是眼下的正事，「建议」是可以先试的事。朱红箭头通常跟着目标。想先办别的，去任务页选那件事，按「指路」。"
 msgstr ""
 
 #. menu hint
@@ -30084,7 +30094,12 @@ msgstr ""
 
 #. menu_pages hint
 #: data/common/tips.json
-msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
+msgid "按 {menu_tab_previous} 或 {menu_tab_next} 翻一页试试。任务页能查下一步，地图页能找人和店铺。翻完按 {ui_cancel} 返回。"
+msgstr ""
+
+#. waypoint hint
+#: data/common/tips.json
+msgid "想先去这里，按「指路」，朱红箭头就会改指这条路。再按同一处可以取消。"
 msgstr ""
 
 #. fight_hands hint
@@ -30099,12 +30114,12 @@ msgstr ""
 
 #. fight_move hint
 #: data/common/tips.json
-msgid "招分快、重、虚、守四种，每张牌下面的菱格是它占几拍，指上去看它叫什么。选一张，打出去。"
+msgid "招分快、重、虚、守。牌下有几颗菱格就占几拍。选一张牌看招名，按 {ui_accept} 或点一下出招。"
 msgstr ""
 
 #. fight_ring hint
 #: data/common/tips.json
-msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他头顶的方印，出克它的那一种；指着一张牌，克得住还是怕它，场上会标出来。按 {ui_accept} 继续。"
+msgid "看对手头顶的方印。快克重，重克守，守克虚，虚克快。比如他出重招，你就选快招。还是问号时，先用一拍的招试探。按 {ui_accept} 继续。"
 msgstr ""
 
 #. fight_self hint
@@ -30114,7 +30129,7 @@ msgstr ""
 
 #. fight_flow hint
 #: data/common/tips.json
-msgid "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
+msgid "按这枚最大的圆章，让它替你一拍拍打。遇险、赢拍或换对手时会停。打到一半想自己出招，再按一下。按 {ui_accept} 收起提示。"
 msgstr ""
 
 #. fight_exert hint
@@ -30159,7 +30174,7 @@ msgstr ""
 
 #. arts hint
 #: data/common/tips.json
-msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
+msgid "点「下一步」里带下划线的字，就能选中对应的功夫。看它的详情，能知道怎么练、还缺什么。"
 msgstr ""
 
 #. practice hint

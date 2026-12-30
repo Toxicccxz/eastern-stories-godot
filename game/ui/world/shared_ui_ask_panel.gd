@@ -35,10 +35,10 @@ class AskPage extends VBoxContainer:
 class AnswerScroll extends Container:
 	var scroll: ScrollContainer
 	var box: Control
-	var text: Label
+	var text: DialogueText
 	var lines: int = 0
 
-	func _init(answer_box: Control, answer_text: Label) -> void:
+	func _init(answer_box: Control, answer_text: DialogueText) -> void:
 		name = "AnswerScroll"
 		box = answer_box
 		text = answer_text
@@ -61,11 +61,8 @@ class AnswerScroll extends Container:
 
 	func _get_minimum_size() -> Vector2:
 		var tall: float = box.get_combined_minimum_size().y
-		# `lines` lines or fewer show whole, no bar; a longer one is `lines` lines tall: their
-		# spacing and the frames round them (the label's own, the red bar's) counted.
-		if lines > 0 and text.get_line_count() > lines:
-			var frame: float = tall - text.get_combined_minimum_size().y + text.get_theme_stylebox(&"normal").get_minimum_size().y
-			tall = minf(tall, text.get_line_height() * lines + text.get_theme_constant(&"line_spacing") * (lines - 1) + frame)
+		if lines > 0 and text.line_count() > lines:
+			tall += text.height_of_rows(lines) - text.get_combined_minimum_size().y
 		return Vector2(0.0, tall)
 
 	func _notification(what: int) -> void:
@@ -92,7 +89,7 @@ var _ask_topics: HFlowContainer
 var _ask_relay: HFlowContainer
 ## The NPC's own commands the player can use beside it now (跪下受戒).
 var _ask_verbs: HFlowContainer
-var _ask_answer: Label
+var _ask_answer: DialogueText
 ## The answer's place: a red bar at its left (on paper it is written out at the paper's foot).
 var _ask_answer_box: PanelContainer
 var _ask_answer_scroll: AnswerScroll
@@ -148,11 +145,13 @@ func open_ask() -> void:
 		_ask_answer_box = PanelContainer.new()
 		_ask_answer_box.name = "AnswerBox"
 		_ask_answer_box.add_theme_stylebox_override("panel", answer_bar())
-		_ask_answer = Label.new()
+		_ask_answer = DialogueText.new()
 		_ask_answer.name = "Answer"
-		_ask_answer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		# Written out letter by letter at its whole size (its foot does not grow line by line).
-		_ask_answer.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+		_ask_answer.font_size = GameTheme.text_size(WorldDialogueBox.TEXT_SIZE)
+		_ask_answer.color = WorldDialogueBox.TEXT_COLOR
+		_ask_answer.key_color = WorldDialogueBox.KEY_COLOR
+		_ask_answer.flare = WorldDialogueBox.KEY_FLARE
+		_ask_answer.halo = WorldDialogueBox.KEY_HALO
 		_ask_answer_box.add_child(_ask_answer)
 		_ask_answer_scroll = AnswerScroll.new(_ask_answer_box, _ask_answer)
 		_ask_panel.add_child(_ask_answer_scroll)
@@ -321,6 +320,27 @@ func ask_answer_text() -> String:
 	return "" if _ask_answer == null else _ask_answer.text
 
 
+## A clue on the current sheet, even while the words are still appearing.
+func has_lit_answer() -> bool:
+	return _on_paper and _shown() and _ask_answer.is_visible_in_tree() and not _ask_answer.spans.is_empty()
+
+
+func answer_rect() -> Rect2:
+	return _ask_answer_scroll.scroll.get_global_rect() if has_lit_answer() else Rect2()
+
+
+## Teach a word only once it can actually be read. A long answer may need scrolling first.
+func lit_rect() -> Rect2:
+	if not has_lit_answer() or (_ask_answer.visible_characters >= 0 and _ask_answer.visible_characters < _ask_answer.text.length()):
+		return Rect2()
+	var window: Rect2 = answer_rect()
+	for index: int in _ask_answer.spans.size():
+		var word: Rect2 = _ask_answer.span_rect(index)
+		if word.has_area() and window.encloses(word):
+			return word
+	return Rect2()
+
+
 func _ask_topic(topic: String) -> void:
 	var map := _session.active_map() as WorldMapController
 	# The first press while an answer types out finishes it, as on any page.
@@ -359,9 +379,7 @@ func _ask_now(topic: String) -> void:
 		var waiting: Dictionary[String, float] = map.npc_life.npc_ambience().snapshot()
 		var lines: Array[String] = map.ask_selected(topic)
 		# On paper the answer alone (ask.c's 你向…打听 is what was just pressed), written out.
-		_ask_answer.text = "\n".join(lines.slice(1) if _on_paper and lines.size() > 1 else lines)
-		_show_answer(not _ask_answer.text.is_empty() and _ui.dialogue_box.hosted() != _ask_panel)
-		_write_out()
+		_write_out(lines)
 		_restyle_topics(map)
 		_refresh_ask_verbs(map)
 		_presentation_layout.refresh_rows()
@@ -419,9 +437,7 @@ func _say_beside(phrase: String) -> void:
 	if map != null and not _ui.dialogue_box.finish_typing():
 		var waiting: Dictionary[String, float] = map.npc_life.npc_ambience().snapshot()
 		var lines: Array[String] = map.say_beside_selected(phrase)
-		_ask_answer.text = "\n".join(lines.slice(1) if _on_paper and lines.size() > 1 else lines)
-		_show_answer(not _ask_answer.text.is_empty() and _ui.dialogue_box.hosted() != _ask_panel)
-		_write_out()
+		_write_out(lines)
 		_answered(map, waiting, lines)
 
 
@@ -469,15 +485,20 @@ func _show_answer(shown: bool) -> void:
 
 
 ## The answer comes letter by letter, as a hand writes it (DECISIONS「交互窗口」).
-func _write_out() -> void:
+func _write_out(lines: Array[String]) -> void:
 	if _writing != null and _writing.is_valid():
 		_writing.kill()
-	_ask_answer.visible_ratio = 1.0
+	if _on_paper:
+		_ask_answer.write_answer(lines.slice(1) if lines.size() > 1 else lines, _ui.key_terms())
+	else:
+		_ask_answer.text = "\n".join(lines)
+	_show_answer(not _ask_answer.text.is_empty() and _ui.dialogue_box.hosted() != _ask_panel)
+	_ask_answer.visible_characters = -1
 	if not _on_paper or _ask_answer.text.is_empty() or not _ask_answer.is_inside_tree():
 		return
-	_ask_answer.visible_ratio = 0.0
+	_ask_answer.visible_characters = 0
 	_writing = _ask_answer.create_tween()
-	_writing.tween_property(_ask_answer, "visible_ratio", 1.0, clampf(_ask_answer.text.length() / 60.0, 0.2, 1.4))
+	_writing.tween_property(_ask_answer, "visible_characters", _ask_answer.text.length(), clampf(_ask_answer.text.length() / 60.0, 0.2, 1.4))
 
 
 ## The 接话 lines the open 打听 panel offers (as shown).

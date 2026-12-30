@@ -120,7 +120,7 @@ func _test_data() -> void:
 	for chain: JournalChainDefinition in catalog.journal_chains():
 		if chain.chain_id == &"snow.newcomer":
 			newcomer = chain
-	_check(newcomer != null and newcomer.guide and newcomer.entries.size() == 14 and newcomer.entries[-1].final and newcomer.advice.size() == 13, "the 新手链: a guide chain of 14 entries, the last final, with 13 things to do")
+	_check(newcomer != null and newcomer.guide and newcomer.entries.size() == 14 and newcomer.entries[-1].final and newcomer.advice.size() == 14, "the 新手链: a guide chain of 14 entries, the last final, with 14 possible steps")
 	var fee: PackedStringArray = catalog.npc(&"snow.npc.teacher").talk().answer("学费")
 	_check(fee.size() == 6 and fee[4] == "只要五两银子。" and fee[5] == "手头紧？街东头的谷场正缺短工，干一回给一两。", "魏无极's 学费: ES2's five lines, then the native one: %s" % [fee])
 	_check(catalog.vendor(&"snow.vendor.waiter").goods_keys() == ["dagger", "wineskin", "dumpling", "chicken leg"], "waiter.c's four goods: %s" % [catalog.vendor(&"snow.vendor.waiter").goods_keys()])
@@ -230,7 +230,7 @@ func _test_newcomer_and_errand(tree: SceneTree, session: WorldSessionController)
 	_check(said.size() == 2 and said[1].contains("楼上几间客房闹老鼠") and said[1].contains("这位小兄弟要是"), "the errand, $RESPECT as the waiter addresses the player: %s" % [said])
 	_check(state.journal.has("snow.newcomer/errand"), "recorded at the ask")
 	ui.refresh_exploration()
-	_check(ui.player_advice.text == "建议：上楼收拾老鼠。", "the next step: " + ui.player_advice.text)
+	_check(ui.player_advice.text == "建议：上楼靠近老鼠，选「攻击」。六只都要打倒。", "the next step: " + ui.player_advice.text)
 	_check(not state.marks.has("客栈老鼠"), "the rats still stand")
 	var upstairs: WorldMapController = session.resident_map(&"snow.inn_upstairs") as WorldMapController
 	var rats: Array[NpcRuntimeState] = []
@@ -246,7 +246,7 @@ func _test_newcomer_and_errand(tree: SceneTree, session: WorldSessionController)
 	session.record_journal()
 	_check(state.marks.get("客栈老鼠", 0) == 1 and state.journal.has("snow.newcomer/rats"), "all six down: the mark, and the entry")
 	ui.refresh_exploration()
-	_check(ui.player_advice.text == "建议：下楼找店小二。", "back to the waiter: " + ui.player_advice.text)
+	_check(ui.player_advice.text == "建议：下楼找店小二，打听「老鼠」领鸡腿。", "back to the waiter: " + ui.player_advice.text)
 	# The HUD's refresh let the selection go; the player clicks him again.
 	map.select_npc(waiter.character_id)
 	said = map.ask_selected("老鼠")
