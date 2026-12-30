@@ -22,6 +22,10 @@ const VIEW_SIDE_ANGLE: float = PI/4.0
 const VIEW_RADIUS: float = 30.0
 ## The camera's height over what it looks at (with VIEW_RADIUS, the map's own pitch, about 41°).
 const VIEW_HEIGHT: float = 26.0
+## Exploration keeps the map's pitch and cuts. Only the orthographic framing changes.
+const CLOSE_SCALE: float = 1.6
+const ZOOM_SECONDS: float = 0.4
+const FOCUS_SHADER := preload("res://presentation/voxel/shaders/exploration_focus.gdshader")
 ## The exits' amber: the arrow over each way out and the frame round it on the ground.
 const EXIT_GLOW: String = "f2a43a:glow"
 ## The exit arrows' size against the arrow as built (owner, 2026-11-09: smaller).
@@ -85,10 +89,12 @@ var _shake_age: float = 0.0
 var _shake_way := Vector2.RIGHT
 ## How many times it swings across before it is still.
 const SHAKE_SWINGS: float = 3.5
-## The push-in the camera rests at between shows: 1.0 on a desktop; on a phone or tablet the
-## feel's phone_view_percent (nearer: the people larger on a small screen). A show works from
-## the layout's size as before and gives the camera back to this (unstage()).
+## A show works from the layout's size and gives the lens back to the player's chosen framing.
+var exploration_close: bool = false
+var _wide_zoom: float = 1.0
 var rest_zoom: float = 1.0
+var _focus_layer: MeshInstance3D
+var _focus_amount: float = 0.0
 ## 战斗演出 B (DECISIONS「战斗演出 B」): the view staged for a show (a fight's opening) — the camera
 ## eased onto `_stage_target` instead of the player (_stage_blend 0 → 1), lower over it
 ## (_view_height under VIEW_HEIGHT: a flatter pitch), the exit arrows and the quest marker away.
@@ -217,11 +223,11 @@ var _weather_fresh: bool = true
 func _ready() -> void:
 	map = get_parent() as WorldMapController
 	process_priority = -20
-	rest_zoom = device_rest_zoom()
-	_zoom = rest_zoom
+	_wide_zoom = device_rest_zoom()
+	set_exploration_close(exploration_close, false)
 
 
-## The camera's resting push-in on this device (rest_zoom).
+## The camera's wide framing on this device.
 static func device_rest_zoom() -> float:
 	var percent: int = GameContent.catalog().pacing().feel.phone_view_percent
 	if percent <= 0 or not (OS.has_feature("android") or OS.has_feature("ios")):
@@ -261,6 +267,11 @@ func _process(delta: float) -> void:
 		_apply_quality()
 	_watch_frames()
 	_advance_view_rotation(delta)
+	# SceneTree normally ticks tweens after _process. Step the paused exploration
+	# tween here so picking, nameplates and the 2D projection use this frame's lens.
+	if _zoom_tween != null and _zoom_tween.is_valid() and not _zoom_tween.is_running():
+		if not _zoom_tween.custom_step(delta):
+			_zoom_tween.kill()
 	_follow(delta)
 	_open_roofs()
 	_sync_actors(delta)
@@ -436,6 +447,7 @@ func _build() -> void:
 	camera.size = _camera_base_size*_zoom_shown*_nudge
 	camera.near = 0.1
 	camera.far = 160.0
+	_focus(1.0 if exploration_close else 0.0)
 	world.add_child(camera)
 	camera.position = _offset
 	camera.look_at(Vector3.ZERO,Vector3.UP)
@@ -618,6 +630,8 @@ func release_world() -> void:
 	# The next build makes a new sun (four splits by default): 画质 is applied to it again.
 	_quality_applied = -1
 	geometry = null
+	_focus_layer = null
+	_focus_amount = 0.0
 	camera = null
 	if _zoom_tween != null and _zoom_tween.is_valid():
 		_zoom_tween.kill()
@@ -807,6 +821,10 @@ func _follow(delta: float) -> void:
 		if _shake_age >= _shake_seconds:
 			_shake_amount = 0.0
 	camera.position = on_pixels(camera.position)
+	if _focus_amount > 0.0:
+		# The camera trails a runner. Keep focus on the person, not the smoothed centre.
+		var depth: float = camera.basis.z.dot(camera.position - wanted)
+		(_focus_layer.material_override as ShaderMaterial).set_shader_parameter("focus_depth", depth)
 	_update_movement_basis()
 	# Reproject on resize; orientation stays fixed between explicit side switches.
 	var zero: Vector2 = camera.unproject_position(Vector3.ZERO)
@@ -850,6 +868,39 @@ func picture_lines() -> float:
 ## would leave them small on the wide one).
 const MIN_SIZE: float = 3.6
 
+## Choosing the same stop with the wheel must not restart a push. On a map handoff
+## the new view takes the stop immediately, even if its 3D world has yet to build.
+func set_exploration_close(close: bool, animated: bool = true) -> void:
+	if animated and close == exploration_close:
+		return
+	exploration_close = close
+	rest_zoom = _wide_zoom / CLOSE_SCALE if close else _wide_zoom
+	if camera != null and (staged or placing() or _outlook_box != null or not map.staging.shot_frame().is_empty()):
+		return
+	_frame_at(rest_zoom, ZOOM_SECONDS if animated else 0.0, true)
+
+
+## Allocate on the first push-in. With the wide lens the pass is entirely off.
+func _focus(amount: float) -> void:
+	_focus_amount = amount
+	if _focus_layer == null:
+		if amount <= 0.0:
+			return
+		_focus_layer = MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(2.0, 2.0)
+		_focus_layer.mesh = quad
+		_focus_layer.extra_cull_margin = 16384.0
+		_focus_layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var lens := ShaderMaterial.new()
+		lens.shader = FOCUS_SHADER
+		lens.render_priority = Material.RENDER_PRIORITY_MIN
+		lens.set_shader_parameter("focus_depth", Vector2(VIEW_RADIUS, VIEW_HEIGHT).length())
+		_focus_layer.material_override = lens
+		world.add_child(_focus_layer)
+	_focus_layer.visible = amount > 0.0
+	(_focus_layer.material_override as ShaderMaterial).set_shader_parameter("amount", amount)
+
 ## 战斗拍数 C: the camera pushes in to `factor` of the layout's size (below 1: nearer) over
 ## `seconds` (0: at once); rest_zoom brings it back. The ground's projection follows in _follow().
 func set_zoom(factor: float, seconds: float = 0.0) -> void:
@@ -876,17 +927,25 @@ func _end_outlook(_teller: StringName = &"") -> void:
 	set_zoom(rest_zoom, 0.45)
 
 
-func _frame_at(factor: float, seconds: float) -> void:
+func _frame_at(factor: float, seconds: float, exploring: bool = false) -> void:
 	_zoom = factor
 	if _zoom_tween != null and _zoom_tween.is_valid():
 		_zoom_tween.kill()
 	if camera == null:
 		return
+	# A fight (including its impact nudges) or a scripted close-up owns its own lens.
+	var blur := 1.0 if exploration_close and not staged and is_equal_approx(factor, rest_zoom) else 0.0
 	if seconds <= 0.0:
 		_show_zoom(_zoom)
+		_focus(blur)
 		return
 	_zoom_tween = create_tween()
-	_zoom_tween.tween_method(_show_zoom,_zoom_shown,_zoom,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	if exploring:
+		_zoom_tween.pause()
+	_zoom_tween.set_parallel().set_ease(Tween.EASE_IN_OUT if exploring else Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_zoom_tween.tween_method(_show_zoom,_zoom_shown,_zoom,seconds)
+	if not is_equal_approx(_focus_amount, blur):
+		_zoom_tween.tween_method(_focus, _focus_amount, blur, seconds)
 
 func _show_zoom(shown: float) -> void:
 	_zoom_shown = shown
@@ -1121,15 +1180,15 @@ func _label(parent: Node3D, text: String, height: float = 2.2, size: int = 36) -
 ## framing or the shot (VoxelLabels): the camera's size against its resting one, the world a pixel
 ## of the 3D picture spans, and how many lines of them the picture is high.
 func _sync_words() -> void:
-	if camera == null or _camera_base_size <= 0.0 or rest_zoom <= 0.0:
+	if camera == null or _camera_base_size <= 0.0 or _wide_zoom <= 0.0:
 		return
 	var window: Window = get_window() if is_inside_tree() else null
 	# Counted in the 3D picture's own pixels (fewer than the window's where 分辨率 or 画质 draw it
 	# smaller), so the letters' pixels stay square in it.
 	var picture: float = 1.0 if window == null else clampf(window.scaling_3d_scale, 0.1, 1.0)
 	var lines: float = 0.0 if window == null or DisplayServer.get_name() == "headless" else float(window.size.y)*picture
-	# A phone's nearer resting view (rest_zoom) shows the people larger: its names with them.
-	words.advance(camera.size/(_camera_base_size*rest_zoom), 0.0 if lines < 1.0 else camera.size/lines, 0.0 if lines < 1.0 else lines/rest_zoom)
+	# Only the device's own magnification grows names. Player zoom keeps them screen-sized.
+	words.advance(camera.size/(_camera_base_size*_wide_zoom), 0.0 if lines < 1.0 else camera.size/lines, 0.0 if lines < 1.0 else lines/_wide_zoom)
 
 ## The player's body and every resident's here.
 func _bodies() -> Array[WorldCharacterBody2D]:
@@ -2647,13 +2706,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func pick_at(at: Vector2) -> StringName:
 	var nearest: float = INF
 	var picked: StringName = &""
+	var magnification: float = clampf(_wide_zoom / _zoom_shown, 1.0, CLOSE_SCALE) if _focus_amount > 0.0 else 1.0
 	for id: StringName in actors:
 		var actor: Node3D = actors[id]
 		if id == map.player_body.character_id or not actor.visible:
 			continue
 		var feet: Vector2 = camera.unproject_position(actor.position)
 		var head: Vector2 = camera.unproject_position(actor.position+Vector3.UP*float(actor.get_meta("pick_height",1.85)))
-		var width: float = float(actor.get_meta("pick_width",20.0))
+		var width: float = float(actor.get_meta("pick_width",20.0)) * magnification
 		var bounds := Rect2(head-Vector2(width,8),Vector2(width*2,feet.y-head.y+16))
 		var figure := actor.get_child(0) if actor.get_child_count() > 0 else null
 		if (figure is Crawler and figure.leech) or (figure is Flyer and figure.swallowtail):

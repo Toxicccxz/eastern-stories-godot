@@ -12928,6 +12928,10 @@ msgid "切换视角"
 msgstr ""
 
 #: ui/common/key_bindings_page.gd
+msgid "镜头远近"
+msgstr ""
+
+#: ui/common/key_bindings_page.gd
 msgid "菜单翻页"
 msgstr ""
 

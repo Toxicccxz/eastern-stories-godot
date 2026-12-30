@@ -6587,6 +6587,9 @@ msgstr "觀察"
 msgid "切换视角"
 msgstr "切換視角"
 
+msgid "镜头远近"
+msgstr "鏡頭遠近"
+
 msgid "菜单翻页"
 msgstr "選單翻頁"
 

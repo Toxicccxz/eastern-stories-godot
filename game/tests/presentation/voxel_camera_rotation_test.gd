@@ -54,16 +54,31 @@ func run_all(tree: SceneTree) -> Dictionary:
 	view._process(0.2)
 	view.set_process(true)
 	session.set_process(true)
+	_wheel(tree, MOUSE_BUTTON_WHEEL_UP)
+	_wheel(tree, MOUSE_BUTTON_WHEEL_UP)
+	_check(view.exploration_close and is_equal_approx(view.camera.size, view.base_size()), "wheel up chooses close once, without snapping")
+	view._process(0.2)
+	_check_projection(map, view, waiter)
+	_check(GameSaveJsonCodec.encode(Work.capture(session)).text == saved, "turning and zooming together changes no saved state or RNG")
 	var def: MapDefinition = GameContent.catalog().map(MapPlaces.map_of(&"snow.bank"))
 	var bank := MapPlaces.enter(session,&"snow.bank",def.entry_spawn_id)
 	await _frames(tree,4)
 	var bank_view := bank.get_node("MapView") as WorldVoxelView
 	_check(not bank_view.left_view and absf(_yaw(bank_view)-PI/4.0)<0.001,"new map immediately inherits the chosen destination")
+	_check(bank_view.exploration_close and is_equal_approx(bank_view.camera.size, bank_view.base_size() / WorldVoxelView.CLOSE_SCALE), "new map opens at its own close size")
+	bank_view.stage(bank_view.looked_at(), WorldVoxelView.VIEW_HEIGHT, 0.5, 0.0)
+	_wheel(tree, MOUSE_BUTTON_WHEEL_DOWN)
+	_check(bank_view.exploration_close and is_equal_approx(bank_view.zoom(), 0.5), "the wheel leaves a staged shot alone")
+	bank_view.unstage(0.0)
+	_check(is_equal_approx(bank_view.zoom(), bank_view.rest_zoom), "unstaging returns to the chosen stop")
+	_wheel(tree, MOUSE_BUTTON_WHEEL_DOWN)
+	_check(not bank_view.exploration_close, "wheel down chooses far")
 	def = GameContent.catalog().map(&"snow.inn")
 	map = MapPlaces.enter(session,&"snow.inn.main_floor",def.entry_spawn_id)
 	await _frames(tree,4)
 	view = map.get_node("MapView") as WorldVoxelView
 	_check(absf(_yaw(view)-PI/4.0)<0.001,"returning to a cached map cannot resume an old partial turn")
+	_check(not view.exploration_close and is_equal_approx(view.camera.size, view.base_size()), "the cached inn takes the new stop immediately")
 	# V / the right stick pressed turns it too (owner 2026-11-22: the button had no key).
 	var side_key := InputEventAction.new()
 	side_key.action = &"view_side"
@@ -76,6 +91,15 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.free()
 	await _frames(tree,2)
 	return {"assertions":assertions,"failures":failures}
+
+func _wheel(tree: SceneTree, direction: MouseButton) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = direction
+	event.position = tree.root.get_visible_rect().get_center()
+	event.pressed = true
+	tree.root.push_input(event, true)
+	event.pressed = false
+	tree.root.push_input(event, true)
 
 func _check_projection(map: WorldMapController, view: WorldVoxelView, waiter: WorldCharacterBody2D) -> void:
 	var world_at := Vector2(40,-50)

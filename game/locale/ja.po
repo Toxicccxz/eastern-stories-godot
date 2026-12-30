@@ -19355,6 +19355,9 @@ msgstr "見回す"
 msgid "切换视角"
 msgstr "視点切替"
 
+msgid "镜头远近"
+msgstr "ズーム切替"
+
 msgid "菜单翻页"
 msgstr "メニューのページ送り"
 

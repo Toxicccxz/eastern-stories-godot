@@ -461,16 +461,20 @@ func _check_shots(tree: SceneTree, session: WorldSessionController) -> void:
 	view.staged = false
 	view.set_zoom(view.rest_zoom)
 	# A shot that cuts is there at once.
+	view.set_exploration_close(true, false)
+	var close: float = view.rest_zoom
 	shots["move"] = "cut"
 	_tell(map, shang, [{"say": "一", "shot": {"look": String(SOUTH_DOOR)}}])
 	await _frames(tree, 3)
 	var south: Vector3 = VoxelMapGeometry.point(map.door(SOUTH_DOOR).wall_shape().global_position, 0.7)
+	_check(close < rest and is_zero_approx(view._focus_amount), "a cut to the door puts the exploration lens aside")
 	_check(view.looked_at().distance_to(south) < 0.05 and is_equal_approx(view.zoom(), minf(rest, float(shots["look"]))), "cut: on the door within a frame or two: %s" % view.looked_at().distance_to(south))
 	shots["move"] = "pan"
 	box.advance()
 	_end(map, box)
 	await _frames(tree, wait)
-	_check(is_equal_approx(view.zoom(), rest), "over: the camera its own again")
+	_check(is_equal_approx(view.zoom(), close) and is_equal_approx(view._focus_amount, 1.0), "over: back to the chosen close framing and focus")
+	view.set_exploration_close(false, false)
 
 
 ## What the view makes of it: the figure's pose, the thing in the air, the start.

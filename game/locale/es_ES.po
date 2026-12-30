@@ -10510,6 +10510,9 @@ msgstr "Mirar alrededor"
 msgid "切换视角"
 msgstr "Cambiar vista"
 
+msgid "镜头远近"
+msgstr "Alternar zoom"
+
 msgid "菜单翻页"
 msgstr "Pasar página del menú"
 
