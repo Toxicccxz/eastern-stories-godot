@@ -485,7 +485,29 @@ static func damage_per_round(input: CombatAttackInput) -> float:
 
 ## P(random(ap + dp) >= dp) × P(random(ap + pp) >= pp), the resolver's two gates.
 static func land_chance_of(input: CombatAttackInput) -> float:
-	return dodge_gate(input) * parry_gate(input)
+	return _land_at(input, float(attack_power(input)), float(dodge_power(input)), float(parry_power(input)))
+
+
+## The share of blows at power `ap` that land past the dodge `dp` and the parry `pp`. At a small beast
+## (DECISIONS「小野兽」) one that never parries has the dodge alone, and the player's misses in a row
+## wear its defense down (CombatPowerRules.small_beast_defense_percent()): one over the blows it
+## takes on average for one to land.
+static func _land_at(input: CombatAttackInput, ap: float, dp: float, pp: float) -> float:
+	if not input.defender.small_beast:
+		return ap / (ap + dp) * ap / (ap + pp)
+	var rules: CombatPowerRules = input.rules
+	var last: int = maxi(rules.small_beast_ease_after, rules.small_beast_sure_after) if input.attacker.player else 0
+	var blows: float = 0.0
+	# How often a run of misses gets this long.
+	var reached: float = 1.0
+	for misses: int in last + 1:
+		var left: float = float(rules.small_beast_defense_percent(misses)) / 100.0
+		var land: float = ap / (ap + dp * left)
+		if rules.small_beast_parry_percent > 0:
+			land *= ap / (ap + pp * left)
+		blows += reached if misses < last else reached / land
+		reached *= 1.0 - land
+	return 1.0 / blows
 
 
 static func attack_power(input: CombatAttackInput) -> int:
@@ -510,6 +532,8 @@ static func dodge_power(input: CombatAttackInput) -> int:
 
 
 static func parry_gate(input: CombatAttackInput) -> float:
+	if input.defender.small_beast and input.rules.small_beast_parry_percent == 0:
+		return 1.0
 	var ap: int = attack_power(input)
 	return float(ap) / float(ap + parry_power(input))
 
@@ -525,6 +549,9 @@ static func parry_power(input: CombatAttackInput) -> int:
 		pp = 0
 	else:
 		pp = input.rules.parry_power(false, attacker.has_weapon, 0, _power(defender, defender.effective_unarmed_skill_level, input.rules), side)
+	if defender.small_beast:
+		@warning_ignore("integer_division")
+		pp = pp * input.rules.small_beast_parry_percent / 100
 	return maxi(1, pp)
 
 
@@ -580,7 +607,7 @@ static func _move_land(input: CombatAttackInput, tag: StringName) -> float:
 	var pp: float = float(parry_power(input))
 	var parry_lean: int = defender.parry_power_percent + CombatMoveTags.parry_percent(tag, rules.action_tag_bonus_percent)
 	pp = maxf(1.0, pp + pp * float(parry_lean) / 100.0)
-	return ap / (ap + dp) * ap / (ap + pp)
+	return _land_at(input, ap, dp, pp)
 
 
 ## The expected 气 a landed `action` of `input` takes as `fighter` strikes it: do_attack() (5) with

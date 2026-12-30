@@ -21,6 +21,8 @@ class Fighter:
 	var move_tag: StringName = &""
 	## 战斗拍数 E: this fighter's beat runs now — its own blow is the beat's (CombatAttackerSnapshot.beat_blow).
 	var beat_blow: bool = false
+	## 小野兽: the player's own blows missed in a row before this beat's (CombatAttackerSnapshot.misses_in_row).
+	var misses_in_row: int = 0
 	## An image catches only a paid heavy aimed at this fighter. Private openings
 	## belong to attackers by id and never stack with a stronger public opening.
 	var missed_heavy: bool = false

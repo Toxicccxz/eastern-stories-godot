@@ -9,6 +9,9 @@
 	},
 	"vendors": ["d/chuenyu/npc/flower_seller.c"],
 	"set": {
+		"chuenyu.npc.bee": { "small_beast": true },
+		"chuenyu.npc.highrat": { "small_beast": true },
+		"chuenyu.npc.pigeon": { "small_beast": true },
 		"chuenyu.npc.flower_seller": {
 			"greeting": {
 				"one_of": [

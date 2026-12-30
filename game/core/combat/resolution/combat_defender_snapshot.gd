@@ -31,6 +31,9 @@ var move_tag: StringName = &""
 var trained_bare_hands: bool = false
 ## 空手对兵器: the defender is the player (the bare-hand parry knobs apply to this blow).
 var player: bool = false
+## 小野兽 (DECISIONS「小野兽」): a rat, a dog, a bird (NpcAuthoredCombatFacts.small_beast): the small_beast_*
+## knobs apply to this blow.
+var small_beast: bool = false
 
 var character_id: StringName:
 	get:
@@ -141,6 +144,7 @@ func duplicate_snapshot() -> CombatDefenderSnapshot:
 	copy.move_tag = move_tag
 	copy.trained_bare_hands = trained_bare_hands
 	copy.player = player
+	copy.small_beast = small_beast
 	return copy
 
 

@@ -173,6 +173,11 @@ static func resolve(
 	if defender.busy:
 		@warning_ignore("integer_division")
 		calculation._dodge_power /= 3
+	# 小野兽 (DECISIONS「小野兽」): what the player's misses in a row left of its dodge and parry.
+	var beast_percent: int = rules.small_beast_defense_percent(attacker.misses_in_row) if defender.small_beast else 100
+	if beast_percent != 100:
+		@warning_ignore("integer_division")
+		calculation._dodge_power = maxi(1, calculation._dodge_power * beast_percent / 100)
 	calculation._reached_stage = (
 		CombatAttackCalculation.ReachedStage.ATTACK_AND_DODGE_POWER_READY
 	)
@@ -190,7 +195,8 @@ static func resolve(
 		)
 	calculation._reached_stage = CombatAttackCalculation.ReachedStage.DODGE_EVALUATED
 	# 留形 spoils the first paid heavy, never a riposte or a special's strike.
-	if dodge_roll < calculation._dodge_power or (attacker.facing_image and attacker.beat_blow and action.tag == CombatMoveTags.HEAVY):
+	# At 0 % the blow lands, whatever the draw (taken all the same).
+	if (dodge_roll < calculation._dodge_power and beast_percent > 0) or (attacker.facing_image and attacker.beat_blow and action.tag == CombatMoveTags.HEAVY):
 		return _finish(
 			CombatAttackResult.Outcome.DODGE,
 			CombatAttackResult.FailureStage.NONE,
@@ -222,6 +228,11 @@ static func resolve(
 	if defender.busy:
 		@warning_ignore("integer_division")
 		calculation._parry_power /= 3
+	var parries: bool = true
+	if defender.small_beast:
+		@warning_ignore("integer_division")
+		calculation._parry_power = calculation._parry_power * rules.small_beast_parry_percent / 100 * beast_percent / 100
+		parries = rules.small_beast_parry_percent > 0 and beast_percent > 0
 	if calculation._parry_power < 1:
 		calculation._parry_power = 1
 	calculation._reached_stage = CombatAttackCalculation.ReachedStage.PARRY_POWER_READY
@@ -238,7 +249,7 @@ static func resolve(
 			mutation,
 		)
 	calculation._reached_stage = CombatAttackCalculation.ReachedStage.PARRY_EVALUATED
-	if parry_roll < calculation._parry_power:
+	if parry_roll < calculation._parry_power and parries:
 		return _finish(
 			CombatAttackResult.Outcome.PARRY,
 			CombatAttackResult.FailureStage.NONE,

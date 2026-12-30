@@ -216,6 +216,7 @@ static func build_attack_input(
 	attacker_snapshot.player = attacker.is_user
 	attacker_snapshot.trained_bare_hands = attacker.is_user and primary == null and not mapped_attack_id.is_empty()
 	defender_snapshot.player = defender.is_user
+	defender_snapshot.small_beast = defender.content != null and defender.content.small_beast
 	defender_snapshot.trained_bare_hands = defender.is_user and CombatPowerRules.trained_bare_hands(defender.state)
 	# 战斗决策层 1B: the round's standing modifiers (stance, a 守 move, the move tag held).
 	if modifiers != null:
@@ -228,6 +229,7 @@ static func build_attack_input(
 		attacker_snapshot.attack_power_percent = mine.attack_percent
 		attacker_snapshot.damage_percent_bonus = mine.damage_percent - theirs.taken_percent
 		attacker_snapshot.beat_blow = mine.beat_blow
+		attacker_snapshot.misses_in_row = mine.misses_in_row
 		attacker_snapshot.ring_tag = mine.ring_tag
 		attacker_snapshot.facing_image = theirs.guarded_by_image
 		var opening: int = theirs.extra_opening(attacker.character_id)

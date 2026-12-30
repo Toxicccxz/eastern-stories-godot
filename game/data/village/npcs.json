@@ -168,9 +168,11 @@
 			"race": "beast",
 			"age": 5,
 			"long": "一只鼠头鼠脑的大老鼠\n",
-			"skills": { "dodge": 80 },
+			"skills": { "dodge": 30 },
 			"limbs": ["头部", "身体", "尾巴"],
-			"verbs": ["bite"]
+			"verbs": ["bite"],
+			"small_beast": true,
+			"classic": { "skills": { "dodge": 80 } }
 		},
 		{
 			"id": "village.npc.meloner",

@@ -66,6 +66,18 @@ var player_armed_parry_percent: int = 200
 var foe_bare_parry_percent: int = 0
 var foe_armed_parry_percent: int = 200
 var bare_damage_percent: int = 0
+## 小野兽 (DECISIONS「小野兽」, owner 2026-12-30「只改野兽这个类别」): a rat, a dog, a bird (an NPC record's
+## `small_beast`, CombatDefenderSnapshot.small_beast) dodges and has no art to parry with, and the player's
+## blows at one do not miss on and on. No other foe reads these.
+## - small_beast_parry_percent: its parry, this percent of what combatd.c gives it (the bare
+##   fists' pp at level 0); 0: it never parries. 100 (ES2).
+## - small_beast_ease_after / _ease_percent: once the player's own blows have missed this many
+##   times in a row, its dodge and parry are this percent of themselves; 0 (ES2): never.
+## - small_beast_sure_after: after this many in a row the next blow lands; 0 (ES2): never.
+var small_beast_parry_percent: int = 100
+var small_beast_ease_after: int = 0
+var small_beast_ease_percent: int = 100
+var small_beast_sure_after: int = 0
 
 ## Who parries a blow, for the 空手对兵器 knobs: NONE two NPCs (combatd.c's), PLAYER the player
 ## (struck), FOE the one the player strikes.
@@ -104,6 +116,8 @@ func is_valid() -> bool:
 		and exp_defense_softness >= 0 and action_tag_bonus_percent >= 0 and tag_counter_percent >= 0
 		and heavy_blow_percent >= 0 and player_bare_parry_percent >= 0 and player_armed_parry_percent >= 0
 		and foe_bare_parry_percent >= 0 and foe_armed_parry_percent >= 0 and bare_damage_percent >= 0
+		and small_beast_parry_percent >= 0 and small_beast_ease_after >= 0 and small_beast_sure_after >= 0
+		and small_beast_ease_percent >= 0 and small_beast_ease_percent <= 100
 	)
 
 
@@ -115,6 +129,7 @@ func is_classic() -> bool:
 		and action_tag_bonus_percent == 0 and tag_counter_percent == 0 and heavy_blow_percent == 0
 		and player_bare_parry_percent == 0 and player_armed_parry_percent == 200
 		and foe_bare_parry_percent == 0 and foe_armed_parry_percent == 200 and bare_damage_percent == 0
+		and small_beast_parry_percent == 100 and small_beast_ease_after == 0 and small_beast_sure_after == 0
 	)
 
 
@@ -125,7 +140,9 @@ func duplicate_snapshot() -> CombatPowerRules:
 		action_tag_bonus_percent, tag_counter_percent,
 	).with_heavy_blow(heavy_blow_percent).with_parries(
 		player_bare_parry_percent, player_armed_parry_percent, foe_bare_parry_percent, foe_armed_parry_percent,
-	).with_bare_damage(bare_damage_percent)
+	).with_bare_damage(bare_damage_percent).with_small_beast(
+		small_beast_parry_percent, small_beast_ease_after, small_beast_ease_percent, small_beast_sure_after,
+	)
 
 
 ## This record with the 空手对兵器 parry knobs set: a bare-handed / an armed defender's on the
@@ -142,6 +159,23 @@ func with_parries(p_player_bare: int, p_player_armed: int, p_foe_bare: int, p_fo
 func with_bare_damage(percent: int) -> CombatPowerRules:
 	bare_damage_percent = percent
 	return self
+
+
+## This record with the 小野兽 knobs set.
+func with_small_beast(parry_percent: int, ease_after: int, ease_percent: int, sure_after: int) -> CombatPowerRules:
+	small_beast_parry_percent = parry_percent
+	small_beast_ease_after = ease_after
+	small_beast_ease_percent = ease_percent
+	small_beast_sure_after = sure_after
+	return self
+
+
+## What is left of a small beast's dodge and parry, in percent, for a blow of the player's after
+## `misses` missed in a row: 100 at first, small_beast_ease_percent, then 0 (the blow lands).
+func small_beast_defense_percent(misses: int) -> int:
+	if small_beast_sure_after > 0 and misses >= small_beast_sure_after:
+		return 0
+	return small_beast_ease_percent if small_beast_ease_after > 0 and misses >= small_beast_ease_after else 100
 
 
 ## Who parries: PLAYER when the player is struck, FOE when the player strikes, NONE for two NPCs.
@@ -250,6 +284,10 @@ static func from_record(reader: ContentRecordReader) -> CombatPowerRules:
 		reader.integer("player_bare_parry_percent", 0), reader.integer("player_armed_parry_percent", 200),
 		reader.integer("foe_bare_parry_percent", 0), reader.integer("foe_armed_parry_percent", 200),
 	).with_bare_damage(reader.integer("bare_damage_percent", 0))
+	if reader.is_object("small_beast"):
+		var beast: ContentRecordReader = reader.child("small_beast")
+		rules.with_small_beast(beast.integer("parry_percent", 100), beast.integer("ease_after", 0), beast.integer("ease_percent", 100), beast.integer("sure_after", 0))
+		beast.finish()
 	if not rules.is_valid():
 		reader.fail("power_curve", "the combat power knobs must be positive (exp_defense_max_percent below 100)")
 	return rules

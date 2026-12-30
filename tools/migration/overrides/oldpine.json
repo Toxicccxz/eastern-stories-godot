@@ -1,5 +1,6 @@
 {
 	"set": {
+		"oldpine.npc.butterfly": { "small_beast": true },
 		"oldpine.npc.maniac": { "fight_style": "burst" },
 		"oldpine.npc.bandit": {
 			"ignores_when": { "all": [{ "zone": "oldpine.south_slope.pines" }, { "any": [{ "not": { "mark": "跟柴税的喽啰动了手" } }, { "mark": "柴税的喽啰倒了" }] }] },
@@ -21,6 +22,7 @@
 			"classic": { "combat_exp": 500, "without": ["resources"] }
 		},
 		"oldpine.npc.wolf_dog": {
+			"small_beast": true,
 			"resources": { "kee": 80, "eff_kee": 80, "max_kee": 80 },
 			"combat_exp": 1200,
 			"apply": { "attack": 18, "damage": 15, "armor": 5 },

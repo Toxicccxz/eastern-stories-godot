@@ -278,7 +278,8 @@
 			"attributes": { "str": 20 },
 			"limbs": ["头部", "身体"],
 			"verbs": ["bite"],
-			"apply": { "attack": 15, "armor": 5, "dodge": 10 }
+			"apply": { "attack": 15, "armor": 5, "dodge": 10 },
+			"small_beast": true
 		}
 	]
 }

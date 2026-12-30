@@ -51,6 +51,12 @@
 		"foe_bare_parry_percent": 0,
 		"foe_armed_parry_percent": 100,
 		"bare_damage_percent": 120,
+		"small_beast": {
+			"parry_percent": 0,
+			"ease_after": 2,
+			"ease_percent": 50,
+			"sure_after": 3
+		},
 		"player_turns": true,
 		"flow_alert_percent": 30,
 		"npc_telegraph": true,

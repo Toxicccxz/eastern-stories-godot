@@ -134,6 +134,7 @@
 			"capabilities": ["aggressive_on_player_presence"],
 			"chat_chance": 15,
 			"chat_msg": ["狼狗用一只独眼恶狠狠地瞪著你。\n"],
+			"small_beast": true,
 			"classic": {
 				"resources": { "kee": 200, "eff_kee": 200 },
 				"combat_exp": 10000,
@@ -157,7 +158,8 @@
 			"verbs": ["bite"],
 			"apply": { "dodge": 50 },
 			"chat_chance": 15,
-			"chat_msg": ["蝴蝶拍动著翅膀! \n", "蝴蝶停在花上吸花蜜。 \n"]
+			"chat_msg": ["蝴蝶拍动著翅膀! \n", "蝴蝶停在花上吸花蜜。 \n"],
+			"small_beast": true
 		},
 		{
 			"id": "oldpine.npc.bandit_guard",
