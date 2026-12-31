@@ -1425,7 +1425,8 @@ func _sync_actors(delta: float) -> void:
 		if name_label != null:
 			var label: Label3D = labels[id]
 			label.text = name_label.text
-			var color: Color = name_label.get_theme_color("font_color")
+			# A hostile's warning red still takes precedence over the paper lettering.
+			var color: Color = name_label.get_theme_color("font_color") if name_label.has_theme_color_override("font_color") else UiPalette.LIGHT_TEXT
 			color.a *= float(label.get_meta("name_alpha",1.0))
 			label.modulate = color
 			var reveal_distance: float = float(label.get_meta("name_distance",-1.0))
@@ -1981,7 +1982,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		label_height = float(look.get("hover",1.1))*size+0.5
 		if model.swallowtail:
 			label_height += 0.27 * size
-	labels[body.character_id] = _label(actor,"",label_height,int(look.get("name_font_size",36)))
+	var backing := VoxelLabels.Backing.SEAL if body == map.player_body else VoxelLabels.Backing.INK
+	labels[body.character_id] = words.make(actor, "", label_height, int(look.get("name_font_size", 36)), backing)
 	var label: Label3D = labels[body.character_id]
 	label.set_meta(&"name_height", label_height)
 	label.set_meta("name_alpha",float(look.get("name_alpha",1.0)))
@@ -2058,7 +2060,9 @@ func _object(id: StringName, at: Vector2, title: String, corpse: bool, lying: Di
 			node.set_meta(&"stage",stage)
 		else:
 			_draw_object(node,id)
-		_label(node,title,0.7).name = "Title"
+		var title_label := words.make(node, title, 0.7, VoxelLabels.NAME_SIZE, VoxelLabels.Backing.INK)
+		title_label.name = "Title"
+		title_label.modulate = UiPalette.LIGHT_TEXT if corpse else UiPalette.LANTERN
 		node.set_meta(&"corpse", corpse)
 		objects[id] = node
 	objects[id].position = VoxelMapGeometry.point(at)

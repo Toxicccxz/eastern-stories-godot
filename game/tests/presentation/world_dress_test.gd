@@ -194,6 +194,7 @@ func _test_world(tree: SceneTree) -> void:
 	var prompt: Control = hud.focus_marker.get_node("FocusPrompt") as Control
 	var feet: Vector2 = map.screen_position(hud.focus_marker.focus().at())
 	var prompt_rect := Rect2(prompt.position, prompt.size)
+	check(prompt.size.x <= 96.0 and prompt.size.y <= 35.0 and hud.focus_marker._prompt_text.get_theme_font_size("font_size") == GameTheme.BODY_SIZE, "compact interaction stroke keeps the full pixel face: %s" % prompt.size)
 	var player_rect: Rect2 = hud.focus_marker.player_rect(map)
 	check(prompt.visible and (prompt.get_theme_stylebox("panel") as BrushBox).tint == UiPalette.STROKE_INK and prompt_rect.end.y > feet.y and not prompt_rect.grow(-1.0).intersects(player_rect), "the E prompt at his feet (not over his name), clear of the player south of him, on a stroke of ink: %s, feet %s, player %s" % [prompt_rect, feet, player_rect])
 	# The session walks the waiter after the voxel view but before the HUD in the same frame.

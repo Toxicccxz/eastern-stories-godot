@@ -43,14 +43,15 @@ func _ready() -> void:
 	theme = GameTheme.shared()
 	_prompt = PanelContainer.new()
 	_prompt.name = "FocusPrompt"
-	_prompt.add_theme_stylebox_override("panel", BrushLook.worn(BrushLook.Role.TAB, true, true, Vector4(14, 7, 20, 8)))
+	# A short stroke at the feet. Keep the keycap and pixel lettering at their native size.
+	_prompt.add_theme_stylebox_override("panel", BrushLook.worn(BrushLook.Role.TAB, true, true, Vector4(8, 3, 12, 4)))
 	_prompt.mouse_filter = Control.MOUSE_FILTER_STOP
 	_prompt.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_prompt.gui_input.connect(_on_prompt_input)
 	add_child(_prompt)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", GameTheme.KEY_LABEL_GAP)
+	row.add_theme_constant_override("separation", 5)
 	_prompt.add_child(row)
 	var glyph: TextureRect = TextureRect.new()
 	glyph.texture = InputGlyphTexture.new(&"interact")
@@ -62,7 +63,7 @@ func _ready() -> void:
 	# Already in the shown language (SharedUiNearby.prompt_text()).
 	_prompt_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_prompt_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt_text.add_theme_font_size_override("font_size", GameTheme.text_size(16))
+	_prompt_text.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
 	row.add_child(_prompt_text)
 	_prompt.visible = false
 
