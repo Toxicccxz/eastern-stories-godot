@@ -51,6 +51,9 @@ func _init() -> void:
 	_passage.shader = preload("res://presentation/title/breeze/passage.gdshader")
 	material = _passage
 	_view.own_world_3d = true
+	# A running session enables interpolation for the whole tree. Here the
+	# camera, feet and scenery already move together on the render frame.
+	_view.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_view.msaa_3d = Viewport.MSAA_2X
 	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(_view)

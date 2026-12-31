@@ -253,6 +253,7 @@ func _test_shell(tree: SceneTree) -> void:
 	_check(title.paper.visible and is_zero_approx(title.logo.lit), "the menu keeps black ink on paper")
 	_check(shell.new_game_button.get_node("Seal").modulate.a > 0.9, "the first option is stamped")
 	var road := title.terrace
+	_check(not road._camera.is_physics_interpolated() and not road._hero.is_physics_interpolated(), "camera and feet stay on the same render frame after world play")
 	var distance := road.trail.distance
 	var original_fov := road._camera.fov
 	# A quick pass over one choice onto the next leaves one stroke (two once stayed out).
