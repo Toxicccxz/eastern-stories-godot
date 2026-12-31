@@ -35,13 +35,13 @@
 				"audience": ["woman", "man", "student", "client"]
 			},
 			"maples": {"map": "waterfog.terrace", "frame": "dusk", "focus": [449, 289], "height": 81, "span": 235, "yaw": 31, "pitch": 17, "radius": 268},
-			"falls": {"map": "oldpine.gorge", "frame": "day", "focus": [1166, 716], "height": 54, "span": 184, "yaw": 17, "pitch": 20, "radius": 393},
+			"skiff": {"map": "village.midlake", "frame": "night", "focus": [104, 57], "height": 44, "span": 402, "yaw": -33, "pitch": 24, "isolate": "skiff"},
 			"inn": {"map": "snow.inn", "cast_zone": "snow.inn.main_floor", "frame": "day", "focus": [-241, -102], "height": 52, "span": 169, "yaw": 24, "pitch": 15}
 		},
 		"choices": {
 			"NewGameButton": {"scene": "trail", "heroine": false, "weather": "petal"},
 			"ContinueButton": {"scene": "maples", "weather": "needle"},
-			"LoadButton": {"scene": "falls", "weather": "snow"},
+			"LoadButton": {"scene": "skiff", "weather": "mote"},
 			"RecoveryButton": {"scene": "inn", "weather": "dust"},
 			"MenuSettingsButton": {"scene": "market", "weather": "mote"},
 			"QuitButton": {"scene": "lake", "heroine": true, "weather": "petal"}

@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Main menu scenery, travelers and weather, plus the logo's baked ink masks per language.
 ## The choice of traveler here only dresses the menu. The player picks a character in setup.
-const SCENES: Array[StringName] = [&"trail", &"lake", &"market", &"maples", &"falls", &"inn"]
+const SCENES: Array[StringName] = [&"trail", &"lake", &"market", &"maples", &"skiff", &"inn"]
 const WEATHERS: Array[StringName] = [&"snow", &"petal", &"mote", &"needle", &"dust"]
 
 
@@ -17,6 +17,7 @@ class Choice:
 class CloseUp:
 	var map_id: StringName
 	var cast_zone: StringName
+	var isolate: String
 	var audience: Array[String]
 	var frame: String
 	var focus: Vector2
@@ -117,6 +118,7 @@ func _read_close_ups(shots: ContentRecordReader) -> void:
 		var view := CloseUp.new()
 		view.map_id = StringName(shot.required_text("map"))
 		view.cast_zone = StringName(shot.text("cast_zone"))
+		view.isolate = shot.text("isolate")
 		view.audience = shot.text_list("audience")
 		view.frame = shot.required_text("frame")
 		var focus := shot.integer_list("focus")

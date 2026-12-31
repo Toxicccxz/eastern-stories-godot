@@ -301,7 +301,7 @@ func _test_wide_screens(tree: SceneTree) -> void:
 	# At the same instant, the top and bottom of each vista should be
 	# identical on 16:9 and 32:9 after the viewport crop.
 	var road := title.terrace
-	for place: StringName in [&"market", &"lake", &"maples", &"falls", &"inn"]:
+	for place: StringName in [&"market", &"lake", &"maples", &"skiff", &"inn"]:
 		road.size = Vector2(1280, 720)
 		road.cut_to(place, false)
 		var half_height := tan(deg_to_rad(road._camera.fov * 0.5)) if place == &"lake" else road._camera.size * 0.5
@@ -365,6 +365,15 @@ func _test_shell(tree: SceneTree) -> void:
 		var detail := road._close_ups[place]
 		_check(detail.visible and detail.can_process() and shell.ambience.title_scene == place, "%s can be previewed without a save" % place)
 		_check(button.disabled and tree.root.gui_get_focus_owner() == focus and not road._hero.visible and not road._heroine.visible, "%s has no traveler and the command stays disabled" % place)
+		if button == shell.load_button:
+			var air := detail.geometry.ambience
+			_check(place == &"skiff" and detail.shot.frame == "night" and not air._veils.is_empty(), "Load looks out on the mist at night")
+			_check(detail._reflection != null and detail._reflection.is_visible_in_tree(), "the stern light reaches the lake")
+			if _check(air._floating.size() == 1 and air._blinks.is_empty(), "a single boat, without the dive flashes"):
+				var boat: Node3D = air._floating[0]["node"]
+				var pose := boat.transform
+				await tree.create_timer(0.25).timeout
+				_check(not boat.transform.is_equal_approx(pose), "the fishing boat rocks with the water")
 		button.mouse_exited.emit()
 		await tree.create_timer(0.13).timeout
 		_check(not detail.can_process() and road._day.visible and shell.ambience.title_scene == &"trail", "%s sleeps once the pointer leaves" % place)
