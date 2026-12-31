@@ -5,6 +5,7 @@ extends RefCounted
 ## the menu's buttons dressed but still the shell's own, the camera flying to a choice's
 ## place, and a start going ahead at once while the ink lifts off over it.
 const ShellTests = preload("res://tests/application/application_shell_test.gd")
+const Trail := preload("res://presentation/title/breeze/trail.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/application/application_shell.tscn")
 
 var assertions: int = 0
@@ -13,6 +14,7 @@ var failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary:
 	_test_data()
+	_test_road()
 	_test_logo_blocks()
 	await _test_wide_screens(tree)
 	await _test_shell(tree)
@@ -24,6 +26,32 @@ func _check(condition: bool, message: String) -> bool:
 	if not condition:
 		failures.append(message)
 	return condition
+
+
+func _test_road() -> void:
+	var trail := Trail.new()
+	var laps := 0
+	var smooth := true
+	var turned_left := false
+	var turned_right := false
+	for i: int in 2400:
+		var at := trail.progress
+		var centre := trail.section(0.0).x
+		var angle := trail.heading(0.0)
+		var verge := trail.section(5.0)
+		var distance := trail.distance
+		trail.advance(1.0 / 30.0, 0.0)
+		turned_left = turned_left or trail.heading(0.0) > 0.12
+		turned_right = turned_right or trail.heading(0.0) < -0.12
+		if trail.progress < at:
+			laps += 1
+			smooth = smooth and absf(centre - trail.section(0.0).x) < 0.02
+			smooth = smooth and absf(angle - trail.heading(0.0)) < 0.02
+			smooth = smooth and verge.distance_to(trail.section(5.0)) < 0.1
+			smooth = smooth and is_equal_approx(trail.distance - distance, Trail.SPEED / 30.0)
+			smooth = smooth and trail.offset(0.0) < 0.0 and trail.offset(0.0) > -0.06
+	_check(laps >= 3 and smooth, "the feet and visible road keep moving through three seams")
+	_check(turned_left and turned_right, "the traveler follows the bends in both directions")
 
 
 func _test_data() -> void:
@@ -215,10 +243,15 @@ func _test_shell(tree: SceneTree) -> void:
 	var quit_button: Button = shell.get_node("%QuitButton") as Button
 	_check(quit_button != null, "退出游戏 is on the menu")
 	# The path to town takes the place of the atlas pin on New Game.
+	var signpost := title.terrace._posts[0]
+	var first := signpost.position
+	var start := title.terrace.trail.distance
 	await tree.create_timer(1.6).timeout
 	_check(title.menu_fx.menu_alpha < 0.01 and title.caption.modulate.a < 0.01, "the place's name waits while the clouds part: name %.2f, menu %.2f" % [title.caption.modulate.a, title.menu_fx.menu_alpha])
 	await tree.create_timer(TitleScreen.MENU_UP_SECONDS - 1.6 + 0.9).timeout
 	_check(title.terrace.visible and not title.sand.visible and not title.caption.visible, "New Game opens on the path, without the atlas or pin")
+	_check(title.terrace.departure == 0.0 and title.terrace.trail.distance > start + 4.0, "the traveler advances with no menu input")
+	_check(signpost.visible and signpost.position.z > first.z + 3.0, "the first landmark approaches before any choice")
 	_check(shell.ambience.title_breeze and title.terrace.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the path has wind and never intercepts menu input")
 	_check(title.paper.visible and is_zero_approx(title.logo.lit), "the menu keeps black ink on paper")
 	_check(shell.new_game_button.get_node("Seal").modulate.a > 0.9, "the first option is stamped")
@@ -233,6 +266,9 @@ func _test_shell(tree: SceneTree) -> void:
 	var settings: TitleScreenDefinition.Choice = title.definition.choice(&"MenuSettingsButton")
 	await tree.create_timer(2.0).timeout
 	_check(not title.terrace.visible and title.sand.visible and title.caption.visible and not shell.ambience.title_breeze, "the atlas replaces the path and its wind")
+	var paused := title.terrace.trail.distance
+	await tree.process_frame
+	_check(title.terrace.trail.distance == paused, "the hidden road stops while the atlas is showing")
 	_check(title.sand.centre.distance_to(title.sand.place_of(settings.place)) < 1.0, "choosing 设置 flies the camera to its place")
 	_check(title.caption.text == TitleSand.place_name(settings.place) and not title.caption.text.is_empty(), "and names it: %s" % title.caption.text)
 	_check(shell.request_settings_from_main_menu() and title.visible, "设置 opens over the title")
@@ -265,6 +301,7 @@ func _test_shell(tree: SceneTree) -> void:
 	_check(shell.cancel_new_game_setup() and title.paper.visible and title.logo.visible and not title.caption.visible, "cancel restores the title without a pin on the path")
 	await tree.create_timer(0.9).timeout
 	_check(title.terrace.visible and not title.sand.visible and shell.ambience.title_breeze, "the path returns when setup closes")
+	_check(title.terrace.trail.distance > paused and title.terrace._posts[0] == signpost, "resuming the same track reuses its landmarks")
 	_check(not title.sky.visible and not title.sky.front().visible, "the atlas sky rests once the path is clear")
 	_check(shell.request_new_game_from_menu(), "open again while the seal was arriving")
 	await tree.create_timer(0.65).timeout

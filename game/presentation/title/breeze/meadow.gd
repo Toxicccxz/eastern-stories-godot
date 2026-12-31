@@ -1,7 +1,8 @@
 extends Node3D
 
-## Plant directly on the green paint of the terrace. The plate is sampled only once,
-## at the resting camera. The feet of the grass stay put when the camera moves.
+## Clumps use road-relative coordinates. The shader wraps their roots behind
+## the camera, then brings them back into sight over the far bank.
+const Trail := preload("res://presentation/title/breeze/trail.gd")
 const EYE_HEIGHT := 2.22
 const FOV := 42.0
 const EYE := Vector3(0.0, EYE_HEIGHT, 0.0)
@@ -16,69 +17,48 @@ static func ground(uv: Vector2) -> Vector3:
 	return Vector3((uv.x - 0.5) * span * 16.0 / 9.0, 0.0, -span * FOCAL)
 
 
-func plant(bed: Image) -> void:
+func plant() -> void:
 	_wind.shader = WIND
 	_wind.set_shader_parameter("eye", EYE)
 	_wind.set_shader_parameter("focal_length", FOCAL)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 581
-	_scatter(bed, rng, _blades(), 4350)
+	_scatter(rng, _blades(), 15400)
 	var plumes := SurfaceTool.new()
 	plumes.begin(Mesh.PRIMITIVE_TRIANGLES)
 	SWARD.plumes(plumes, ["506623", "889b26", "bbcb39", "ead572"])
 	plumes.index()
-	_scatter(bed, rng, plumes.commit(), 62)
-	_scatter(bed, rng, _flowers(), 83, true)
+	_scatter(rng, plumes.commit(), 192)
+	_scatter(rng, _flowers(), 380, true)
 
 
-func sway(seconds: float, gust: float) -> void:
+func sway(seconds: float, gust: float, trail: Trail) -> void:
+	trail.bind(_wind)
 	_wind.set_shader_parameter("seconds", seconds)
 	_wind.set_shader_parameter("gust", gust)
 
 
-## Test either side of the root and just above it. In small cracks near
-## the foot of a boulder only let short blades break the silhouette.
-static func _green(color: Color) -> bool:
-	return color.g > 0.21 and color.g > color.r * 0.96 and color.b < color.g * 0.68
-
-
-func _scatter(bed: Image, rng: RandomNumberGenerator, mesh: ArrayMesh, count: int, bloom: bool = false) -> void:
+func _scatter(rng: RandomNumberGenerator, mesh: ArrayMesh, count: int, bloom: bool = false) -> void:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_custom_data = true
 	batch.mesh = mesh
 	batch.instance_count = count
-	var planted := 0
-	var last := Vector2(bed.get_size() - Vector2i.ONE)
 	for i: int in count:
-		var uv := Vector2(rng.randf_range(-0.01, 1.01), rng.randf_range(0.70, 1.065))
-		# Keep the little weeds in the middle of the trail below the walker's feet.
-		if uv.y > 0.856 and uv.x > 0.47 and uv.x < 0.64:
-			continue
-		var pixel := Vector2i(uv.clamp(Vector2.ZERO, Vector2.ONE) * last)
-		var shade := bed.get_pixelv(pixel)
-		if not _green(shade):
-			continue
-		var green := 0
-		for offset: Vector2 in [Vector2(-0.009, 0.0), Vector2(0.012, 0.0), Vector2(0.011, -0.032)]:
-			var sample_at := (uv + offset).clamp(Vector2.ZERO, Vector2.ONE)
-			green += int(_green(bed.get_pixelv(Vector2i(sample_at * last))))
-		if green == 0 or (bloom and green < 2):
-			continue
-		var at := ground(uv)
-		var growth := smoothstep(0.70, 0.87, uv.y)
-		var patch := sin(at.x * 2.3 + at.z) * sin(at.z * 3.4 - at.x)
-		var reach := (0.19 + growth * 0.34 + patch * 0.11) * rng.randf_range(0.68, 1.26)
-		reach *= 1.18 if bloom else 0.32 + 0.23 * green
+		var side := 1.0 if i % 2 else -1.0
+		var bank := rng.randf_range(-0.14, 5.8 if bloom else 12.0)
+		var along := rng.randf_range(0.0, Trail.LENGTH)
+		var patch := sin(bank * 1.9 + along) * sin(1.54 * along - bank)
+		var reach := (0.65 + patch * 0.24) * rng.randf_range(0.63, 1.25)
+		reach *= lerpf(0.34, 1.0, smoothstep(-0.14, 0.45, bank))
 		var yaw := rng.randf_range(-0.65, 0.65) if bloom else rng.randf() * TAU
 		var basis_at := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * reach)
-		batch.set_instance_transform(planted, Transform3D(basis_at, at))
-		batch.set_instance_custom_data(planted, Color(shade.g, rng.randf(), float(bloom)))
-		planted += 1
-	batch.visible_instance_count = planted
+		var at := Vector3(side * (bank + 1.0), 0, along)
+		batch.set_instance_transform(i, Transform3D(basis_at, at))
+		batch.set_instance_custom_data(i, Color(0.76 + 0.11 * patch, rng.randf(), float(bloom)))
 	var field := MultiMeshInstance3D.new()
 	field.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	field.extra_cull_margin = 0.6
+	field.custom_aabb = AABB(Vector3(-24, -1, -22), Vector3(48, 4, 25))
 	field.multimesh = batch
 	field.material_override = _wind
 	add_child(field)

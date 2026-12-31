@@ -4,9 +4,9 @@ extends Node3D
 ## enough to pick out the wicker, the seams of the coat and the sword fittings.
 const Shapes := preload("res://presentation/voxel/props/voxel_shapes.gd")
 const SCARF := preload("res://presentation/title/breeze/traveler_scarf.gdshader")
-const HIP := 0.85
+const HIP := 0.833
 const SHIN := 0.375
-const STEP := 0.52
+const STEP := 0.64
 
 var _hips := Node3D.new()
 var _body := Node3D.new()
@@ -176,6 +176,9 @@ func _draw_leg(s: Shapes, side: float) -> void:
 	knee.position.y = -SHIN
 	knee.add_child(boot)
 	boot.position.y = -SHIN
+	# Turn the toes out about the sole's normal, after cancelling the shin's pitch.
+	boot.rotation_order = EULER_ORDER_XYZ
+	boot.rotation.y = -side * 0.09
 	s.box(thigh, Vector3(0, -0.194, 0), Vector3(0.139, 0.417, 0.18), "172339")
 	s.box(knee, Vector3(0, -0.084, 0), Vector3(0.158, 0.205, 0.176), "202c40")
 	s.tilted_box(knee, Vector3(0, -0.124, 0.006), Vector3(0.174, 0.069, 0.198), "192233", Vector3(0.08, 0.06, -side * 0.139))
@@ -187,35 +190,41 @@ func _draw_leg(s: Shapes, side: float) -> void:
 	s.box(boot, Vector3(0, -0.084, -0.038), Vector3(0.138, 0.032, 0.246), "1b181a")
 
 
-## Stride is the distance the parent has moved forward, in metres. The stance
-## foot moves backwards by exactly that distance while the other foot swings.
+## The trail and the feet share a distance in metres. One full gait cycle
+## takes two steps, regardless of the camera or the speed of travel.
 func pose(seconds: float, gust: float, stride: float) -> void:
 	for mat: ShaderMaterial in _tails:
 		mat.set_shader_parameter("seconds", seconds)
 		mat.set_shader_parameter("gust", gust)
 	var breath := sin(seconds * 1.94)
-	var walking := smoothstep(0.0, 0.17, stride)
-	var phase := stride * PI / STEP
-	var swing := walking * sin(phase)
-	var backward := fposmod(stride + STEP * 0.5, STEP) - STEP * 0.5
-	_hips.position.y = HIP - SHIN * 2.0 + sqrt(4.0 * SHIN * SHIN - backward * backward)
-	_body.position.y = breath * 0.006
-	_body.rotation = Vector3(-0.039 * walking, -swing * 0.087 + breath * 0.012, 0.022 * swing)
-	_head.rotation = Vector3(-0.018 + 0.021 * breath, 0.11 * sin(0.56 * seconds), 0.026 + 0.016 * sin(1.12 * seconds))
-	_hair.rotation.z = 0.05 + gust * 0.15 + 0.044 * sin(4.8 * seconds)
-	_coat.rotation = Vector3(-0.034 - 0.11 * absf(swing), 0.084 * swing, 0.035 * gust + 0.018 * sin(3.74 * seconds))
-	_sword.rotation.z = 0.752 + 0.039 * swing + 0.009 * breath
+	var steps := fposmod(stride, STEP * 2.0) / STEP
+	var phase := steps * PI
+	var swing := sin(phase)
+	var weight := cos(phase)
+	var follow := sin(phase - 0.48)
+	# Settle onto each foot and carry the shoulders over the planted leg.
+	_hips.position.y = HIP - 0.064 * swing * swing
+	_body.position = Vector3(-0.017 * weight, breath * 0.006, 0)
+	_body.rotation = Vector3(-0.104 + 0.016 * sin(phase * 2.0), -0.118 * swing, 0.032 * weight)
+	_head.rotation = Vector3(0.078 + 0.018 * breath, 0.08 * swing + 0.09 * sin(0.56 * seconds), -0.022 * weight)
+	_hair.rotation.z = 0.05 + gust * 0.15 + 0.05 * follow
+	_coat.rotation = Vector3(-0.18 - 0.094 * follow * follow, 0.10 * follow, 0.035 * gust + 0.038 * swing)
+	_sword.rotation.z = 0.752 + 0.057 * follow + 0.009 * breath
 	for i: int in 2:
 		var side := 2.0 * i - 1.0
-		var cycle := fposmod(stride / STEP + 0.5 + i, 2.0)
-		var lift := maxf(0.0, -sin(cycle * PI)) * walking
-		var foot_z := STEP * (cycle - 0.5) if cycle <= 1.0 else STEP * 0.5 * cos((cycle - 1.0) * PI)
-		if i == 1:
-			foot_z -= 0.083 * (1.0 - walking)
-		var down := _hips.position.y - 0.1 - 0.108 * lift
+		var cycle := fposmod(steps + 0.5 + i, 2.0)
+		# Through stance, follow the ground exactly. Recover over the second
+		# half with matching velocity at both ends and the heel lifting first.
+		var recovery := maxf(0.0, cycle - 1.0)
+		var foot_z := STEP * (cycle - 0.5 - 2.0 * smoothstep(0.0, 1.0, recovery))
+		var arc := sin(PI * recovery)
+		var roll := cos(PI * recovery)
+		var lift := 0.168 * arc * (1.0 + 0.45 * roll)
+		var pitch := arc * (-0.23 - 0.59 * roll)
+		var down := _hips.position.y - 0.1 - lift
 		var bend := acos(clampf(Vector2(foot_z, down).length() / (2.0 * SHIN), 0.0, 1.0))
-		_legs[i].rotation.x = atan2(-foot_z, down) + bend
+		var reach := atan2(-foot_z, down)
+		_legs[i].rotation.x = reach + bend
 		_knees[i].rotation.x = -2.0 * bend
-		var turn := lerpf(0.289 - side * 0.073, 0.09, walking)
-		_boots[i].rotation = Vector3(bend - atan2(-foot_z, down), -side * turn, 0)
-		_arms[i].rotation = Vector3(-side * swing * 0.384 + 0.045 + breath * 0.02, 0, side * (0.19 + breath * 0.014))
+		_boots[i].rotation.x = bend - reach + pitch
+		_arms[i].rotation = Vector3(-side * swing * 0.53 + 0.16, 0, side * (0.21 + breath * 0.014))

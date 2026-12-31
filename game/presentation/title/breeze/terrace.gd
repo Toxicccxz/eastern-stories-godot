@@ -1,14 +1,14 @@
 extends TextureRect
 
-## A camera on the path outside the town. The illustration covers a sloping
-## backdrop that meets the walker's ground. Its UVs are the projection from
-## the resting camera, so the grass, the walker and their shadows share a floor.
+## The camera follows the traveler along a continuous 3D track. Far beyond
+## the visible stretch of road the hill meets the painted bend below the gate.
+const Trail := preload("res://presentation/title/breeze/trail.gd")
+const Wayside := preload("res://presentation/title/breeze/wayside.gd")
 const Meadow := preload("res://presentation/title/breeze/meadow.gd")
 const Traveler := preload("res://presentation/title/breeze/traveler.gd")
 const Air := preload("res://presentation/title/breeze/air.gd")
 const LAND := preload("res://assets/textures/title/snow_terrace.png")
 const LIGHT := preload("res://presentation/title/breeze/sunlight.gdshader")
-const FOOT := Vector2(0.54, 0.85)
 const EYE := Meadow.EYE
 const ASPECT := 16.0 / 9.0
 
@@ -16,7 +16,10 @@ var _view := SubViewport.new()
 var _camera := Camera3D.new()
 var _hills := ShaderMaterial.new()
 var _meadow := Meadow.new()
+var trail := Trail.new()
 var _walker := Traveler.new()
+var _posts: Array[Node3D] = []
+var _addresses: Array[Vector2] = []
 var _air := Air.new()
 var _passage := ShaderMaterial.new()
 var _seconds := 0.0
@@ -55,11 +58,8 @@ func _init() -> void:
 	_view.add_child(sun)
 	_landscape()
 	_view.add_child(_meadow)
-	var paint := LAND.get_image()
-	if paint != null:
-		if paint.is_compressed():
-			paint.decompress()
-		_meadow.plant(paint)
+	_meadow.plant()
+	_verges()
 	_view.add_child(_walker)
 	_view.add_child(_air)
 	_air.build(EYE, Vector2(ASPECT, 1.0) / Meadow.FOCAL)
@@ -91,9 +91,11 @@ static func _on_hill(uv: Vector2) -> Vector3:
 func _landscape() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for row: int in 100:
+	# Extend past the frame so the near ground still fills the shot when
+	# the camera drops behind the traveler at the end of character creation.
+	for row: int in range(-2, 116):
 		for corner: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]:
-			var uv := Vector2(corner.x, (row + corner.y) / 100.0)
+			var uv := Vector2(lerpf(-0.10, 1.10, corner.x), (row + corner.y) / 100.0)
 			surface.set_normal(Vector3.UP)
 			surface.add_vertex(_on_hill(uv))
 	var hillside := MeshInstance3D.new()
@@ -107,21 +109,67 @@ func _landscape() -> void:
 	_view.add_child(hillside)
 
 
+func _verges() -> void:
+	_place(&"sign", 7.4, -0.66)
+	_place(&"flowers", 7.1, -0.92)
+	_place(&"fence", 5.4, 0.64)
+	_place(&"fence", 3.46, 0.65)
+	_place(&"fence", 18.2, -0.68)
+	_place(&"fence", 20.2, -0.68)
+	_place(&"sign", 24.5, 1.56)
+	_place(&"flowers", 24.1, 1.27)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2901
+	for i: int in 32:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var bank := side * rng.randf_range(0.68, 4.9)
+		var rock := _place(&"flowers" if i % 3 == 0 else &"rocks", i + rng.randf(), bank)
+		rock.scale *= rng.randf_range(0.52, 1.28)
+
+
+func _place(kind: StringName, at: float, bank: float) -> Node3D:
+	var post := Wayside.make(kind, _posts.size() + 11)
+	_view.add_child(post)
+	_posts.append(post)
+	_addresses.append(Vector2(at, bank))
+	return post
+
+
+func _pass_verges() -> void:
+	for i: int in _posts.size():
+		var address := _addresses[i]
+		var ahead := trail.offset(address.x)
+		var prop := _posts[i]
+		prop.visible = ahead > -6.5 and ahead < 11.9
+		if not prop.visible:
+			continue
+		var path := trail.section(ahead)
+		var bank := signf(address.y) * path.y + address.y
+		var rise := -2.0 * smoothstep(8.3, 11.9, ahead)
+		prop.position = Vector3(path.x + bank, rise, Trail.FOOT_Z - ahead)
+		prop.rotation.y = trail.heading(ahead)
+
+
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() and delta > 0.0:
 		return
 	_seconds += delta
+	trail.advance(delta, departure)
+	trail.bind(_hills)
+	_pass_verges()
 	var wind := 0.52 + 0.32 * sin(1.43 * _seconds) + 0.16 * sin(2.61 * _seconds)
 	_hills.set_shader_parameter("seconds", _seconds)
-	_meadow.sway(_seconds, wind)
+	_meadow.sway(_seconds, wind, trail)
 	_air.drift(_seconds, wind)
-	var stride := maxf(departure - 0.18, 0.0) * 1.24
-	var turn := -0.88 * smoothstep(0.0, 0.37, departure)
-	_walker.rotation.y = turn
-	_walker.position = Meadow.ground(FOOT) + Vector3.FORWARD.rotated(Vector3.UP, turn) * stride
-	_walker.pose(_seconds, wind, stride)
-	var pan := sin(_seconds * 0.31)
-	var push := smoothstep(0.0, 4.2, _seconds)
-	_camera.position = EYE + Vector3(-0.105 + pan * 0.084 + 0.18 * stride,
-			0.06 * (1.0 - push) + 0.014 * sin(_seconds * 0.59), -0.29 * push - stride * 0.64)
-	_camera.fov = 39.6 + sin(0.27 * _seconds) * 0.24 - 1.1 * stride
+	# The traveler keeps his footing as the camera falls behind on departure.
+	var lead := smoothstep(0.0, 2.8, departure)
+	var heading := trail.heading(0.0)
+	_walker.rotation.y = heading
+	_walker.position = Vector3(trail.section(0.0).x, 0.0, Trail.FOOT_Z)
+	_walker.pose(_seconds, wind, trail.distance)
+	var pan := 0.32 * sin(trail.progress * Trail.FREQUENCY - 0.7)
+	var arc := 0.09 * sin(0.47 * _seconds)
+	var lift := 0.052 * sin(0.61 * _seconds)
+	_camera.position = EYE + Vector3(pan + arc - 0.14, lift, -0.17 + 1.15 * lead)
+	_camera.rotation.y = heading * 0.027
+	_camera.fov = 39.0 + sin(0.27 * _seconds) * 0.39 - 1.0 * lead
