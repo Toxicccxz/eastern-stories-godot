@@ -1274,7 +1274,7 @@
 							"by": "choyin.npc.sergeant"
 						},
 						{
-							"emote": "站住了，手慢慢按到剑柄上。", "do": {"act": "face", "toward": "native.npc.yu_steward"}, "shot": "near"
+							"emote": "站住了，手慢慢按到剑柄上。", "do": {"act": "grip_hilt", "toward": "native.npc.yu_steward"}, "shot": "near"
 						},
 						{
 							"say": "二十年了，还是找来了。", "shot": {"two": "native.npc.yu_steward"}
@@ -1299,7 +1299,7 @@
 						},
 						{
 							"summon": "native.s_street2.yu_henchmen",
-							"do": [{"act": "face", "toward": "player"}, "draw"]
+							"do": {"act": "surround", "toward": "player"}
 						},
 						{
 							"npc_mood": "fighting"
@@ -3307,7 +3307,7 @@
 									}
 								]
 							},
-							"line": "六条白鳞冰龙同时抬起头。这一回它们没有盘回去——龙影扑下来，冰柱后面四个黑冠道士连黑烟都没来得及散，就被卷进了冰缝里。\n", "shot": {"look": "village.lakebottom2.dragon.5"},
+							"line": "六条白鳞冰龙同时抬起头。这一回它们没有盘回去——龙影扑下来，冰柱后面四个黑冠道士连黑烟都没来得及散，就被卷进了冰缝里。\n", "do": {"who": "native.npc.shang_jue_fighting", "act": "dragon_sweep", "as": "full"}, "shot": {"look": "village.lakebottom2.dragon.5"},
 							"color": "HIW"
 						},
 						{
@@ -3323,7 +3323,7 @@
 									}
 								]
 							},
-							"line": "六条白鳞冰龙同时抬起头。这一回它们没有盘回去——龙影扑下来，冰柱后面那两个黑冠道士连黑烟都没来得及散，就被卷进了冰缝里。另外两个，茅山的人在北麓截下了。\n", "shot": {"look": "village.lakebottom2.dragon.5"},
+							"line": "六条白鳞冰龙同时抬起头。这一回它们没有盘回去——龙影扑下来，冰柱后面那两个黑冠道士连黑烟都没来得及散，就被卷进了冰缝里。另外两个，茅山的人在北麓截下了。\n", "do": {"who": "native.npc.shang_jue_fighting", "act": "dragon_sweep", "as": "pair"}, "shot": {"look": "village.lakebottom2.dragon.5"},
 							"color": "HIW"
 						},
 						{
@@ -3339,7 +3339,7 @@
 									}
 								]
 							},
-							"line": "六条白鳞冰龙抬起头，看了看那几顶黑冠，又盘了回去——你和他们站在一起。\n", "shot": {"look": "village.lakebottom2.dragon.5"},
+							"line": "六条白鳞冰龙抬起头，看了看那几顶黑冠，又盘了回去——你和他们站在一起。\n", "do": {"who": "native.npc.shang_jue_fighting", "act": "dragon_sweep", "as": "watch"}, "shot": {"look": "village.lakebottom2.dragon.5"},
 							"color": "HIW"
 						},
 						{

@@ -57,6 +57,9 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_the_scene(tree)
 	await _check_snatch(tree)
 	await _check_charge(tree)
+	await _check_props(tree, &"choyin.s_street2", &"choyin.s_street2.hotel1_return", [&"grip_hilt", &"surround"])
+	await _check_props(tree, &"fanfang.shield_yard", &"fanfang.shield_yard.gate_arrival", [&"enter"])
+	await _check_props(tree, &"village.lakebottom2", &"village.lakebottom2.pool_return", [&"dragon_sweep"])
 	await _check_props(tree, &"choyin.yamen", &"choyin.yamen.hall_entry", [&"stay_block", &"seal_letter"])
 	await _check_props(tree, &"guanbei.steppe_road", &"guanbei.steppe_road.worksite_return", [&"cart_in", &"cart_out"])
 	await _check_props(tree, &"imperial.throne_hall", &"imperial.throne_hall.square_entry", [&"set_table", &"unroll"])
@@ -966,7 +969,7 @@ func _check_charge(tree: SceneTree) -> void:
 	await _frames(tree, 3)
 
 
-## Walk into the three scenes with the chapter's own evidence. Read every page with
+## Walk into the scenes with the chapter's own evidence. Read every page with
 ## one press, including the ones where the picture must last across a page turn.
 func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected: Array[StringName]) -> void:
 	var session := Work.create_session(tree)
@@ -974,7 +977,14 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 	await _frames(tree, 4)
 	var state := session.player_runtime().state
 	match zone:
-		&"choyin.yamen":
+		&"fanfang.shield_yard":
+			StoryFixtures.chapter7_sided(session)
+			state.marks["火前说了真话"] = 1
+			state.marks["铜牒到手"] = 1
+			StoryFixtures._give(session, &"native:fanfang/bronze_tablet")
+		&"village.lakebottom2":
+			StoryFixtures.finale_dived(session)
+		&"choyin.yamen", &"choyin.s_street2":
 			StoryFixtures.chapter4_kept(session)
 			StoryFixtures._chapter5_things(session, false)
 			state.marks["陈显祖跟你走了"] = 1
@@ -988,7 +998,7 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 	session.record_journal()
 	var map := MapPlaces.enter(session, zone, point)
 	WorldStoryPresence.stage(session, map)
-	if zone == &"choyin.yamen":
+	if zone in [&"choyin.yamen", &"choyin.s_street2"]:
 		var chen := MapPlaces.npc_at(session, &"choyin.hotel1.sergeant.1")
 		var from := session.world_map_of(chen.world_location().map_id)
 		_check(session.bring_npc_onto(chen, from, map, zone), "陈显祖 arrives with the player")
@@ -1033,6 +1043,10 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 		_press(hud)
 		await _frames(tree, 3)
 		match act:
+			&"grip_hilt":
+				_check(map.staging.hilt != null and box.line().contains("二十年"), "陈显祖 holds his grip on the next line")
+			&"dragon_sweep":
+				_check(motion.dragons.guards.is_empty() and motion.dragons.crowns.is_empty() and motion.dragons.rift == null, "one press clears the ice and all the stand-ins")
 			&"stay_block", &"seal_letter":
 				_check(motion.bench.get_child_count() == 0, "%s: the desk is clear on the next page" % act)
 			&"cart_in":
@@ -1050,7 +1064,7 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 					for roll: Node3D in [original, copy]:
 						_check(is_equal_approx((roll.get_node("Surface") as Node3D).scale.z, 1.0), "%s is fully open" % roll.name)
 	_check(seen == expected and not map.scene_running(), "%s plays through its actions: %s" % [zone, seen])
-	_check(map.staging.table == null and map.staging.parked == null, "%s has no carried-over prop actions" % zone)
+	_check(map.staging.table == null and map.staging.parked == null and map.staging.hilt == null, "%s has no carried-over prop actions" % zone)
 	_check(motion != null and motion.cart.cart == null and motion.bench.get_child_count() == 0 and motion.papers.get_child_count() == 0, "%s leaves no staged props" % zone)
 	_check(map.player_body.global_position.is_equal_approx(stood), "%s never relocates the player" % zone)
 	var after := map.inventory_state().direct_children(holder)
@@ -1073,7 +1087,41 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 func _check_prop_motion(tree: SceneTree, map: WorldMapController, motion: VoxelSceneMotion, run: WorldMapStaging.Run) -> void:
 	var body := map.runtime_body_for_character(run.id)
 	var stood := body.global_position
+	var view := map.get_node("MapView") as WorldVoxelView
 	match run.act:
+		&"enter":
+			_check(run.action.place == &"fanfang.shield_yard.beside.2" and run.walks, "安敦 steps into view from the yard side of the doorway")
+			return
+		&"grip_hilt":
+			map.staging.advance(1.95 - run.elapsed)
+			await _frames(tree, 2)
+			var witness := (view.actors[run.id] as Node3D).get_child(0) as Person
+			_check(witness.hilt.is_finite() and witness.fist(1).distance_to(witness.torso.to_global(witness.hilt)) < 0.08, "the left palm meets the actual hilt")
+			_check(witness.armed.is_empty(), "the witness has not drawn his sword")
+		&"surround":
+			map.staging.advance(2.1 - run.elapsed)
+			await _frames(tree, 2)
+			var count: int = 0
+			for attacker: WorldMapStaging.Run in map.staging.takes():
+				if attacker.act != run.act:
+					continue
+				var actor: Node3D = view.actors[attacker.id]
+				_check(attacker.index == count and attacker.other_id == map.player_body.character_id, "a distinct approach targeting the player")
+				_check(actor.visible and not (actor.get_child(0) as Person).armed.is_empty(), "each blade is out")
+				_check(map.runtime_body_for_character(attacker.id).global_position == attacker.from, "the battle still starts from the authored positions")
+				count += 1
+			_check(count == 3, "all three approach together")
+		&"dragon_sweep":
+			map.staging.advance(run.seconds * 0.32 - run.elapsed)
+			await _frames(tree, 2)
+			var show := motion.dragons
+			_check(show._dragons.size() == 6 and show.crowns.size() == 4 and show.focus.is_finite(), "all six rise over four black crowns")
+			map.staging.advance(run.seconds * 0.44 - run.elapsed)
+			await _frames(tree, 2)
+			_check(show.impact > 0.0 and show.rift != null and show.rift.visible, "the rift opens on impact")
+			map.staging.advance(run.seconds * 0.65 - run.elapsed)
+			await _frames(tree, 2)
+			_check(show.guards.all(func(guard: Person) -> bool: return not guard.visible), "the dive has swept everyone under")
 		&"stay_block", &"seal_letter":
 			_check(motion.bench.get_child_count() > 0, "%s: the magistrate has his writing desk" % run.act)
 			if motion.bench.get_child_count() == 0:

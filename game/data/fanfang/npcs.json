@@ -321,7 +321,7 @@
 					"npc_in": "fanfang.shield_yard",
 					"not_mark": "争地过了",
 					"steps": [
-						{ "comes": "native.npc.andun", "from": "fanfang.hall", "do": {"act": "enter", "from": "fanfang.hall.andun.1"} },
+						{ "comes": "native.npc.andun", "from": "fanfang.hall", "do": {"act": "enter", "from": "fanfang.shield_yard.beside.2"} },
 						{ "by": "native.npc.andun" },
 						{ "emote": "从屋里出来，左腿先，慢。", "shot": "near" },
 						{ "say": "冯大人。三十年，税没拖过一文。令，我看过——那方镇国大将军的印，不是真印盖的。", "shot": {"two": "native.npc.feng_lu"}, "do": {"act": "face", "toward": "native.npc.feng_lu"} }

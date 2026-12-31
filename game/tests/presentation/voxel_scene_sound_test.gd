@@ -109,6 +109,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check_strike_and_escape(stage, sound)
 	_check_horses(stage, sound)
 	_check_props(stage, sound)
+	_check_finale(stage, sound)
 	for voice: AudioStreamPlayer in sound.get_children():
 		if voice != wind:
 			_check(voice.bus == AudioBuses.EFFECTS, "each action respects the Effects setting")
@@ -240,6 +241,46 @@ func _check_props(stage: Stage, sound: VoxelSceneSound) -> void:
 		papers.elapsed = t
 		sound.sync(stage)
 		_check(sound._heard.size() == 1 and sound._heard.has(VoxelSceneSound.SILK), "only one scroll moves at a time")
+
+
+func _check_finale(stage: Stage, sound: VoxelSceneSound) -> void:
+	var wing := stage.page(&"surround", 2.7)
+	wing.index = 2
+	wing.elapsed = 0.37
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "the third blade waits for the first two")
+	wing.elapsed = 0.61
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.DRAW), "the third blade clears the scabbard")
+	for look: StringName in [&"full", &"pair", &"watch"]:
+		var dragons := stage.page(&"dragon_sweep", 5.6)
+		dragons.action = SceneCue.Action.new()
+		dragons.action.look = look
+		dragons.elapsed = dragons.seconds * 0.44
+		sound.sync(stage)
+		_check(sound._heard.has(VoxelSceneSound.CRACK) == (look != &"watch"), "the ice only cracks on a dive: %s" % look)
+		sound.sync(stage)
+		_check(sound._heard.is_empty(), "holding the frame never repeats the impact")
+	var ward := stage.page(&"ward_flame", 3.4)
+	ward.elapsed = 1.55
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.THUD), "the robe catches the blast")
+	for skip: bool in [false, true]:
+		var burn := stage.page(&"burn_mantle", 6.3)
+		burn.elapsed = 0.52 if skip else 0.26
+		sound.sync(stage)
+		var fire := sound._fire
+		_check(is_instance_valid(fire) and fire.playing, "the hem catches")
+		stage.stopped = true
+		sound.sync(stage)
+		_check(fire != null and fire.stream_paused, "the menu pauses the fire")
+		stage.stopped = false
+		if skip:
+			stage.page(&"thrust", 1.24)
+		else:
+			burn.elapsed = 4.6
+		sound.sync(stage)
+		_check(sound._fire == null and fire != null and not fire.playing, "silence on ash or a cut")
 
 
 func _voices(sound: VoxelSceneSound, stream: AudioStream) -> int:
