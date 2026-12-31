@@ -129,16 +129,23 @@ func _test_rules() -> void:
 	_check(rules.mix(paused, "town").layers[&"birds_river"] < town.layers[&"birds_river"], "under the 系统 page: quieter")
 	var title := AmbienceContext.new()
 	_check(rules.mix(title, "town").layers.is_empty(), "the title stays quiet until the road is visible")
-	title.title_breeze = true
+	title.title_scene = &"trail"
 	var breeze: AmbienceMix = rules.mix(title, "town")
 	var hills: AmbienceMix = rules.mix(_context(&"snow", &"snow.outdoor"), "open")
 	hills.shift(-10.0)
 	_check(breeze.layers == hills.layers and breeze.layers.has(&"dawn_chorus") and breeze.layers.has(&"wind_forest"), "the title hillside borrows the daytime birds and wind, 10 dB softer")
 	_check(breeze.sprinkles.is_empty() and is_equal_approx(breeze.fade_seconds, 1.25), "the title eases in without incidental sounds")
+	title.title_scene = &"market"
+	var bazaar := rules.mix(title, "open")
+	_check(bazaar.layers.size() == 2 and bazaar.layers.has(&"night_village") and bazaar.layers.has(&"town_crowd"), "the night market carries voices and night sounds")
+	_check(bazaar.layers[&"town_crowd"] < market.layers[&"town_crowd"] and bazaar.sprinkles.is_empty(), "the market stays soft under the theme")
+	title.title_scene = &"lake"
+	var bridge := rules.mix(title, "town")
+	_check(bridge.layers.size() == 2 and bridge.layers.has(&"leaves") and bridge.layers.has(&"stream") and bridge.sprinkles.is_empty(), "the lake carries only water and rustling willows")
 	title.screen = MusicContext.Screen.LOADING
-	_check(rules.mix(title, "town").layers.is_empty(), "loading leaves the hillside behind")
+	_check(rules.mix(title, "town").layers.is_empty(), "loading leaves the title landscape behind")
 	var arrival := _context(&"snow", &"snow.outdoor")
-	arrival.title_breeze = true
+	arrival.title_scene = &"market"
 	_check(rules.mix(arrival, "town").layers == town.layers, "the world takes over even if the title is still fading")
 	var ending := _context(&"snow", &"snow.outdoor")
 	ending.epilogue = true
@@ -367,6 +374,17 @@ func _test_new_game(tree: SceneTree) -> void:
 	tree.root.add_child(shell)
 	await _frames(tree, 2)
 	_check(shell.ambience != null and shell.ambience.get_parent() == shell and shell.ambience.footsteps != null, "the shell has its ambience and footsteps")
+	var director := shell.ambience
+	var voice_count := director.get_child_count()
+	var title := AmbienceContext.new()
+	var birds: AudioStreamPlayer = director._players.get(&"dawn_chorus")
+	for scene: StringName in [&"market", &"lake", &"market", &"trail"]:
+		title.title_scene = scene
+		director.apply(director.rules.mix(title, ""))
+		_check(director.get_child_count() == voice_count, "turning to %s keeps the same pool of title voices" % scene)
+	await tree.create_timer(1.35).timeout
+	_check(birds != null and director._players.get(&"dawn_chorus") == birds and birds.playing, "a quick return to the trail cancels the old stop")
+	_check(not director._title_voices[&"town_crowd"].playing and not director._title_voices[&"stream"].playing, "the other landscapes fall silent")
 	_check(PublicNewGameTestFixture.request(shell), "New Game")
 	await _frames(tree, 4)
 	await tree.create_timer(AmbienceDirector.POLL_SECONDS * 3.0).timeout

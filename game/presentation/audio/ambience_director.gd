@@ -14,8 +14,8 @@ const POLL_SECONDS: float = 0.25
 const SILENT_DB: float = -60.0
 
 var rules: AmbienceRules
-## Set by TitleScreen while the traveler overlooks the town.
-var title_breeze: bool = false
+## Set by TitleScreen on focus changes, empty once the journey starts.
+var title_scene: StringName = &""
 ## The mix playing now (tests read it).
 var mix: AmbienceMix = AmbienceMix.new()
 ## The kind of place the sounds follow now, and the one the ground has said lately.
@@ -27,6 +27,9 @@ var _map_seen: StringName = &""
 var _shell: ApplicationShellController
 ## Loop key → its player, and the tween moving its loudness.
 var _players: Dictionary[StringName, AudioStreamPlayer] = {}
+## One reusable voice per title loop. Returning mid-fade reverses the fade
+## on that voice, without layering another copy of the same recording.
+var _title_voices: Dictionary[StringName, AudioStreamPlayer] = {}
 var _tweens: Dictionary[StringName, Tween] = {}
 ## Loop key → the loudness it is at or fading to (a poll asking the same again changes nothing).
 var _targets: Dictionary[StringName, float] = {}
@@ -62,6 +65,13 @@ func _ready() -> void:
 ## The shell whose pages and session decide the sounds.
 func attach(shell: ApplicationShellController) -> void:
 	_shell = shell
+	# Reserve the nodes before the first menu reflow. Streams still load on demand.
+	var context := AmbienceContext.new()
+	for scene: StringName in TitleScreenDefinition.SCENES:
+		context.title_scene = scene
+		for layer_key: StringName in rules.mix(context, "").layers:
+			if not _title_voices.has(layer_key):
+				_title_voices[layer_key] = _new_player(layer_key)
 
 
 func _process(delta: float) -> void:
@@ -72,7 +82,7 @@ func _process(delta: float) -> void:
 	var waited: float = _since_poll
 	_since_poll = 0.0
 	var context := AmbienceContext.new()
-	context.title_breeze = title_breeze
+	context.title_scene = title_scene
 	var session: WorldSessionController = MusicDirector.read_shell(_shell, context)
 	var body: WorldCharacterBody2D = null
 	if session != null:
@@ -132,19 +142,28 @@ func playing_layers() -> PackedStringArray:
 	return out
 
 
+func _new_player(layer_key: StringName) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.name = String(layer_key).replace("~", "_muffled")
+	player.bus = AudioBuses.AMBIENCE_MUFFLED if AmbienceMix.is_muffled(layer_key) else AudioBuses.AMBIENCE
+	player.volume_db = SILENT_DB
+	add_child(player)
+	return player
+
+
 func _start(layer_key: StringName) -> bool:
 	var stream: AudioStream = _stream(AmbienceMix.sound_of(layer_key))
 	if stream == null:
 		return false
-	var player := AudioStreamPlayer.new()
-	player.name = String(layer_key).replace("~", "_muffled")
-	player.bus = AudioBuses.AMBIENCE_MUFFLED if AmbienceMix.is_muffled(layer_key) else AudioBuses.AMBIENCE
+	var player: AudioStreamPlayer = _title_voices.get(layer_key)
+	if player == null:
+		player = _new_player(layer_key)
+	_players[layer_key] = player
+	if player.playing:
+		return true
 	player.stream = stream
-	player.volume_db = SILENT_DB
-	add_child(player)
 	# Each loop starts somewhere in itself, so two visits do not sound the same.
 	player.play(_rng.randf_range(0.0, maxf(stream.get_length() - 1.0, 0.0)))
-	_players[layer_key] = player
 	return true
 
 
@@ -159,34 +178,36 @@ func _stream(sound: StringName) -> AudioStream:
 	return stream
 
 
-func _move(layer_key: StringName, db: float, seconds: float, then_free: bool) -> void:
-	if not then_free and _targets.has(layer_key) and is_equal_approx(_targets[layer_key], db):
+func _move(layer_key: StringName, db: float, seconds: float, fade_out: bool) -> void:
+	if not fade_out and _targets.has(layer_key) and is_equal_approx(_targets[layer_key], db):
 		return
 	var player: AudioStreamPlayer = _players[layer_key]
 	_targets[layer_key] = db
 	var interrupted: bool = _tweens.has(layer_key) and _tweens[layer_key] != null and _tweens[layer_key].is_running()
 	if _tweens.has(layer_key) and _tweens[layer_key] != null:
 		_tweens[layer_key].kill()
-	if then_free:
+	var reserved := _title_voices.has(layer_key)
+	var finish: Callable = player.stop if reserved else player.queue_free
+	if fade_out:
 		_players.erase(layer_key)
 		_tweens.erase(layer_key)
 		_targets.erase(layer_key)
 	if seconds <= 0.0 or not is_inside_tree():
 		player.volume_db = db
-		if then_free:
-			player.queue_free()
+		if fade_out:
+			finish.call()
 		return
 	var tween: Tween = create_tween()
-	if interrupted and not then_free:
+	if interrupted and not fade_out:
 		# A target that moves while the fade runs (walking toward water) goes on from where the
 		# volume is, fast at first, for the share of a whole fade the gap is.
 		var share: float = clampf(absf(db - player.volume_db) / absf(SILENT_DB), 0.2, 1.0)
 		tween.tween_property(player, "volume_db", db, seconds * share).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	else:
 		tween.tween_property(player, "volume_db", db, seconds).set_trans(Tween.TRANS_SINE)
-	if then_free:
-		tween.tween_callback(player.queue_free)
-	else:
+	if fade_out:
+		tween.tween_callback(finish)
+	if not fade_out or reserved:
 		_tweens[layer_key] = tween
 
 

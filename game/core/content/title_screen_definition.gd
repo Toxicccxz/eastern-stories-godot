@@ -1,14 +1,14 @@
 class_name TitleScreenDefinition
 extends RefCounted
 
-## Main menu framing, travelers and weather, plus the logo's baked ink masks per language.
+## Main menu scenery, travelers and weather, plus the logo's baked ink masks per language.
 ## The choice of traveler here only dresses the menu. The player picks a character in setup.
-const SHOTS: Array[StringName] = [&"trail", &"low", &"high", &"near"]
+const SCENES: Array[StringName] = [&"trail", &"market", &"lake"]
 const WEATHERS: Array[StringName] = [&"snow", &"petal", &"mote", &"needle", &"dust"]
 
 
 class Choice:
-	var shot: StringName = &"trail"
+	var scene: StringName = &"trail"
 	var heroine: bool = false
 	var weather: StringName = &"snow"
 
@@ -71,10 +71,10 @@ static func from_record(reader: ContentRecordReader) -> TitleScreenDefinition:
 		for name: String in choices.keys():
 			var entry: ContentRecordReader = choices.child(name)
 			var choice := Choice.new()
-			choice.shot = StringName(entry.text("shot"))
+			choice.scene = StringName(entry.text("scene"))
 			choice.heroine = entry.boolean("heroine", false)
-			if choice.shot not in SHOTS:
-				entry.fail("shot", "expected one of %s" % [SHOTS])
+			if choice.scene not in SCENES:
+				entry.fail("scene", "expected one of %s" % [SCENES])
 			choice.weather = StringName(entry.text("weather", "snow"))
 			if choice.weather not in WEATHERS:
 				entry.fail("weather", "expected one of %s" % [WEATHERS])

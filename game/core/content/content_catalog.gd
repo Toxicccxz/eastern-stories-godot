@@ -501,7 +501,7 @@ func loading_screen() -> LoadingScreenDefinition:
 	return _loading_screen
 
 
-## The title screen's shots, weather and logo (title_screen.json; DECISIONS「标题画面」); a
+## The title screen's landscapes, weather and logo (title_screen.json; DECISIONS「标题画面」); a
 ## plain one when no document has one.
 func set_title_screen(value: TitleScreenDefinition) -> void:
 	_title_screen = value

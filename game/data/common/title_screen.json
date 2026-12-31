@@ -29,12 +29,12 @@
 			"es_ES": "res://assets/textures/title/seal_zh_CN.png"
 		},
 		"choices": {
-			"NewGameButton": {"shot": "trail", "heroine": false, "weather": "petal"},
-			"ContinueButton": {"shot": "low", "heroine": true, "weather": "petal"},
-			"LoadButton": {"shot": "high", "heroine": false, "weather": "mote"},
-			"RecoveryButton": {"shot": "low", "heroine": false, "weather": "mote"},
-			"MenuSettingsButton": {"shot": "near", "heroine": true, "weather": "needle"},
-			"QuitButton": {"shot": "high", "heroine": true, "weather": "dust"}
+			"NewGameButton": {"scene": "trail", "heroine": false, "weather": "petal"},
+			"ContinueButton": {"scene": "market", "heroine": false, "weather": "mote"},
+			"LoadButton": {"scene": "lake", "heroine": true, "weather": "petal"},
+			"RecoveryButton": {"scene": "trail", "heroine": true, "weather": "needle"},
+			"MenuSettingsButton": {"scene": "market", "heroine": true, "weather": "mote"},
+			"QuitButton": {"scene": "lake", "heroine": false, "weather": "petal"}
 		}
 	}
 }

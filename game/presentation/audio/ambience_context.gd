@@ -5,8 +5,8 @@ extends MusicContext
 ## context (page, map, indoors, hour, fight) and what only the ambience listens to: the ground
 ## under the player, the room's use, rain, water nearby. Read by AmbienceDirector, or set by a test.
 
-## The hillside shared by every option on the title.
-var title_breeze: bool = false
+## The landscape under the title menu, empty once the journey starts.
+var title_scene: StringName = &""
 var zone_id: StringName = &""
 ## The TerrainGround kind under the player (street, grass, cave_floor...), "" off the ground.
 var ground: String = ""

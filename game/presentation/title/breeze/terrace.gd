@@ -1,7 +1,9 @@
 extends TextureRect
 
-## The camera follows the traveler along a continuous 3D track. Far beyond
-## the visible stretch of road the hill meets the painted bend below the gate.
+## A single viewport, one shared stride and three ready-to-show landscapes.
+## Menu focus cuts directly between them without restarting the walk.
+const Market := preload("res://presentation/title/breeze/market.gd")
+const Lake := preload("res://presentation/title/breeze/lake.gd")
 const Trail := preload("res://presentation/title/breeze/trail.gd")
 const Wayside := preload("res://presentation/title/breeze/wayside.gd")
 const Meadow := preload("res://presentation/title/breeze/meadow.gd")
@@ -11,16 +13,12 @@ const LAND := preload("res://assets/textures/title/snow_terrace.png")
 const LIGHT := preload("res://presentation/title/breeze/sunlight.gdshader")
 const EYE := Meadow.EYE
 const ASPECT := 16.0 / 9.0
-## Camera position in metres and vertical field of view in degrees. Each angle
-## keeps the feet in the same band of the frame, even on a wide cropped screen.
-const SHOTS: Dictionary[StringName, Vector4] = {
-	&"trail": Vector4(0.0, EYE.y, -0.17, 39.0),
-	&"low": Vector4(-0.86, 1.53, -1.42, 32.0),
-	&"high": Vector4(0.76, 2.76, -0.70, 34.0),
-	&"near": Vector4(0.60, 1.55, -2.46, 32.0),
-}
-const CUT_SECONDS := 0.32
 
+var _day := Node3D.new()
+var _market := Market.new()
+var _lake := Lake.new()
+var _sun := DirectionalLight3D.new()
+var scene: StringName = &"trail"
 var _view := SubViewport.new()
 var _camera := Camera3D.new()
 var _hills := ShaderMaterial.new()
@@ -28,11 +26,6 @@ var _meadow := Meadow.new()
 var trail := Trail.new()
 var _hero := Traveler.new()
 var _heroine := Traveler.new(true)
-var _shot: Vector4 = SHOTS[&"trail"]
-var _from := _shot
-var _target := _shot
-var _elapsed := CUT_SECONDS
-var _show_heroine := false
 var _posts: Array[Node3D] = []
 var _addresses: Array[Vector2] = []
 var _air := Air.new()
@@ -60,36 +53,40 @@ func _init() -> void:
 	texture = _view.get_texture()
 	_camera.environment = Environment.new()
 	_camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_camera.environment.ambient_light_color = Color("fff9f5")
-	_camera.environment.ambient_light_energy = 0.78
 	_camera.far = 130.0
 	_view.add_child(_camera)
-	var sun := DirectionalLight3D.new()
-	sun.light_color = Color("ffedcb")
-	sun.light_energy = 2.25
-	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 14.0
-	sun.shadow_normal_bias = 0.35
-	sun.shadow_bias = 0.025
-	sun.basis = Basis.looking_at(Vector3(0.8, -1.0, 0.38))
-	_view.add_child(sun)
+	_sun.shadow_enabled = true
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_sun.directional_shadow_max_distance = 14.0
+	_sun.shadow_normal_bias = 0.35
+	_sun.shadow_bias = 0.025
+	_view.add_child(_sun)
+	_view.add_child(_day)
+	_view.add_child(_market)
+	_view.add_child(_lake)
 	_landscape()
-	_view.add_child(_meadow)
+	_day.add_child(_meadow)
 	_meadow.plant()
 	_verges()
 	_view.add_child(_hero)
 	_heroine.visible = false
 	_view.add_child(_heroine)
-	_view.add_child(_air)
+	_day.add_child(_air)
 	_air.build(EYE, Vector2(ASPECT, 1.0) / Meadow.FOCAL)
-	_process(0.0)
+	cut_to(&"trail", false)
 
 
 func _ready() -> void:
+	visibility_changed.connect(_sync_market)
 	resized.connect(_fit)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+	_sync_market()
+
+
+func _sync_market() -> void:
+	# Vendors in the separate 3D viewport must also stop idling in play.
+	_market.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() and _market.visible else Node.PROCESS_MODE_DISABLED
 
 
 func _fit() -> void:
@@ -127,7 +124,7 @@ func _landscape() -> void:
 	_hills.set_shader_parameter("eye", EYE)
 	_hills.set_shader_parameter("focal_length", Meadow.FOCAL)
 	hillside.material_override = _hills
-	_view.add_child(hillside)
+	_day.add_child(hillside)
 
 
 func _verges() -> void:
@@ -150,7 +147,7 @@ func _verges() -> void:
 
 func _place(kind: StringName, at: float, bank: float) -> Node3D:
 	var post := Wayside.make(kind, _posts.size() + 11)
-	_view.add_child(post)
+	_day.add_child(post)
 	_posts.append(post)
 	_addresses.append(Vector2(at, bank))
 	return post
@@ -171,59 +168,79 @@ func _pass_verges() -> void:
 		prop.rotation.y = trail.heading(ahead)
 
 
-## Keep the road and gait running. A new focus interrupts the current move
-## at the angle actually on screen, even if the last hero hasn't appeared yet.
-func frame_traveler(shot: StringName, heroine: bool, immediate: bool = false) -> void:
-	var target: Vector4 = SHOTS[shot]
-	if not immediate and target == _target and heroine == _show_heroine:
-		return
-	_from = _shot
-	_target = target
-	_show_heroine = heroine
-	_elapsed = CUT_SECONDS if immediate else 0.0
-	if immediate:
-		_reframe(0.0)
+func cut_to(place: StringName, heroine: bool) -> void:
+	scene = place
+	_day.visible = place == &"trail"
+	_market.visible = place == &"market"
+	_sync_market()
+	_lake.visible = place == &"lake"
+	_heroine.visible = heroine
+	_hero.visible = not heroine
+	match place:
+		&"market":
+			_light("9ab3df", 0.49, "aac9ff", 1.36, Vector3(-0.51, -0.87, 0.55))
+		&"lake":
+			_light("ffe3e5", 0.77, "ffca92", 2.22, Vector3(-0.47, -0.59, 0.94))
+		_:
+			_light("fff9f5", 0.78, "ffedcb", 2.25, Vector3(0.8, -1.0, 0.38))
+	# Focus can arrive after this node's process callback. Present the
+	# correct pose, lights and scenery together even on that first frame.
+	_pose()
 
 
-func _reframe(delta: float) -> void:
-	_elapsed = minf(CUT_SECONDS, _elapsed + delta)
-	var t := _elapsed / CUT_SECONDS
-	_shot = _from.lerp(_target, smoothstep(0.0, 1.0, t))
-	# Match the stride at the fastest point of the camera move.
-	if t >= 0.5:
-		_heroine.visible = _show_heroine
-		_hero.visible = not _show_heroine
-	_passage.set_shader_parameter("sweep", 1.0 - smoothstep(0.0, 0.42, absf(t - 0.5)))
+func _light(ambient: String, energy: float, source: String, strength: float, direction: Vector3) -> void:
+	_camera.environment.ambient_light_color = Color(ambient)
+	_camera.environment.ambient_light_energy = energy
+	_sun.light_color = Color(source)
+	_sun.light_energy = strength
+	_sun.basis = Basis.looking_at(direction)
 
 
 func _process(delta: float) -> void:
-	if not is_visible_in_tree() and delta > 0.0:
+	if not is_visible_in_tree():
 		return
 	_seconds += delta
 	trail.advance(delta, departure)
-	trail.bind(_hills)
-	_pass_verges()
+	_pose()
+
+
+func _pose() -> void:
 	var wind := 0.52 + 0.32 * sin(1.43 * _seconds) + 0.16 * sin(2.61 * _seconds)
-	_hills.set_shader_parameter("seconds", _seconds)
-	_meadow.sway(_seconds, wind, trail)
-	_air.drift(_seconds, wind)
-	if _elapsed < CUT_SECONDS:
-		_reframe(delta)
-	var heading := trail.heading(0.0)
+	var heading := 0.0
+	var x := 0.64
+	var pan := 0.0
+	var eye_y := EYE.y
+	var fov := 39.0
+	match scene:
+		&"market":
+			_market.drift(_seconds, trail.distance)
+			pan = -0.26
+			eye_y = 2.13
+			fov = 38.0
+		&"lake":
+			_lake.drift(_seconds, trail.distance)
+			heading = _lake.heading
+			x = _lake.foot_x
+			pan = 0.15 * sin(trail.distance * Lake.CURVE)
+			eye_y = 2.51
+		_:
+			trail.bind(_hills)
+			_pass_verges()
+			_hills.set_shader_parameter("seconds", _seconds)
+			_meadow.sway(_seconds, wind, trail)
+			_air.drift(_seconds, wind)
+			heading = trail.heading(0.0)
+			x = trail.section(0.0).x
+			pan = 0.32 * sin(trail.progress * Trail.FREQUENCY - 0.7)
 	var walker := _heroine if _heroine.visible else _hero
 	walker.rotation.y = heading
-	walker.position = Vector3(trail.section(0.0).x, 0.0, Trail.FOOT_Z)
+	walker.position = Vector3(x, 0.0, Trail.FOOT_Z)
 	walker.pose(_seconds, wind, trail.distance)
-	# Keep the center of interest steady as the camera circles the traveler.
-	# Let the traveler pull ahead during departure.
 	var lead := smoothstep(0.0, 2.8, departure)
-	var pan := 0.32 * sin(trail.progress * Trail.FREQUENCY - 0.7)
 	var arc := 0.09 * sin(0.47 * _seconds)
 	var lift := 0.052 * sin(0.61 * _seconds)
-	# On ultrawide displays back out of the close-up to keep the whole
-	# traveler in view (at least 2.45 m vertically at the narrowest FOV).
-	var depth := maxf(_shot.z - Trail.FOOT_Z, 4.3 / _crop_height)
-	var pitch := atan(0.76 * tan(deg_to_rad(_shot.w * 0.5))) - atan2(_shot.y, depth)
-	_camera.position = Vector3(_shot.x + pan + arc - 0.14, _shot.y + lift, Trail.FOOT_Z + depth + 1.15 * lead)
-	_camera.rotation = Vector3(pitch, atan2(_shot.x, depth) + heading * 0.027, 0.0)
-	_camera.fov = _shot.w + sin(0.27 * _seconds) * 0.39 - lead
+	var depth := maxf(-0.17 - Trail.FOOT_Z, 4.3 / _crop_height)
+	var pitch := atan(0.76 * tan(deg_to_rad(fov * 0.5))) - atan2(eye_y, depth)
+	_camera.position = Vector3(pan + arc - 0.14, eye_y + lift, Trail.FOOT_Z + depth + 1.15 * lead)
+	_camera.rotation = Vector3(pitch, heading * 0.027, 0.0)
+	_camera.fov = fov + sin(0.27 * _seconds) * 0.39 - lead

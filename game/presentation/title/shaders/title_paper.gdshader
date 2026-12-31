@@ -6,6 +6,7 @@ uniform float width_ratio = 1.0;
 uniform float opening = 0.0;
 uniform float age = 0.0;
 uniform float margin = 0.30;
+uniform bool night = false;
 
 void fragment() {
 	vec2 p = UV * vec2(width_ratio, 1.0);
@@ -39,6 +40,10 @@ void fragment() {
 	float tide = smoothstep(-0.085, 0.019, d + 0.05 * (bristle - 0.5)) * (1.0 - smoothstep(0.016, 0.083, d));
 	float opacity = clamp(0.43 * veil + 0.23 * ink1 + 0.43 * ink2 + 0.05 * tide, 0.0, 1.0);
 	vec3 mist = mix(vec3(0.51, 0.61, 0.56), vec3(0.85, 0.78, 0.65), smoothstep(0.23, 0.68, cloud));
+	if (night) {
+		mist = mix(vec3(0.10, 0.19, 0.35), vec3(0.44, 0.52, 0.65), cloud);
+		sheet = mix(sheet, vec3(0.49, 0.63, 0.79), smoothstep(0.0, 0.39, p.x) * 0.26);
+	}
 	vec3 col = mix(mist, sheet, 0.36 + 0.64 * smoothstep(-0.136, 0.089, d));
 	col = mix(col, vec3(0.29, 0.45, 0.41), 0.29 * tide * smoothstep(0.48, 0.71, broad + mottled * 0.24));
 	float rim = 1.0 - smoothstep(0.0006, 0.002, abs(d - 0.013 * (bristle - 0.5)));

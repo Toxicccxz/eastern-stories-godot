@@ -1,8 +1,8 @@
 class_name TitleScreen
 extends CanvasLayer
 
-## The title (DECISIONS「风起雪亭」) follows a traveler above town behind the main menu
-## and its dialogs. Each option changes the framing, traveler and weather. Starting a
+## The title (DECISIONS「风起雪亭」) follows a traveler behind the main menu
+## and its dialogs. Each choice cuts to a landscape without breaking stride. Starting a
 ## journey lifts the lettering off as smoke and lets the traveler pull ahead.
 ## It only shows things: the shell's state decides, and a start goes ahead at once whatever
 ## the title is still playing (it plays over the world as it is built, then fades).
@@ -151,6 +151,7 @@ func _process(delta: float) -> void:
 		_shell.version_marks[0].modulate.a = menu_fx.menu_alpha
 	if paper.visible:
 		_wash.set_shader_parameter("margin", menu_fx.paper_margin)
+		_wash.set_shader_parameter("night", terrace.scene == &"market")
 		_wash.set_shader_parameter("age", sky.clock)
 		_wash.set_shader_parameter("width_ratio", _root.size.x / maxf(1.0, TitleLogo.title_box(_root.size).x))
 		_motes.queue_redraw()
@@ -177,7 +178,7 @@ func _on_state(state: ApplicationShellState) -> void:
 	]
 	if starting and visible and not _entering:
 		if state.operation() == ApplicationShellState.Operation.NEW_GAME:
-			terrace.frame_traveler(&"trail", _shell.female_button.button_pressed, true)
+			terrace.cut_to(&"trail", _shell.female_button.button_pressed)
 		_enter()
 		return
 	if _entering:
@@ -229,7 +230,7 @@ func _hide() -> void:
 	visible = false
 	sky.set_weight(0.0)
 	terrace.visible = false
-	_shell.ambience.title_breeze = false
+	_shell.ambience.title_scene = &""
 	layer = LAYER
 	if _weather_wait != null:
 		_weather_wait.kill()
@@ -238,9 +239,9 @@ func _hide() -> void:
 
 func _reset() -> void:
 	terrace.visible = true
-	terrace.frame_traveler(&"trail", false, true)
+	terrace.cut_to(&"trail", false)
 	terrace.departure = 0.0
-	_shell.ambience.title_breeze = true
+	_shell.ambience.title_scene = &"trail"
 	sky.cover = 1.0
 	sky.open_r = 0.0
 	sky.push = 0.0
@@ -265,7 +266,8 @@ func _on_chosen(button: Button) -> void:
 	var choice: TitleScreenDefinition.Choice = definition.choice(StringName(button.name))
 	if choice == null:
 		return
-	terrace.frame_traveler(choice.shot, choice.heroine)
+	terrace.cut_to(choice.scene, choice.heroine)
+	_shell.ambience.title_scene = choice.scene
 	# Wait until the gilding clears before the wind brings the first petals.
 	if _weather_wait != null:
 		_weather_wait.kill()
@@ -282,7 +284,7 @@ func _on_chosen(button: Button) -> void:
 ## The ink burns away under a subdued sun. Hold white until the world is ready.
 func _enter() -> void:
 	_entering = true
-	_shell.ambience.title_breeze = false
+	_shell.ambience.title_scene = &""
 	layer = ENTERING_LAYER
 	if _weather_wait != null:
 		_weather_wait.kill()

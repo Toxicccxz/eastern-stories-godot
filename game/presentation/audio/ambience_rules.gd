@@ -158,11 +158,8 @@ func mix(context: AmbienceContext, category: String) -> AmbienceMix:
 	if context.epilogue:
 		return out
 	if context.screen != MusicContext.Screen.WORLD:
-		if context.screen == MusicContext.Screen.TITLE and context.title_breeze:
-			# The daylight hills, softer under the title theme. Leave the atlas quiet.
-			out.fade_seconds = 1.25
-			var hills: Dictionary = _settings.get(setting_for({}, "open"), {})
-			_add_layers(out, hills.get("day", []), -10.0, false, "day")
+		if context.screen == MusicContext.Screen.TITLE and context.title_scene != &"":
+			_title(out, context.title_scene)
 		return out
 	var place: Dictionary = place_for(context.region_id, context.map_id)
 	var night: bool = _night_frames.has(context.frame)
@@ -197,6 +194,21 @@ func mix(context: AmbienceContext, category: String) -> AmbienceMix:
 	if context.paused:
 		out.shift(_menu_db)
 	return out
+
+
+## Borrow the world's loops beneath the theme, without incidental calls or bells.
+func _title(out: AmbienceMix, scene: StringName) -> void:
+	out.fade_seconds = 1.25
+	match scene:
+		&"trail":
+			var hills: Dictionary = _settings.get(setting_for({}, "open"), {})
+			_add_layers(out, hills.get("day", []), -10.0, false, "day")
+		&"market":
+			_add_layers(out, _settings.get("market", {}).get("night", []), -12.0, false, "night")
+			_add(out, {"sound": "town_crowd"}, -16.0, false)
+		&"lake":
+			_add(out, _water.get("kinds", {}).get("lake", {}), -2.0, false)
+			_add(out, {"sound": "leaves"}, -20.0, false)
 
 
 func _add_layers(out: AmbienceMix, layers: Variant, db: float, muffled: bool, frame_key: String) -> void:
