@@ -484,7 +484,7 @@ func bring_beside_player(npc: NpcRuntimeState) -> bool:
 	if _map.npc_life.follows_every_way(npc):
 		body.global_position = _map.npc_walker().follower_spot(npc.character_id, location)
 	else:
-		body.global_position = _map.floor_items.at_feet(location, player_body.global_position, false, BESIDE)
+		body.global_position = _map.npc_walker().spot_beside(npc.character_id, location)
 	npc.set_world_location(_map.location_for_zone(location.zone_id))
 	_map.npc_life.npc_walked_in(npc)
 	return true

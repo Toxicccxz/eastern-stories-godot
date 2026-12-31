@@ -109,6 +109,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check_strike_and_escape(stage, sound)
 	_check_horses(stage, sound)
 	_check_props(stage, sound)
+	_check_road_and_gate(stage, sound)
 	_check_finale(stage, sound)
 	for voice: AudioStreamPlayer in sound.get_children():
 		if voice != wind:
@@ -241,6 +242,41 @@ func _check_props(stage: Stage, sound: VoxelSceneSound) -> void:
 		papers.elapsed = t
 		sound.sync(stage)
 		_check(sound._heard.size() == 1 and sound._heard.has(VoxelSceneSound.SILK), "only one scroll moves at a time")
+
+
+func _check_road_and_gate(stage: Stage, sound: VoxelSceneSound) -> void:
+	var push := stage.page(&"shove_barrow", 3.1)
+	push.elapsed = VoxelSceneSound.Barrow.PUSH
+	sound.sync(stage)
+	_check(sound._wheels != null and not sound._heard.has(VoxelSceneSound.DRAW), "the wheel moves before the blade")
+	push.elapsed = push.seconds
+	sound.sync(stage)
+	_check(sound._wheels == null and sound._heard.is_empty(), "one press stops the wheel and skips the draw")
+	var leap := stage.page(&"spring_out", 2.7)
+	leap.index = 1
+	leap.elapsed = VoxelSceneSound.Barrow.LAND
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "the second man does not land with the first")
+	leap.elapsed += VoxelSceneSound.Barrow.STAGGER
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.STONE), "his own landing")
+	var lay := stage.page(&"lay_sword", 3.5)
+	lay.elapsed = VoxelSceneSound.Surrender.LAND * lay.seconds
+	sound.sync(stage)
+	_check(sound._heard.size() == 1 and sound._heard.has(VoxelSceneSound.THOCK), "just the weight of the scabbard")
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "the desk stays quiet")
+	var book := stage.page(&"chant", 7.8)
+	book.elapsed = VoxelSceneSound.Procession.LAST_KNOCK * book.seconds
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.CLAPPER), "the last knock from behind the gate")
+	var gate := stage.page(&"part_gate", 2.0)
+	gate.elapsed = 0.45
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "a breath of silence before the gate answers")
+	gate.elapsed = VoxelSceneSound.Procession.HINGE * gate.seconds
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.WOOD) and not sound._heard.has(VoxelSceneSound.CLAPPER), "the door opens without another knock")
 
 
 func _check_finale(stage: Stage, sound: VoxelSceneSound) -> void:

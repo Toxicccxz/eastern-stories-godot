@@ -221,6 +221,8 @@ const LIE_LIFT: float = 0.2
 var frame: Node3D
 ## Where the palm meets a sheathed weapon at the left hip, in the torso's space.
 var hilt := Vector3.INF
+## A second, sheathed sword on the right: the whole thing comes off the belt.
+var hip_sword: Node3D
 ## The weapon drawn in its hand ("" none) and the node that holds it.
 var armed: String = ""
 var _weapon: Node3D
@@ -949,11 +951,34 @@ func _draw_prop(prop: String) -> void:
 			_box(_laid, Vector3(0, 0.66, 1.22), Vector3(0.38, 0.26, 0.24), Color(chest).darkened(0.12).to_html(false))
 			_box(_laid, Vector3(0, 0.84, 0.94), Vector3(0.44, 0.03, 0.3), _hex("metal", "c8a44a"))
 			_box(_laid, Vector3(0, 0.8, 1.08), Vector3(0.03, 0.04, 0.56), "6a5a3a")
-			_box(_laid, Vector3(0, 0.2, 1.36), Vector3(0.07, 0.4, 0.4), Color(wood).darkened(0.35).to_html(false))
-			_box(_laid, Vector3(0, 0.2, 1.36), Vector3(0.1, 0.1, 0.1), _hex("metal", "8a7a5a"))
-			_box(_laid, Vector3(0.18, 0.98, 1.3), Vector3(0.03, 0.9, 0.03), wood)
-			_box(_laid, Vector3(0.18, 1.3, 1.46), Vector3(0.02, 0.24, 0.3), cloth)
-			_box(_laid, Vector3(0.18, 1.18, 1.46), Vector3(0.025, 0.03, 0.31), _hex("accent", "e2c25c"))
+			var wheel := Node3D.new()
+			wheel.name = "Wheel"
+			wheel.position = _at(Vector3(0, 0.2, 1.36))
+			_laid.add_child(wheel)
+			var rim := _tone(Color(wood).darkened(0.35).to_html(false))
+			for i: int in 8:
+				var angle := i * TAU / 8.0
+				_s.tilted_box(wheel, Vector3(0, cos(angle), sin(angle)) * 0.18, Vector3(0.073, 0.043, 0.155), rim, Vector3(angle, 0, 0))
+				if i < 4:
+					_s.tilted_box(wheel, Vector3.ZERO, Vector3(0.04, 0.34, 0.03), _tone(wood), Vector3(angle, 0, 0))
+			_s.box(wheel, Vector3.ZERO, Vector3(0.12, 0.1, 0.1), _tone(_hex("metal", "8a7a5a")))
+			for x: float in [-0.08, 0.08]:
+				_box(_laid, Vector3(x, 0.35, 1.34), Vector3(0.045, 0.32, 0.08), wood)
+			var flag := Node3D.new()
+			flag.name = "Pennant"
+			flag.position = _at(Vector3(0.18, 0.55, 1.3))
+			_laid.add_child(flag)
+			_s.box(flag, Vector3(0, 0.43, 0), Vector3(0.03, 0.9, 0.03), _tone(wood))
+			_s.box(flag, Vector3(0, 0.75, 0.16), Vector3(0.02, 0.24, 0.3), _tone(cloth))
+			_s.box(flag, Vector3(0, 0.63, 0.16), Vector3(0.025, 0.03, 0.31), _tone(_hex("accent", "e2c25c")))
+
+
+## The stage can roll the same load away while take_guard() hides the one
+## attached to the torso. Its meshes stay shared, its moving parts do not.
+func copy_barrow() -> Node3D:
+	if _laid == null or _word("prop", "") != "barrow":
+		return null
+	return _laid.duplicate(0) as Node3D
 
 
 func _cangue(wood: String) -> void:
@@ -1028,14 +1053,25 @@ func _at_hip(x: float, long: float, wide: float, metal: String, wood: String, ta
 	var sheath: String = _hex("prop_color", "3a2a22")
 	var centre := Vector3(x, 0.56, 0.1)
 	var along := Vector3(0, cos(0.5), sin(0.5))
-	_tilted(torso, centre, Vector3(wide, long, 0.07), sheath, Vector3(0.5, 0, 0))
-	_tilted(torso, centre + along*(long/2.0 + 0.02), Vector3(0.14, 0.04, 0.08), metal, Vector3(0.5, 0, 0))
+	var belt := torso
+	if x < 0.0:
+		# Pivot the whole sword at the sheath's centre, +Y to the grip.
+		# Keep the boxes in torso space for the wearer's height and build.
+		hip_sword = Node3D.new()
+		torso.add_child(hip_sword)
+		hip_sword.position = _at(centre)
+		hip_sword.rotation.x = 0.5
+		belt = Node3D.new()
+		hip_sword.add_child(belt)
+		belt.transform = hip_sword.transform.inverse()
+	_tilted(belt, centre, Vector3(wide, long, 0.07), sheath, Vector3(0.5, 0, 0))
+	_tilted(belt, centre + along*(long/2.0 + 0.02), Vector3(0.14, 0.04, 0.08), metal, Vector3(0.5, 0, 0))
 	var handle := centre + along*(long/2.0 + 0.14)
-	_tilted(torso, handle, Vector3(0.05, 0.18, 0.05), wood, Vector3(0.5, 0, 0))
+	_tilted(belt, handle, Vector3(0.05, 0.18, 0.05), wood, Vector3(0.5, 0, 0))
 	if x > 0.0:
 		hilt = _at(handle)
 	if not tassel.is_empty():
-		_box(torso, centre + along*(long/2.0 + 0.19) + Vector3(0, -0.1, 0.03), Vector3(0.04, 0.14, 0.04), tassel)
+		_box(belt, centre + along*(long/2.0 + 0.19) + Vector3(0, -0.1, 0.03), Vector3(0.04, 0.14, 0.04), tassel)
 
 
 ## A box of the body at its plain-figure place `at` (torso and head heights follow the height),
