@@ -191,6 +191,8 @@ var _weary: float = 0.0
 var sitting: bool = false
 var showing: String = ""
 var _sit: float = 0.0
+var _meditating: bool = false
+var _fold: float = 0.0
 const SIT_SECONDS: float = 0.35
 ## Seated: the arms forward and in (the hands meet in the lap), the knees apart.
 const SIT_ARMS: Vector2 = Vector2(-0.72, 0.34)
@@ -578,6 +580,8 @@ func set_detail(enabled: bool) -> void:
 		torso.add_child(costume)
 		costume.position.y = _y(1.2)
 		costume.dress(look, coat, Vector3(_wide, _torso_k, _deep), _head_k, _gear != null)
+		if _fold > 0.0:
+			costume.crown.basis = neck.basis
 	costume.visible = enabled
 	# Real people are each the first child of their holder. Stagger even their blinks.
 	_idle_offset = fposmod(get_parent().get_index()*1.73 + float(coat.hash()%211)*0.031, 7.2) if enabled else 0.0
@@ -1188,6 +1192,13 @@ func can_peek() -> bool:
 		and pose == "stand" and gesture.is_empty()
 
 
+## 胜景静坐 shares sitting's exclusions with training. Only release our own seat.
+func meditate(active: bool) -> void:
+	if active or _meditating:
+		_meditating = active
+		sitting = active
+
+
 func _process(delta: float) -> void:
 	if not stone.is_empty():
 		return
@@ -1199,6 +1210,11 @@ func _process(delta: float) -> void:
 		_sledge.position.y = -0.45 * _torso_k
 		if not working or not at_ease or walking or fighting:
 			_downswing = false
+	if (_meditating or _fold > 0.0) and (walking or fighting or limp > 0.0 or saddle > 0.0 or staged_amount > 0.0):
+		# Movement and forced poses never have to wait for the camera to pull back.
+		meditate(false)
+		_sit = 0.0
+		_unbend()
 	var was_striding: bool = _run > 0.0 or _glide > 0.0
 	if not fighting and limp == 0.0 and saddle == 0.0 and staged_amount == 0.0 and not sitting and _sit == 0.0:
 		_run = move_toward(_run, 1.0 if running else 0.0, delta*8.0) if walking else 0.0
@@ -1335,10 +1351,15 @@ func _process(delta: float) -> void:
 			_off_hand.lower()
 		_unbend()
 	_sit = move_toward(_sit, 1.0 if sitting and not walking else 0.0, delta/SIT_SECONDS)
+	if _fold > 0.0 and (_sit == 0.0 or (sitting and not _meditating)):
+		_unbend()
 	if _sit > 0.0:
-		_sit_pose()
+		if _meditating or _fold > 0.0:
+			_meditation_pose()
+		else:
+			_sit_pose()
 		_tremble()
-		_blink()
+		_blink(_fold >= 0.6)
 		return
 	# 过场动作: a scene's pose is the whole body's while it stands there.
 	if staged_amount > 0.0 and (not walking or STAGED_MOVED.has(staged)) and STAGED.has(staged):
@@ -1750,6 +1771,40 @@ func _sit_pose() -> void:
 		torso.position.y = rise
 
 
+## Open the knees outwards, raising the right foot before the ankles cross.
+## Once settled, move just the upper body with the breath.
+func _meditation_pose() -> void:
+	var k := smoothstep(0.0, 1.0, _sit)
+	var hip := 0.57*_legs_k
+	var sink := (hip - FOOT)*(1.0 - cos(k*PI/2.0))
+	var rise := snappedf(sin(clock*1.15)*0.016*k, BREATH_STEP) - sink
+	_turn(torso, Vector3.ZERO)
+	if not is_equal_approx(torso.position.y, rise):
+		torso.position.y = rise
+	if _fold == k:
+		return
+	_fold = k
+	var nod := Basis(Vector3.RIGHT, 0.14*k)
+	_bend(neck, nod, _y(1.2))
+	if costume != null:
+		costume.crown.basis = nod
+	var bone := _shank()
+	for i: int in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var lift := -2.13*(k + 0.235*sin(PI*k)) if i == 0 else -1.32*k
+		var thigh := Basis.from_euler(Vector3(-1.83, side*0.57, 0.0)*k)
+		var shin := Basis.from_euler(Vector3(lift, -side*1.16*k*k, 0.0))
+		legs[i].position.y = hip - sink
+		legs[i].basis = thigh
+		_bend(knees[i], thigh.inverse()*shin, -bone)
+		_bend(ankles[i], shin.inverse()*Basis(Vector3.UP, -side*1.4*k*k), -2.0*bone)
+		# Shoulders drop, forearms turn in, hands resting just above the knees.
+		var arm := Basis.from_euler(Vector3(-0.22, 0.0, side*0.09)*k)
+		var fore := Basis.from_euler(Vector3(-1.0, -side*0.71, 0.0)*k)
+		arms[i].basis = arm
+		_bend(elbows[i], arm.inverse()*fore, -UPPER_ARM*_torso_k)
+
+
 ## A scene's pose (STAGED), `staged_amount` of the way into it: the arms, the lean, the legs
 ## trailing behind with the hips sunk onto them.
 func _staged_pose() -> void:
@@ -1791,8 +1846,8 @@ func _tremble() -> void:
 		torso.position.x = off
 
 
-func _blink() -> void:
-	var lids: float = 0.12 if fmod(clock + _idle_offset,4.3)<0.13 else 1.0
+func _blink(closed: bool = false) -> void:
+	var lids: float = 0.12 if closed or fmod(clock + _idle_offset,4.3)<0.13 else 1.0
 	if _lap_sword != null and _lap_sword.visible and torso.rotation.x > 0.15:
 		lids = 0.12
 	if not is_equal_approx(eyes.scale.y, lids):
@@ -2455,6 +2510,7 @@ static func _two_bones(from: Vector3, to: Vector3, a: float, b: float, pole: Vec
 ## Out of the fight's poses: every part back where the everyday ones expect it.
 func _unbend() -> void:
 	_bent = false
+	_fold = 0.0
 	for i: int in 2:
 		arms[i].basis = Basis.IDENTITY
 		legs[i].transform = Transform3D(Basis.IDENTITY, Vector3((-1.0 if i == 0 else 1.0)*0.17*maxf(_wide, 0.9), 0.57*_legs_k, 0))

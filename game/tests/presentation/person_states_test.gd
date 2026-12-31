@@ -20,6 +20,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_bearing(tree)
 	_check_running(tree)
 	_check_gliding(tree)
+	_check_meditating(tree)
 	await _check_in_a_session(tree)
 	return {"assertions": assertions, "failures": failures}
 
@@ -270,6 +271,52 @@ func _check_gliding(tree: SceneTree) -> void:
 	figure._process(0.01)
 	check(figure.glide_lift == 0.0 and figure.shown_pose != null, "a fight takes over immediately")
 	figure.free()
+
+
+## A scenic seat folds both legs, unlike a training pause. It yields to movement
+## while the camera is still pulling back.
+func _check_meditating(tree: SceneTree) -> void:
+	for gender: StringName in [CharacterState.GENDER_MALE, CharacterState.GENDER_FEMALE]:
+		var figure := Person.new()
+		figure.configure(PersonLooks.player(String(gender)))
+		figure.dress_player({})
+		tree.root.add_child(figure)
+		figure.set_process(false)
+		figure.set_detail(gender == CharacterState.GENDER_MALE)
+		figure.meditate(true)
+		figure._process(Person.SIT_SECONDS*0.5)
+		var halfway := figure.torso.position.y
+		check(figure.sitting and halfway < -0.05 and figure.sole(0).y > 0.1 and absf(figure.sole(1).y) < 0.01, "the right foot lifts before crossing the left")
+		figure._process(Person.SIT_SECONDS*0.5)
+		var settled := figure.torso.position.y
+		var foot := figure.sole(0)
+		check(settled < -0.38 and settled < halfway and figure.eyes.scale.y < 0.2, "settled, eyes closed")
+		figure.set_detail(true)
+		check(figure.costume.crown.basis.is_equal_approx(figure.neck.basis), "detail added even after settling follows the bowed head")
+		check(absf(foot.x) < 0.08 and absf(figure.sole(1).x) < 0.08 and foot.y - figure.sole(1).y > 0.15, "shoes tucked across one another")
+		check(figure.hand(0).y < 0.45 and figure.hand(0).z > 0.17 and figure.hand(1).z > 0.17, "hands above the folded legs")
+		var breathing := false
+		for i: int in 6:
+			figure._process(0.5)
+			breathing = breathing or absf(figure.torso.position.y - settled) > 0.01
+		check(breathing and figure.sole(0).is_equal_approx(foot) and figure.position == Vector3.ZERO, "the chest rises, the seat stays put")
+		figure.meditate(false)
+		figure._process(Person.SIT_SECONDS*0.5)
+		check(not figure.sitting and figure.torso.position.y > settled and figure.torso.position.y < -0.05, "rises smoothly on release")
+		figure.walking = true
+		figure._process(0.01)
+		check(figure.knees[0].transform == Transform3D.IDENTITY and figure.neck.transform == Transform3D.IDENTITY and figure.costume.crown.basis == Basis.IDENTITY, "walking takes back the joints immediately")
+		figure.walking = false
+		figure.meditate(true)
+		figure._process(Person.SIT_SECONDS)
+		figure.meditate(false)
+		figure._process(Person.SIT_SECONDS)
+		check(is_zero_approx(figure.sole(0).y) and is_zero_approx(figure.sole(1).y) and figure.elbows[0].transform == Transform3D.IDENTITY, "standing releases both legs and sleeves")
+		figure.sitting = true
+		figure.meditate(false)
+		figure._process(Person.SIT_SECONDS)
+		check(figure.sitting and figure.torso.position.y < -0.4 and figure.knees[0].transform == Transform3D.IDENTITY, "a later scenic cleanup leaves training's seat alone")
+		figure.free()
 
 
 ## A real session: the view reads the player's and an NPC's own state and dresses their figures.

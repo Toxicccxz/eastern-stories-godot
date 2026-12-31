@@ -18,6 +18,11 @@ const WORLD_CAPACITY: int = 100_000_000_000
 ## for isolated map compositions without one.
 var session: WorldSessionController
 var player_body: WorldCharacterBody2D
+## Sitting is an interruptible exploration pose. World time, patrols and
+## encounters keep running. Only the earned resources persist.
+var scenic_rest: ScenicSpot
+var _settle_left: float = 0.0
+var _seat: Vector2
 # --- components ---
 var corpses: WorldMapCorpses = WorldMapCorpses.new(self)
 var floor_items: WorldMapFloorItems = WorldMapFloorItems.new(self)
@@ -490,6 +495,7 @@ func _on_viewport_resized() -> void:
 
 
 func prepare_for_deactivation() -> void:
+	end_scenic_rest()
 	traffic.leave()
 	if player_body == null:
 		return
@@ -538,6 +544,8 @@ func _zone_exited(body: Node2D, zone: WorldPhysicalZoneArea2D) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if scenic_rest != null:
+		_advance_scenic_rest(_delta)
 	if _initialized and player_body != null and player_body.player_controlled:
 		patrols.hold_player()
 		if not _world_simulation_gate.is_frozen():
@@ -1135,6 +1143,60 @@ func traverse_same_map_passage(portal: PortalDefinition) -> void:
 
 func last_passage_traversal() -> RefCounted:
 	return _last_passage_traversal
+
+
+func scenic_position(spot: ScenicSpot) -> Vector2:
+	var marker := resolve_spawn_marker(spot.point)
+	return marker.global_position + spot.offset if marker != null else Vector2.INF
+
+
+func scenic_spot() -> ScenicSpot:
+	if not _initialized or _player == null or player_body == null:
+		return null
+	var spot := ScenicSpot.at_zone(_player.world_location().zone_id)
+	if spot == null or player_body.held or player_body.walk_paused or _player.state.ghost:
+		return null
+	if not player_near([spot.zone_id], scenic_position(spot), spot.reach):
+		return null
+	return spot if can_act(true) and not scene_running() else null
+
+
+func begin_scenic_rest() -> bool:
+	if scenic_rest != null:
+		return false
+	var spot := scenic_spot()
+	if spot == null:
+		return false
+	scenic_rest = spot
+	_seat = player_body.global_position
+	_settle_left = GameContent.catalog().pacing().qinggong.sit_ms / 1000.0
+	player_body.quarantine_current_movement_input()
+	return true
+
+
+func end_scenic_rest() -> void:
+	if scenic_rest == null:
+		return
+	scenic_rest = null
+	_settle_left = 0.0
+
+
+func _advance_scenic_rest(delta: float) -> void:
+	# Entry has already checked the marker, reach and saveable ground. The
+	# position may not change at all during a sit.
+	if (
+		player_body.global_position != _seat
+		or (not player_body.movement_input_quarantined() and player_body.movement_input_is_pressed())
+		or _player.world_location().zone_id != scenic_rest.zone_id
+		or player_body.held or player_body.walk_paused or _player.state.ghost
+		or not can_act(true) or scene_running()
+	):
+		end_scenic_rest()
+	elif _settle_left > 0.0:
+		_settle_left -= delta
+		if _settle_left <= 0.000001:
+			_settle_left = 0.0
+			GameContent.catalog().pacing().qinggong.settle(_player.state)
 
 
 ## Whether the player may use something on this map right now. `idle` adds

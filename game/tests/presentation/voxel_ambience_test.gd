@@ -8,6 +8,7 @@ var assertions: int = 0
 var failures: Array[String] = []
 
 const Ambience = preload("res://presentation/voxel/voxel_ambience.gd")
+const ScenicDrift := preload("res://presentation/voxel/scenic_drift.gd")
 ## Far enough that the camera's sight (an orthogonal view 24 units high) never reaches it.
 const FAR := Vector3(300.0, 0.0, 0.0)
 
@@ -19,6 +20,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_test_slow_sway_written_by_steps(tree)
 	_test_leaf_fans_sway_smoothly(tree)
 	_test_swarms_keep_in_their_box()
+	_test_scenic_drift()
 	_test_swarm_out_of_sight_is_left(tree)
 	_test_flag_shadow_still_under_lamps(tree)
 	_test_flag_on_occluder(tree)
@@ -178,6 +180,36 @@ func _test_veil_wind() -> void:
 	_check(start.x > 0.0 and end.x == start.x and end.y > start.y, "a wind turn adds to the dust's travel without resetting its previous drift")
 	_check(is_equal_approx(weather.y, 0.25) and is_equal_approx(weather.z, 0.7), "the shade tracks dawn and rain")
 	air.free()
+
+
+## One close-up batch can change with dusk. The headless renderer does not
+## retain instance transforms, so sample the same poses sent to the renderer.
+func _test_scenic_drift() -> void:
+	var drift := ScenicDrift.new()
+	for kind: String in ["petals", "leaves", "fireflies", "motes"]:
+		drift.setup(kind)
+		var batch := drift.multimesh
+		var material := drift.material_override as StandardMaterial3D
+		_check(not drift.visible and batch.instance_count > 0 and batch.instance_count <= 16 and drift.get_child_count() == 0, "%s: one small batch" % kind)
+		drift.advance(0.25, 0.35)
+		_check(drift.visible and is_equal_approx(material.albedo_color.a, 0.35), "%s: follows the camera in" % kind)
+		var clear := true
+		for frame: int in 120:
+			for i: int in batch.instance_count:
+				var at := drift._pose(i, frame*0.19).origin
+				clear = clear and batch.custom_aabb.has_point(at) and Vector2(at.x, at.z).length() > 0.9
+		_check(clear, "%s: inside the batch bounds, clear of the seated figure" % kind)
+		var first := drift._pose(1, 0.0)
+		var next := drift._pose(1, 0.7)
+		if kind == "fireflies":
+			_check(first.origin != next.origin and first.basis.get_scale() != next.basis.get_scale(), "fireflies wander and pulse")
+		elif kind == "motes":
+			_check(first.origin.y < next.origin.y, "motes rise")
+		else:
+			_check(first.origin.y > next.origin.y and first.basis.orthonormalized() != next.basis.orthonormalized(), "%s tumble down" % kind)
+		drift.advance(0.25, 0.0)
+		_check(not drift.visible, "%s: hidden after the fade" % kind)
+	drift.free()
 
 
 ## However long they drift, a swarm's things stay inside its MultiMesh's own box, which is set.

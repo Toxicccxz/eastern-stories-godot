@@ -20,6 +20,10 @@ var _stride_speed: float = 0.0
 func stamina_fraction() -> float:
 	return QinggongRules.fraction(_player.state) if _player != null else 1.0
 
+func stamina_reserve() -> float:
+	return QinggongRules.reserve(_player.state) if _player != null else 0.0
+
+
 var _player: WorldPlayerRuntimeType
 var _npc: NpcRuntimeState
 var _character_id: StringName = &""

@@ -1,0 +1,15 @@
+{
+	"source": "native: 胜景静坐。沿用已有远望、石阶、渡口等地标。溪上潭取瀑布西南的岸石。",
+	"spots": {
+		"snow.sroad5": {"drift": "petals", "night_drift": "fireflies"},
+		"canyon.road": {"drift": "motes", "night_drift": "motes"},
+		"choyin.platform": {"drift": "petals", "night_drift": "motes"},
+		"temple.entrance": {"drift": "leaves", "night_drift": "motes", "point": "temple.entrance.gate_return"},
+		"green.water": {"drift": "leaves", "night_drift": "fireflies", "point": "green.water.stoneroom_return", "offset": [64, 96], "reach": 64},
+		"oldpine.south_slope.pool": {"drift": "leaves", "night_drift": "fireflies", "point": "oldpine.south_slope.pool.falls", "offset": [-28, 192], "reach": 48},
+		"sunhill.dukou": {"drift": "motes", "night_drift": "fireflies", "point": "sunhill.dukou.ferry_arrival"},
+		"latemoon.park.yard1": {"drift": "petals", "night_drift": "fireflies", "point": "latemoon.park.yard1.manor_arrival", "offset": [50, 78], "reach": 70},
+		"fanfang.cliff_top": {"drift": "motes", "night_drift": "motes", "point": "fanfang.cliff_top.valley_arrival", "offset": [-96, 200], "reach": 68},
+		"guanbei.steppe_road": {"drift": "leaves", "night_drift": "motes", "point": "guanbei.steppe_road.camp_arrival"}
+	}
+}

@@ -129,6 +129,7 @@ var _unread_pages: Array[Callable] = []
 var focus_marker: WorldFocusMarker
 ## 脚力, at the player's feet while travelling or catching breath.
 var stamina_bar: WorldStaminaBar
+var scenic_overlay: ScenicRestOverlay
 ## The interaction popup (DECISIONS「说话和交互」): what the target is and offers.
 var interaction_panel: InteractionPanel
 ## What NPCs say, over their heads (DECISIONS「手感」).
@@ -288,6 +289,8 @@ func _ready() -> void:
 	confirm_prompt.cancelled.connect(questions.on_prompt_cancelled)
 	confirm_prompt.chosen.connect(questions.on_prompt_chosen)
 	_build_menu()
+	scenic_overlay = ScenicRestOverlay.new()
+	add_child(scenic_overlay)
 	arts_page.configure(_session)
 	if _session != null:
 		life_overlay = PlayerLifeOverlay.new()
@@ -468,18 +471,45 @@ func key_terms() -> Array[String]:
 ## toasts fade away with them, the toasts keeping what comes for after the scene.
 func scene_cover(amount: float) -> void:
 	_scene_cover = clampf(amount, 0.0, 1.0)
-	_presentation_layout.toasts.held = _scene_cover > 0.0
+	_presentation_layout.toasts.held = scene_covered()
 	_fade_hud()
 
 
-## Whether a scene's bars are in at all (the room's text at the top stays away meanwhile).
+## A scene's bars or a quiet view: no room text, quest markers or exit arrows.
 func scene_covered() -> bool:
-	return _scene_cover > 0.0
+	return _scene_cover > 0.0 or sitting_at_view()
+
+
+func sitting_at_view() -> bool:
+	return scenic_overlay != null and scenic_overlay.visible
+
+
+## The nearby list refreshes less often than movement. Check that the offered seat is
+## still the one within reach before asking the live map to begin.
+func sit_at(map: WorldMapController, id: StringName) -> void:
+	if not is_instance_valid(map) or map != _session.active_map() or panel_open() or menu.is_presented() or dialogue_box.is_open() or scene_covered() or card_over():
+		return
+	var spot := map.scenic_spot()
+	if spot != null and spot.id == id and map.begin_scenic_rest():
+		_follow_scenic_rest(map)
+
+
+func _follow_scenic_rest(map: WorldMapController) -> void:
+	var was := sitting_at_view()
+	scenic_overlay.follow(map)
+	if sitting_at_view() == was:
+		return
+	_glide_tap_left = 0.0
+	_presentation_layout.bar.visible = not sitting_at_view()
+	speech_bubbles.visible = not sitting_at_view()
+	_presentation_layout.toasts.held = scene_covered()
+	_fade_hud()
+	_elapsed = INF
 
 
 ## The status card and the toasts as the open menu and a scene leave them.
 func _fade_hud() -> void:
-	var alpha: float = 0.0 if _menu_hides_hud else 1.0 - _scene_cover
+	var alpha: float = 0.0 if _menu_hides_hud or sitting_at_view() else 1.0 - _scene_cover
 	for part: CanvasItem in [_presentation_layout.bar, _presentation_layout.toasts]:
 		if part != null:
 			part.modulate.a = alpha
@@ -816,7 +846,7 @@ var _interacting: WorldNearbyThing
 ## nothing is in reach (or the player cannot act).
 func interact() -> bool:
 	var thing: WorldNearbyThing = nearby.target()
-	if thing == null or _session == null or not _session.portable_inventory_available():
+	if thing == null or _session == null or sitting_at_view() or not _session.portable_inventory_available():
 		return false
 	var single: InteractionOption = nearby.direct(thing)
 	var map := _session.active_map() as WorldMapController
@@ -1067,6 +1097,7 @@ func _process(delta: float) -> void:
 	if not visible and available and not fighting:
 		_elapsed = INF
 	visible = available and not fighting
+	_follow_scenic_rest(current as WorldMapController if visible else null)
 	stamina_bar.follow(self, current as WorldMapController, delta)
 	if menu.in_pause_view():
 		# 系统 holds the world (the shell's pause): only its questions stay checked.

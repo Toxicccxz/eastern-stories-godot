@@ -157,6 +157,20 @@ func release() -> void:
 	_chosen = false
 
 
+## Number of Tab / Y presses to select 静坐 at a shared view. Keep the original order
+## (the chain's climb and 查看, for example) while making a seat behind them visible.
+func steps_to_scenic() -> int:
+	if _things.size() < 2 or not _things.any(func(thing: WorldNearbyThing) -> bool: return thing.kind == WorldNearbyThing.Kind.SCENIC):
+		return -1
+	var ranked := _ranked()
+	var here := ranked.find(target())
+	if here >= 0 and ranked.size() > 1:
+		for step: int in ranked.size():
+			if ranked[(here + step) % ranked.size()].kind == WorldNearbyThing.Kind.SCENIC:
+				return step
+	return -1
+
+
 ## What a thing that does one thing does (a door, an item on the floor, a room's service,
 ## a sign that is only looked at); null for one whose popup lists its options (an NPC, a
 ## corpse, a landmark with an action: 放弃 or 抓住藤蔓 is never done by a stray click).
@@ -194,6 +208,8 @@ func prompt_text(thing: WorldNearbyThing) -> String:
 	if option == null:
 		return tr("交互")
 	match thing.kind:
+		WorldNearbyThing.Kind.SCENIC:
+			return "%s · %s" % [shown_name(thing), tr(option.label)]
 		WorldNearbyThing.Kind.SERVICE:
 			return thing.services[0].context_title()
 		WorldNearbyThing.Kind.DOOR, WorldNearbyThing.Kind.ITEM:
@@ -285,7 +301,7 @@ func _yields(map: WorldMapController, things: Array[WorldNearbyThing]) -> Dictio
 	var places: Array[Vector2] = []
 	var looks: Array[WorldNearbyThing] = []
 	for thing: WorldNearbyThing in things:
-		if thing.kind not in [WorldNearbyThing.Kind.SERVICE, WorldNearbyThing.Kind.DOOR, WorldNearbyThing.Kind.LANDMARK]:
+		if thing.kind not in [WorldNearbyThing.Kind.SERVICE, WorldNearbyThing.Kind.DOOR, WorldNearbyThing.Kind.LANDMARK, WorldNearbyThing.Kind.SCENIC]:
 			continue
 		var acts: bool = options_for(map, thing).any(func(option: InteractionOption) -> bool: return option.label != "查看" and option.available())
 		if acts:
@@ -305,10 +321,12 @@ func _yields(map: WorldMapController, things: Array[WorldNearbyThing]) -> Dictio
 ## A passing figure never steals focus from anything at rest.
 func _priority(thing: WorldNearbyThing) -> int:
 	if thing.bribe_only:
-		return 4
+		return 5
 	if thing.kind == WorldNearbyThing.Kind.PASSER:
-		return 3
+		return 4
 	if thing.kind == WorldNearbyThing.Kind.OUTLOOK:
+		return 3
+	if thing.kind == WorldNearbyThing.Kind.SCENIC:
 		return 2
 	return 1 if _yielding.has(_key(thing)) else 0
 
@@ -468,6 +486,9 @@ func options_for(map: WorldMapController, thing: WorldNearbyThing) -> Array[Inte
 	)
 	var actions: SharedUiContextActions = _ui.actions
 	match thing.kind:
+		WorldNearbyThing.Kind.SCENIC:
+			if player_available:
+				offered.append(InteractionOption.new("静坐", _ui.sit_at.bind(map, thing.id)))
 		WorldNearbyThing.Kind.OUTLOOK:
 			if player_available:
 				offered.append(InteractionOption.new("远望", _look_out.bind(map, thing.id)))

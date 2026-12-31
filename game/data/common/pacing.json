@@ -122,6 +122,8 @@
 		"map_page": true,
 		"run_speed_percent": 160,
 		"qinggong": {
+			"sit_ms": 5000,
+			"spirit_gain": 5,
 			"speed_percent": 250,
 			"base_ms": 3000,
 			"per_level_ms": 100,
