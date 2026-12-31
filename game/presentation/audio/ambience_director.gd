@@ -34,7 +34,9 @@ var _streams: Dictionary[StringName, AudioStream] = {}
 ## Sprinkle sound → seconds until it may sound again.
 var _sprinkle_wait: Dictionary[StringName, float] = {}
 var _sprinkle_player: AudioStreamPlayer
-var _since_poll: float = 0.0
+# Start the title loops with the first frame of the scene. Only subsequent
+# checks for a change of surroundings wait for the polling interval.
+var _since_poll: float = POLL_SECONDS
 var _rng := RandomNumberGenerator.new()
 var _ground_layer: TileMapLayer
 var _structure_layer: TileMapLayer

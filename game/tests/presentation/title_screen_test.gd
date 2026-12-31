@@ -208,6 +208,7 @@ func _test_shell(tree: SceneTree) -> void:
 		shell.queue_free()
 		return
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.MAIN_MENU and title.visible, "the title shows behind the main menu")
+	_check(shell.ambience.playing_layers().size() == 2, "wind and birds are in place before the menu can reflow")
 	_check(title.layer < shell.shell_canvas.layer, "under the shell's dialogs")
 	_check(title.menu_fx.buttons().has(shell.new_game_button) and shell.new_game_button.theme_type_variation == &"TitleMenuItem", "the menu's own buttons, dressed")
 	_check(shell.new_game_button.get_node_or_null("Letters") != null and shell.new_game_button.get_node_or_null("Swash") != null, "with pixel letters and a stroke")
