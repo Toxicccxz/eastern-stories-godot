@@ -428,9 +428,27 @@ func _horse(w: float, d: float) -> void:
 		s.box(horse,Vector3(0,body_h+0.36,-0.05),Vector3(0.34,0.12,0.36),"5a3a28")
 	_horse_tail(horse,body_h,long,mane)
 
+## The stationary mount keeps its usual batches. A charge alone asks for jointed legs.
+class PonyLeg:
+	var hip := Node3D.new()
+	var knee := Node3D.new()
+
+
+func build_mount(horse: Node3D, mount: Dictionary, legs: Array[PonyLeg] = []) -> float:
+	data = mount
+	s = Shapes.new()
+	var coat: String = String(data.get("coat", "5a3a2a"))
+	var mane: String = String(data.get("mane", "2a2420"))
+	var body_h: float = _horse_body(horse, 1.8, coat, mane, false, legs)
+	_horse_tail(horse, body_h, 1.8, mane)
+	s.box(horse, Vector3(0, body_h + 0.28, -0.05), Vector3(0.56, 0.06, 0.5), String(data.get("cloth", "8a3a2a")))
+	s.flush()
+	return body_h + 0.32
+
+
 ## The horse itself: barrel, chest, legs (one hind foot resting), neck and head with its blaze,
 ## ears and eyes. Returns the barrel's height, for what goes on its back.
-func _horse_body(horse: Node3D, long: float, coat: String, mane: String, grazing: bool = false) -> float:
+func _horse_body(horse: Node3D, long: float, coat: String, mane: String, grazing: bool = false, legs: Array[PonyLeg] = []) -> float:
 	var body_h: float = 1.05
 	s.box(horse,Vector3(0,body_h,-0.1),Vector3(0.5,0.52,long*0.62),coat)
 	s.box(horse,Vector3(0,body_h+0.08,-long*0.36),Vector3(0.44,0.4,0.2),coat)
@@ -438,6 +456,17 @@ func _horse_body(horse: Node3D, long: float, coat: String, mane: String, grazing
 	for i: int in 4:
 		var x: float = -0.16 if i%2==0 else 0.16
 		var z: float = long*0.22 if i<2 else -long*0.3
+		if not legs.is_empty():
+			var leg: PonyLeg = legs[i]
+			var bone := (body_h - 0.26) * 0.5
+			horse.add_child(leg.hip)
+			leg.hip.position = Vector3(x, bone * 2.0, z)
+			leg.hip.add_child(leg.knee)
+			leg.knee.position.y = -bone
+			for joint: Node3D in [leg.hip, leg.knee]:
+				s.box(joint, Vector3.DOWN * bone * 0.5, Vector3(0.12, bone, 0.14), coat)
+			s.box(leg.knee, Vector3(0, 0.05 - bone, 0.02), Vector3(0.13, 0.1, 0.17), "2e2a26")
+			continue
 		var lift: float = 0.08 if i==3 else 0.0
 		s.box(horse,Vector3(x,(body_h-0.26)/2+lift,z),Vector3(0.12,body_h-0.26,0.14),coat)
 		s.box(horse,Vector3(x,0.05+lift,z+0.02),Vector3(0.13,0.1,0.17),"2e2a26")

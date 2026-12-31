@@ -1957,18 +1957,7 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 			var horse := Node3D.new()
 			horse.name = "Horse"
 			horse.position = Vector3(0,0,-0.1)
-			var town := Town.new()
-			var s := Shapes.new()
-			town.s = s
-			town.root = actor
-			town.data = mount
-			var coat: String = String(mount.get("coat","5a3a2a"))
-			var mane: String = String(mount.get("mane","2a2420"))
-			var body_h: float = town._horse_body(horse,1.8,coat,mane)
-			town._horse_tail(horse,body_h,1.8,mane)
-			s.box(horse,Vector3(0,body_h+0.28,-0.05),Vector3(0.56,0.06,0.5),String(mount.get("cloth","8a3a2a")))
-			s.flush()
-			(model as Person).mount(horse,body_h+0.32)
+			(model as Person).mount(horse, Town.new().build_mount(horse, mount))
 	var low: bool = crawler or look.get("animal",false)
 	if low:
 		# (As it is scaled itself: a tiger's size is inside it.)
@@ -2645,6 +2634,8 @@ func _plant_contacts() -> PackedVector3Array:
 	for id: StringName in actors:
 		if id != map.player_body.character_id and actors[id].visible and actors[id].position.distance_squared_to(player)<400:
 			contacts.append(actors[id].position)
+	if is_instance_valid(staging_show):
+		staging_show.motion.drops.bend_grass(contacts, camera.basis.x)
 	if geometry.foliage.sward != null:
 		for animal: Node3D in geometry.critters:
 			contacts.append(animal.position)
@@ -2710,6 +2701,13 @@ func _update_occlusion() -> void:
 				reach = 1.25
 			targets.append(Vector4(centre.x, centre.y, centre.z, reach))
 			axes.append(axis)
+	# Follow a falling prop past the actor's feet, until the next shot.
+	if is_instance_valid(staging_show) and targets.size() < VoxelOcclusion.LIMIT:
+		var prop: Vector3 = staging_show.motion.drops.prop
+		if prop.is_finite():
+			var at: Vector3 = staging_show.motion.drops.to_global(prop)
+			targets.append(Vector4(at.x, at.y, at.z, 1.15))
+			axes.append(Vector3.ZERO)
 	# The player's opening reveals an approached door too. An empty threshold must
 	# not punch an independent ghost patch into a roof without a person behind it.
 	occlusion.update(camera, targets, axes)

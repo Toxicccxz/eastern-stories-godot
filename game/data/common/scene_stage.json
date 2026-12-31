@@ -8,12 +8,30 @@
 		"gap": 1.5
 	},
 	"step_back_px": 30,
+	"embrace": {
+		"looks": {"comfort": {"lift": 0.47, "touch": 0.69}}
+	},
+	"fumble": {
+		"_comment": "Loose from the hand at release, first touch at half time. Height under the centre at rest and rebound height in voxel units.",
+		"release": 0.23,
+		"looks": {
+			"bowl": {"body": "cedecb", "rim": "436b75", "wine": "a44b21", "height": 0.04},
+			"ladle": {"body": "995429", "rim": "d6d6bc", "height": 0.075, "bounce": 0.16},
+			"pestle": {"body": "b27b43", "rim": "e9d5ac", "height": 0.09, "bounce": 0.10}
+		}
+	},
 	"seconds": {
 		"_comment": "face: the turn; bow: down, held, up; kneel / rise / draw / sheathe / fall: into (or out of) the pose, which then stays; startle: the hop; shiver / reach: how long it lasts (with `hold`: until that person's next action); hand / toss: the reach, the flight and the catch together; step_back: the step; punch: the blow out (and back, without `hold`); push: the hand out and back; stumble: the lurch and the standing again; emerge: rising out of the ground; dissolve: thinning away.",
 		"face": 0.8,
 		"conceal": 0.1,
 		"carry": 2.4,
 		"embrace": 14.0,
+		"pierce": 8.2,
+		"channel": 12.5,
+		"fumble": 4.5,
+		"brandish": 4.0,
+		"leap_out": 5.0,
+		"charge": 7.0,
 		"warn": 10.0,
 		"snatch": 4.65,
 		"vault": 5.9,
@@ -22,6 +40,7 @@
 		"thrust": 3.1,
 		"bow": 3.6,
 		"kneel": 1.6,
+		"sit_up": 2.2,
 		"rise": 1.6,
 		"draw": 1.2,
 		"sheathe": 1.2,

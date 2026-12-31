@@ -1688,7 +1688,7 @@
 					"npc_in": "fanfang.fire_hall",
 					"not_mark": "铜牒到手",
 					"steps": [
-						{ "emote": "从火坛后头站起来，手里一片发黑的铜。", "shot": "near", "do": {"act": "face", "toward": "player"} },
+						{ "emote": "从火坛后头站起来，手里一片发黑的铜。", "shot": "near", "do": [{"act": "face", "toward": "player"}, {"act": "brandish", "item": "native:fanfang/bronze_tablet"}] },
 						{ "line": "净室里传出一声骂，是波斯话。门没有开。\n", "shot": {"look": "fanfang.priest_room.fire_priest.1"}, "do": {"act": "face", "toward": "fanfang.priest_room.fire_priest.1"} }
 					]
 				},
@@ -1698,11 +1698,11 @@
 					"npc_in": "fanfang.fire_hall",
 					"not_mark": "铜牒到手",
 					"steps": [
-						{ "say": "拿着。走。", "do": [{"act": "walk", "to": "player"}, {"act": "toss", "item": "native:fanfang/bronze_tablet", "to": "player"}], "shot": {"two": "player"} },
+						{ "say": "拿着。走。", "do": {"act": "toss", "item": "native:fanfang/bronze_tablet", "to": "player"}, "shot": {"two": "player"} },
 						{ "give": "native:fanfang/bronze_tablet" },
 						{ "mark": "铜牒到手" },
 						{ "mark": "大秦人被清走" },
-						{ "line": "黑影翻过屋顶的方洞，没了。火坛底下的暗格开着，空的。\n", "do": {"act": "walk", "to": "fanfang.fire_hall.shadow.1", "stay": true}, "shot": {"look": "fanfang.fire_hall.shadow.1"}, "color": "HIW" },
+						{ "line": "黑影翻过屋顶的方洞，没了。火坛底下的暗格开着，空的。\n", "do": {"act": "leap_out", "to": "fanfang.fire_hall.landmark.fire"}, "shot": {"look": "fanfang.fire_hall.landmark.fire"}, "color": "HIW" },
 						{ "leave": "native.npc.shadow_thief", "do": {"act": "exit", "by": "fanfang.fire_hall.shadow.1"} }
 					]
 				}

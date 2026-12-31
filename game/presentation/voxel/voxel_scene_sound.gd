@@ -4,22 +4,34 @@ extends Node
 ## Each sound belongs to a moment in an action, on the same clock as the figure. A page
 ## advanced by hand has no last volley of sounds. The setting for each bus still applies.
 
+const Drops := preload("res://presentation/voxel/voxel_scene_drops.gd")
+const Escape := preload("res://presentation/voxel/voxel_scene_escape.gd")
 const CHIME := preload("res://assets/audio/scene/wind_chime.ogg")
 const DIVE := preload("res://assets/audio/scene/dive.ogg")
 const IMPACT := preload("res://assets/audio/scene/stone_impact.ogg")
 const SILK := preload("res://assets/audio/scene/silk.ogg")
 const DRAW := preload("res://assets/audio/scene/draw_blade.ogg")
 const WIND := preload("res://assets/audio/scene/gorge_wind.ogg")
+const HORSE := preload("res://assets/audio/ambience/horse_cart.ogg")
 const THUD := preload("res://assets/audio/battle/thud.wav")
 const SLICE := preload("res://assets/audio/battle/slice.wav")
+const THOCK := preload("res://assets/audio/battle/thock.wav")
+const CRACK := preload("res://assets/audio/battle/crack.wav")
+const CLANG := preload("res://assets/audio/battle/clang.wav")
 ## The interleaved strides of the two runners, in seconds.
 const STRIDES: Array[float] = [0.54, 0.73, 0.82, 0.94, 1.04, 1.24, 1.32, 1.47, 1.56, 1.74, 1.93, 2.09, 2.28]
+## A heavy hoof every 0.30 s, with the others close behind. The last file reins in.
+const HOOVES: Array[float] = [
+	0.28, 0.36, 0.45, 0.58, 0.65, 0.76, 0.88, 0.95, 1.05, 1.18, 1.25, 1.30,
+	1.48, 1.54, 1.64, 1.78, 1.85, 1.95, 2.08, 2.17, 2.34, 2.45, 2.65
+]
 
 var _last: Dictionary[WorldMapStaging.Run, float] = {}
 var _heard: Dictionary[AudioStream, bool] = {}
 var _steps: Array[AudioStream] = []
 var _paused: bool = false
 var _wind: AudioStreamPlayer
+var _neigh: AudioStreamPlayer
 var _hush: AudioEffectAmplify
 
 
@@ -37,14 +49,20 @@ func sync(stage: WorldMapStaging) -> void:
 		_paused = paused
 		for voice: AudioStreamPlayer in get_children():
 			voice.stream_paused = _paused
-	if _paused:
-		return
 	_heard.clear()
+	if _paused:
+		# A page advanced under a menu must not sound its missed cue on resume.
+		for run: WorldMapStaging.Run in stage.takes():
+			_last[run] = run.elapsed
+		return
 	var quiet: float = 0.0
+	var charge: WorldMapStaging.Run
 	for run: WorldMapStaging.Run in stage.takes():
 		if run.elapsed < 0.0:
 			continue
-		if run.act == &"warn":
+		if run.act == &"charge" and run.index == 0 and run.progress() < 1.0:
+			charge = run
+		elif run.act == &"warn":
 			quiet = smoothstep(0.75, 1.0, run.progress())
 		elif run.act == &"snatch":
 			quiet = 1.0 - smoothstep(0.44, 1.0, run.progress())
@@ -54,6 +72,15 @@ func sync(stage: WorldMapStaging) -> void:
 		_last[run] = run.elapsed
 	if _hush != null:
 		_hush.volume_db = -16.0 * quiet
+	# Take just the opening whinny and tack. Fade before the cart passes,
+	# and cut the recording immediately if a press ends the charge.
+	if is_instance_valid(_neigh):
+		if charge == null or charge.elapsed >= 2.74:
+			_neigh.stop()
+			_neigh.queue_free()
+			_neigh = null
+		else:
+			_neigh.volume_db = -10.0 - 34.0 * smoothstep(2.04, 2.74, charge.elapsed)
 
 
 ## A late frame still sounds the latest blow, without catching up a whole page.
@@ -89,6 +116,28 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 		&"chase":
 			if run.index == 0:
 				_pursuit(run)
+		&"charge":
+			if run.index == 0:
+				_gallop(run)
+		&"fumble":
+			_drop(run)
+		&"pierce":
+			var hit: float = VoxelSceneMotion.PIERCE_HIT * run.seconds
+			if _due(run, hit - 0.26):
+				_play(SILK, 1.20, -18.0)
+			if _due(run, hit):
+				_play(SLICE, 1.04, -7.0)
+				_play(THUD, 0.89, -7.0)
+		&"channel":
+			if _due(run, VoxelSceneMotion.CHANNEL_STEAM * run.seconds):
+				_play(SILK, 0.78, -21.0)
+		&"brandish":
+			if _due(run, 0.75):
+				_play(CLANG, 1.34, -21.0)
+		&"leap_out":
+			if _due(run, Escape.LIFT_OFF * run.seconds):
+				_play(THUD, 1.16, -10.0)
+				_play(DIVE, 1.33, -13.0)
 		&"slash", &"thrust":
 			var hit: float = 0.52 * run.seconds
 			if _due(run, hit - 0.21):
@@ -113,6 +162,46 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 				_play(DIVE, 0.72 if run.act == &"emerge" else 1.1, -18.0)
 
 
+func _drop(run: WorldMapStaging.Run) -> void:
+	if run.action == null or run.action.look.is_empty():
+		return
+	var hit: float = Drops.HIT * run.seconds
+	if run.action.look == &"bowl":
+		if _due(run, hit):
+			_play(CRACK, 0.90, -6.0)
+			_play(CLANG, 1.16, -14.0)
+		# Small chips hit first. The last rim piece rings once.
+		if _due(run, hit + 0.18 * run.seconds):
+			_play(CRACK, 1.22, -16.0)
+		if _due(run, hit + 0.30 * run.seconds):
+			_play(CLANG, 1.57, -23.0)
+		return
+	var metal: bool = run.action.look == &"ladle"
+	if _due(run, hit):
+		_play(THOCK, 1.44 if metal else 0.90, -12.0 if metal else -7.0)
+		if metal:
+			_play(CLANG, 0.69, -14.0)
+	if _due(run, (Drops.HIT + 0.20) * run.seconds):
+		_play(CLANG if metal else THOCK, 0.81 if metal else 1.08, -18.0 if metal else -14.0)
+	if _due(run, (Drops.HIT + 0.30) * run.seconds):
+		_play(THOCK, 1.52 if metal else 1.20, -22.0)
+
+
+func _gallop(run: WorldMapStaging.Run) -> void:
+	if _due(run, 0.49):
+		_neigh = _play(HORSE, 1.05, -10.0)
+	# On a slow frame only the latest hoof lands, even with all six horses in shot.
+	var n := HOOVES.bsearch(run.elapsed, false) - 1
+	if n < 0 or not _due(run, HOOVES[n]):
+		return
+	var close := smoothstep(0.28, 1.30, HOOVES[n]) - smoothstep(2.0, 2.65, HOOVES[n])
+	var db := -20.0 + 10.0 * close
+	if n % 3 == 0:
+		_play(THUD, 1.15 + 0.07 * (n % 5), db)
+	else:
+		_play(THOCK, 0.89 + 0.14 * (n % 5), db - 1.7 * (n % 3))
+
+
 func _pursuit(run: WorldMapStaging.Run) -> void:
 	if _due(run, 0.06):
 		_play(DRAW, 0.84, -17.0)
@@ -126,10 +215,10 @@ func _pursuit(run: WorldMapStaging.Run) -> void:
 			_play(_steps[n % _steps.size()], 0.91 + n % 3 * 0.11, -9.0 - n * 0.88 - 2.3 * (n % 2))
 
 
-func _play(stream: AudioStream, pitch: float, db: float) -> void:
+func _play(stream: AudioStream, pitch: float, db: float) -> AudioStreamPlayer:
 	# A group drawing on the same frame makes one sound.
 	if _heard.has(stream):
-		return
+		return null
 	_heard[stream] = true
 	var voice := AudioStreamPlayer.new()
 	voice.bus = AudioBuses.EFFECTS
@@ -139,6 +228,7 @@ func _play(stream: AudioStream, pitch: float, db: float) -> void:
 	add_child(voice)
 	voice.finished.connect(voice.queue_free)
 	voice.play()
+	return voice
 
 
 ## The hush reaches both this wind and the map's own through the Ambience bus.
@@ -164,6 +254,7 @@ func stop() -> void:
 		voice.stop()
 		voice.queue_free()
 	_wind = null
+	_neigh = null
 	if _hush != null:
 		var bus: int = AudioServer.get_bus_index(AudioBuses.AMBIENCE)
 		if bus >= 0:

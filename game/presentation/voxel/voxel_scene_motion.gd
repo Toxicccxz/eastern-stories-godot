@@ -5,7 +5,10 @@ extends Node3D
 ## The map supplies the cast and the clock. Offsets here belong to the picture only.
 const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 const Pose = preload("res://presentation/voxel/actors/voxel_fight_pose.gd")
+const Palm = preload("res://presentation/voxel/voxel_scene_palm.gd")
 const UP := Vector3.UP
+const PIERCE_HIT: float = 0.37
+const CHANNEL_STEAM: float = WorldMapStaging.CHANNEL_STEAM
 
 var focus := Vector3.INF
 var size: float = 0.0
@@ -16,9 +19,21 @@ var _front: Vector3
 var _posed: Dictionary[StringName, Person] = {}
 var _seen: Dictionary[StringName, bool] = {}
 var _aside: Dictionary[StringName, Vector3] = {}
+var _palm: Palm
 var _prop: Node3D
 var _strip: Node3D
 var _dust: Dictionary[WorldMapStaging.Run, bool] = {}
+var drops := preload("res://presentation/voxel/voxel_scene_drops.gd").new()
+var escape_show := preload("res://presentation/voxel/voxel_scene_escape.gd").new()
+var charge := preload("res://presentation/voxel/voxel_scene_charge.gd").new()
+
+
+func _init() -> void:
+	drops.pose = _pose
+	escape_show.pose = _pose
+	add_child(drops)
+	add_child(escape_show)
+	add_child(charge)
 
 
 func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
@@ -31,6 +46,19 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	_seen.clear()
 	var live: bool = stage.scene_live() and not view.staged and not view.placing()
 	var held: WorldMapStaging.Run = stage.carried if live else null
+	drops.sync(view, stage, live)
+	escape_show.sync(view, stage, live)
+	charge.sync(view, stage, live)
+	if drops.focus.is_finite():
+		focus = drops.focus
+		size = drops.size
+	elif escape_show.focus.is_finite():
+		focus = escape_show.focus
+		size = escape_show.size
+	elif charge.focus.is_finite():
+		focus = charge.focus
+		size = charge.size
+	var healing: bool = false
 	if live:
 		var escape: WorldMapStaging.Run
 		for run: WorldMapStaging.Run in stage.takes():
@@ -43,6 +71,10 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 			if run.elapsed < 0.0:
 				continue
 			match run.act:
+				&"pierce":
+					_pierce(run)
+				&"channel":
+					healing = _channel(run)
 				&"embrace":
 					_embrace(run)
 				&"warn":
@@ -62,6 +94,9 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 		if is_instance_valid(_strip):
 			_strip.queue_free()
 			_strip = null
+	if not healing and is_instance_valid(_palm):
+		_palm.queue_free()
+		_palm = null
 	if held == null and is_instance_valid(_prop):
 		_prop.queue_free()
 		_prop = null
@@ -168,16 +203,26 @@ func _embrace(run: WorldMapStaging.Run) -> void:
 	var settle: float = smoothstep(0.01, 0.18, t) - smoothstep(0.84, 1.0, t)
 	var close: float = smoothstep(0.13, 0.25, t) - smoothstep(0.76, 0.92, t)
 	var answer: float = smoothstep(0.20, 0.37, t) - smoothstep(0.80, 0.96, t)
+	var lift: float = 0.0
+	var touch: float = 0.0
+	if not run.action.look.is_empty():
+		var look: Dictionary = SceneStage.look_of("embrace", run.action.look)
+		var start: float = look["lift"]
+		var end: float = look["touch"]
+		lift = smoothstep(start, start + 0.095, t) - smoothstep(0.79, 0.90, t)
+		touch = smoothstep(start + 0.11, end, t)
+		close *= 1.0 - lift
+		answer *= 1.0 - lift
 	var tremble: float = sin(t * 43.0) * close * (1.0 - smoothstep(0.34, 0.76, t))
 	var across: Vector3 = _right if (b - a).dot(_right) >= 0.0 else -_right
 	var centre: Vector3 = a.lerp(b, 0.62)
-	var reach: Vector3 = across * (0.47 - 0.16 * close)
+	var reach: Vector3 = across * (0.47 - 0.16 * close - 0.10 * lift * touch)
 	var near: Vector3 = a.lerp(centre - reach, settle)
 	var far: Vector3 = b.lerp(centre + reach + _front * 0.19, settle)
 	var face: Vector3 = (b - a).normalized().lerp(across, settle)
 	var hug: Pose = Pose.named(&"rest").copy()
 	hug.hip.y = -0.29 * settle
-	hug.lean = 0.14 * settle + 0.04 * close + 0.014 * tremble
+	hug.lean = 0.14 * settle + 0.04 * close + 0.014 * tremble + 0.08 * lift * touch
 	hug.head.x = 0.24 * settle
 	hug.foot_lead.z = 0.19 * settle
 	hug.foot_off.z = -0.30 * settle
@@ -191,8 +236,15 @@ func _embrace(run: WorldMapStaging.Run) -> void:
 	lean.head.x = 0.08 * close
 	lean.lead = lean.lead.lerp(Vector3(-0.26, -0.15, 0.94), answer)
 	lean.off = lean.off.lerp(Vector3(0.26, -0.15, 0.94), answer)
-	_pose(run.id, near, face, hug)
 	_pose(run.other_id, far, -face, lean)
+	var palm := Vector3.INF
+	if lift > 0.0:
+		var child := _view.actors[run.other_id].get_child(0) as Person
+		if child != null:
+			var cheek: Vector3 = to_local(child.eyes.global_position) + _front * 0.20 - UP * 0.08
+			palm = (near + _front * 0.40 + UP * 1.54).lerp(cheek, touch)
+			hug.head.x -= 0.22 * lift * (1.0 - touch)
+	_pose(run.id, near, face, hug, "", palm, lift, &"hand" if across.cross(UP).dot(_front) > 0.0 else &"off")
 	focus = near.lerp(far, 0.5) + UP * 0.72
 	size = 5.2 - 1.25 * smoothstep(0.0, 0.50, t) + 1.25 * smoothstep(0.79, 1.0, t)
 
@@ -379,6 +431,93 @@ func _chase(run: WorldMapStaging.Run) -> void:
 		var chase: float = smoothstep(0.64, 2.22, t)
 		focus = start.lerp(edge, 0.22 + 0.4 * chase) + UP * 0.84 + _front * 0.48
 		size = 5.12 + chase * 0.33
+
+
+## Follow the nearer forearm, including a patient lying across the frame. Only
+## the hand warms. The wisps start where it touches, on the same clock as the recoil.
+func _channel(run: WorldMapStaging.Run) -> bool:
+	if not _view.actors.has(run.id) or not _view.actors.has(run.other_id) or run.id == run.other_id:
+		return false
+	var actor: Node3D = _view.actors[run.id]
+	var patient: Node3D = _view.actors[run.other_id]
+	var healer := actor.get_child(0) as Person
+	var hurt := patient.get_child(0) as Person
+	if healer == null or hurt == null or healer.limp > 0.0:
+		return false
+	var t: float = run.progress()
+	var press: float = smoothstep(0.0, 0.16, t) - smoothstep(0.88, 1.0, t)
+	var heat: float = smoothstep(0.15, CHANNEL_STEAM, t) - smoothstep(0.64, 0.86, t)
+	var recoil: float = smoothstep(CHANNEL_STEAM, 0.62, t) - smoothstep(0.62, 0.73, t)
+	# Moving the actor's root would register a step and interrupt a lying pose.
+	if recoil > 0.0:
+		hurt.staged_shiver = 0.085 * recoil
+	var side: int = 0 if hurt.hand(0).distance_squared_to(actor.global_position) < hurt.hand(1).distance_squared_to(actor.global_position) else 1
+	var mark: Vector3 = to_local(hurt.hand(side).lerp(hurt.arms[side].global_position, 0.24)) + UP * 0.125
+	var way: Vector3 = (mark - actor.position).slide(UP).normalized()
+	var hand: StringName = &"hand" if way.cross(UP).dot(_front) > 0.0 else &"off"
+	var seat: Vector3 = mark - way * 0.62 + way.cross(UP) * (-0.25 if hand == &"hand" else 0.25)
+	seat.y = actor.position.y
+	var pose: Pose = Pose.named(&"rest").copy()
+	pose.hip.y = -0.39
+	pose.lean = 0.16 + 0.25 * press + 0.07 * heat
+	pose.head.x = 0.16 * press
+	pose.foot_lead = Vector3(-0.22, 0, 0.38)
+	pose.foot_off = Vector3(0.22, 0, 0.36)
+	pose.lead = Vector3(-0.16, -0.8, 0.46)
+	pose.off = Vector3(0.16, -0.8, 0.46)
+	_pose(run.id, actor.position.lerp(seat, press), way, pose, "", mark, press, hand)
+	if not is_instance_valid(_palm):
+		_palm = Palm.new()
+		add_child(_palm)
+	_palm.position = to_local(healer.limb(hand)[1])
+	_palm.basis = Basis(_right, UP, _front)
+	_palm.show_heat(heat, t - CHANNEL_STEAM, 1.0 if way.dot(_right) >= 0.0 else -1.0)
+	focus = mark.lerp(healer.position + actor.position + UP * 1.04, 0.34)
+	size = 4.8 - 1.32 * heat - 0.72 * (press - heat)
+	return true
+
+
+## The point arrives first. Let the victim stumble only after contact, and
+## return both figures to their real footprints before the battle takes over.
+func _pierce(run: WorldMapStaging.Run) -> void:
+	if not _view.actors.has(run.id) or not _view.actors.has(run.other_id):
+		return
+	var attacker: Vector3 = _view.actors[run.id].position
+	var target: Vector3 = _view.actors[run.other_id].position
+	var t: float = run.progress()
+	var across: Vector3 = _right if (target - attacker).dot(_right) >= 0.0 else -_right
+	var way: Vector3 = (across + _front * 0.26).normalized()
+	var turn: float = smoothstep(0.0, 0.25, t)
+	var approach: float = turn - smoothstep(0.74, 1.0, t)
+	var thrust: float = smoothstep(0.27, PIERCE_HIT, t)
+	var withdraw: float = smoothstep(0.48, 0.63, t)
+	var contact: float = thrust - withdraw
+	var give: float = smoothstep(0.38, 0.50, t) - smoothstep(0.73, 1.0, t)
+	var sway: float = smoothstep(PIERCE_HIT, 0.42, t) - smoothstep(0.47, 0.69, t)
+	var footing: Vector3 = attacker.lerp(target - way * 2.22, approach)
+	footing += way * (0.89 * contact + 0.18 * give)
+	var struck: Vector3 = target + way * (0.22 * give)
+	var aim: Vector3 = struck + UP * (1.0 - 0.08 * give)
+	var arm: Pose = Pose.mix(Pose.named(&"thrust_wind"), Pose.named(&"thrust"), thrust)
+	arm = Pose.mix(arm, Pose.named(&"thrust_through"), smoothstep(0.40, 0.47, t))
+	arm = Pose.mix(arm, Pose.named(&"guard"), withdraw).copy()
+	arm.foot_lead.y += 0.12 * sin(PI * thrust)
+	arm.foot_off.y += 0.10 * sin(PI * withdraw)
+	_pose(run.id, footing, way, arm, "sword", aim, contact, &"blade")
+	var body: Pose = Pose.named(&"rest").copy()
+	body.lean = 0.38 * sway + 0.18 * give
+	body.side = 0.14 * give * sin(19.0 * (t - 0.36))
+	body.turn = -0.24 * give
+	body.head.x = 0.28 * give - 0.26 * sway
+	body.hip.y = -0.17 * give
+	body.foot_lead.z = 0.31 * give
+	body.heel_off = 0.70 * sway
+	body.lead = body.lead.lerp(Vector3(0.36, -0.52, 0.37), give)
+	body.off = body.off.lerp(Vector3(0.55, -0.52, 0.52), sway)
+	_pose(run.other_id, struck, way, body)
+	impact = smoothstep(0.32, PIERCE_HIT, t) - smoothstep(0.42, 0.55, t)
+	focus = struck.lerp(footing, 0.46 - 0.18 * give) + UP * 0.88
+	size = maxf(4.8, footing.distance_to(struck) * 1.25) - impact * 0.88
 
 
 func _strike(run: WorldMapStaging.Run) -> void:

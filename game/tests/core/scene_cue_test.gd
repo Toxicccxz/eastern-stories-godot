@@ -28,13 +28,15 @@ func _check_words() -> void:
 			record[rule["place"]] = "player"
 		if bool(rule.get("item", false)):
 			record["item"] = "t:thing"
+		if bool(rule.get("prop", false)):
+			record["as"] = "bowl"
 		var kind: String = String((rule["on"] as Array)[0]) if rule.has("on") else "line"
 		var errors: Array[String] = []
 		var cue: SceneCue = _read({"do": record}, kind, errors)
 		_check(errors.is_empty() and cue != null and cue.actions.size() == 1 and cue.actions[0].act == word, "'%s' reads: %s" % [word, errors])
 		if cue != null and rule.has("place"):
 			_check(cue.actions[0].place == &"player" and cue.places().size() == 1, "'%s' keeps its place under %s" % [word, rule["place"]])
-	_check(SceneCue.WORDS.size() == 30, "the list of words: %d" % SceneCue.WORDS.size())
+	_check(SceneCue.WORDS.size() == 37, "the list of words: %d" % SceneCue.WORDS.size())
 	# Alone, as a list, with who.
 	var errors: Array[String] = []
 	var alone: SceneCue = _read({"do": "kneel"}, "line", errors)
@@ -51,6 +53,9 @@ func _check_wrong() -> void:
 	_check(_problems({"do": "knel"}, "line").size() == 1 and _problems({"do": "knel"}, "line")[0].contains("'knel' is no action"), "a misspelt word fails: %s" % [_problems({"do": "knel"}, "line")])
 	_check(_problems({"do": {"act": "dance"}}, "line")[0].contains("'dance' is no action"), "so does one in a record")
 	_check(_problems({"do": "walk"}, "line")[0].contains("needs more than its word"), "walk alone says nowhere to go")
+	_check(_problems({"do": "fumble"}, "line")[0].contains("act, as"), "a dropped prop needs a look")
+	_check(_problems({"do": {"act": "fumble"}}, "line")[0].contains("as: is required"), "an unnamed prop is not staged")
+	_check(_problems({"do": {"act": "charge", "from": "door"}}, "line")[0].contains("summon"), "only a summoned group rides in")
 	_check(_problems({"do": {"act": "face"}}, "line")[0].contains("toward: is required"), "face needs its place: %s" % [_problems({"do": {"act": "face"}}, "line")])
 	_check(_problems({"do": {"act": "toss", "to": "player"}}, "line")[0].contains("item: is required"), "a toss needs its thing")
 	_check(_problems({"do": {"act": "kneel", "toward": "player"}}, "line")[0].contains("toward: unknown field"), "kneel takes no place")
@@ -213,7 +218,7 @@ func _check_timing() -> void:
 	var gone: SceneCue = _read({"do": {"act": "dissolve", "as": "wind"}}, "leave", errors)
 	var come: SceneCue = _read({"do": {"act": "emerge", "as": "wind"}}, "summon", errors)
 	_check(errors.is_empty() and gone.actions[0].look == &"wind" and gone.leaving() and come.actions[0].look == &"wind", "emerge and dissolve {as} read: %s" % [errors])
-	_check(_problems({"do": {"act": "kneel", "as": "wind"}}, "line")[0].contains("as: unknown field"), "only those two are shown as something")
+	_check(_problems({"do": {"act": "kneel", "as": "wind"}}, "line")[0].contains("as: unknown field"), "kneeling does not take a prop or another look")
 
 
 func _read(record: Dictionary, kind: String, errors: Array[String]) -> SceneCue:
