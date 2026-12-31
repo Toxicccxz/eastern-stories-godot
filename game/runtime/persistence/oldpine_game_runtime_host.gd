@@ -3,10 +3,6 @@ extends Node
 
 const NamePolicy = preload("res://application/new_game/new_player_name_policy.gd")
 
-const SESSION_SCENE: PackedScene = preload(
-	"res://scenes/world/oldpine/oldpine_world_session.tscn"
-)
-
 signal save_completed(result: OldPineRuntimeSaveLoadResult)
 signal load_completed(result: OldPineRuntimeSaveLoadResult)
 signal startup_completed(result: OldPineRuntimeSaveLoadResult)
@@ -705,7 +701,7 @@ func _adopt_new_game_session(session: WorldSessionController) -> OldPineRuntimeS
 
 
 func _instantiate_new_game_session() -> WorldSessionController:
-	return SESSION_SCENE.instantiate() as WorldSessionController
+	return WorldSessionController.instantiate_session()
 
 
 func _discard_current_session() -> void:
