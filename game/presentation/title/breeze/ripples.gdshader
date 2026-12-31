@@ -1,10 +1,9 @@
 shader_type spatial;
 render_mode unshaded;
-#include "res://presentation/title/breeze/cloud_shadow.gdshaderinc"
+#include "res://presentation/title/breeze/panorama.gdshaderinc"
 
-uniform sampler2D painting : source_color, filter_linear, repeat_disable;
 uniform float travel;
-uniform vec2 edges[24];
+uniform vec2 edges[26];
 uniform float span;
 varying vec3 pos;
 
@@ -21,7 +20,7 @@ vec2 bridge(vec2 at) {
 }
 
 void fragment() {
-	vec2 uv = projection(pos);
+	vec2 uv = panorama_uv(pos);
 	vec2 p = vec2(pos.x, pos.z - travel);
 	float waves = gnoise(p * vec2(1.34, 6.6) + seconds * vec2(0.08, 0.71));
 	float fine = gnoise(p * vec2(3.3, 15.5) - seconds * vec2(0.21, 1.09));

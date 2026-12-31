@@ -31,6 +31,7 @@ var _addresses: Array[Vector2] = []
 var _air := Air.new()
 var _passage := ShaderMaterial.new()
 var _crop_height := 1.0
+var _sky_width := 1.0
 var _seconds := 0.0
 var departure := 0.0
 
@@ -93,6 +94,9 @@ func _fit() -> void:
 	var aspect := size.x / maxf(1.0, size.y)
 	_crop_height = minf(1.0, ASPECT / maxf(aspect, 0.1))
 	_passage.set_shader_parameter("crop", Vector2(minf(1.0, aspect / ASPECT), _crop_height))
+	_sky_width = minf(2.0, 1.0 / _crop_height)
+	_market.frame_sky(_sky_width)
+	_lake.frame_sky(_sky_width)
 	var screen := Vector2(get_tree().root.size)
 	var height := clampi(roundi(maxf(screen.y, screen.x / ASPECT)), 360, 1080)
 	_view.size = Vector2i(roundi(ASPECT * height), height)
@@ -171,6 +175,7 @@ func _pass_verges() -> void:
 func cut_to(place: StringName, heroine: bool) -> void:
 	scene = place
 	_day.visible = place == &"trail"
+	_passage.set_shader_parameter("anchor_y", 0.91 if _day.visible else 0.5)
 	_market.visible = place == &"market"
 	_sync_market()
 	_lake.visible = place == &"lake"
@@ -239,8 +244,15 @@ func _pose() -> void:
 	var lead := smoothstep(0.0, 2.8, departure)
 	var arc := 0.09 * sin(0.47 * _seconds)
 	var lift := 0.052 * sin(0.61 * _seconds)
-	var depth := maxf(-0.17 - Trail.FOOT_Z, 4.3 / _crop_height)
+	var depth := -0.17 - Trail.FOOT_Z
+	if _day.visible:
+		depth = maxf(depth, 4.3 / _crop_height)
 	var pitch := atan(0.76 * tan(deg_to_rad(fov * 0.5))) - atan2(eye_y, depth)
 	_camera.position = Vector3(pan + arc - 0.14, eye_y + lift, Trail.FOOT_Z + depth + 1.15 * lead)
 	_camera.rotation = Vector3(pitch, heading * 0.027, 0.0)
-	_camera.fov = fov + sin(0.27 * _seconds) * 0.39 - lead
+	fov += sin(0.27 * _seconds) * 0.39 - lead
+	# Compensate for the vertical crop on wide displays. Keep the full
+	# moon/sun in frame without reallocating the viewport on a menu cut.
+	if not _day.visible and _sky_width > 1.0:
+		fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(fov * 0.5)) * _sky_width))
+	_camera.fov = fov

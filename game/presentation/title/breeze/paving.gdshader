@@ -1,8 +1,7 @@
 shader_type spatial;
 render_mode specular_disabled;
-#include "res://presentation/title/breeze/cloud_shadow.gdshaderinc"
+#include "res://presentation/title/breeze/panorama.gdshaderinc"
 
-uniform sampler2D painting : source_color, filter_linear, repeat_disable;
 uniform float travel;
 varying vec3 pos;
 
@@ -11,7 +10,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 uv = projection(pos);
+	vec2 uv = panorama_uv(pos);
 	vec3 painted = texture(painting, uv).rgb;
 	// 60 staggered courses between passes of the same lantern. The grit,
 	// chipped joints and pools of reflected light travel with the paving.

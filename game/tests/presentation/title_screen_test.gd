@@ -236,6 +236,19 @@ func _test_wide_screens(tree: SceneTree) -> void:
 			var ink := button.get_node("Letters") as Label
 			_check(button.get_global_rect().grow(0.5).encloses(ink.get_global_rect()), "%s: %s fits the target" % [locale, button.name])
 	_check(is_equal_approx(original, face.size.x), "switching back restores the original ink width")
+	# At the same instant, the top and bottom of each vista should be
+	# identical on 16:9 and 32:9 after the viewport crop.
+	var road := title.terrace
+	for place: StringName in [&"market", &"lake"]:
+		road.size = Vector2(1280, 720)
+		road.cut_to(place, false)
+		var half_height := tan(deg_to_rad(road._camera.fov * 0.5))
+		road.size = Vector2(2560, 720)
+		road.cut_to(place, false)
+		var crop: Vector2 = road._passage.get_shader_parameter("crop")
+		var middle: float = road._passage.get_shader_parameter("anchor_y")
+		var wide_height := tan(deg_to_rad(road._camera.fov * 0.5)) * crop.y
+		_check(crop.y == 0.5 and middle == 0.5 and is_equal_approx(half_height, wide_height), "%s keeps its sky and feet on an ultrawide screen" % place)
 	presenter.set_capability(GodotSafeAreaCapability.new())
 	shell.queue_free()
 	await tree.process_frame

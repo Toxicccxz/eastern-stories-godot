@@ -41,9 +41,9 @@ func drift(seconds: float, distance: float) -> void:
 	floor_material.set_shader_parameter("travel", progress)
 	_sky_lights.set_shader_parameter("seconds", seconds)
 	for i: int in _stalls.size():
-		var depth := fposmod(_addresses[i] - progress, LENGTH)
+		var depth := fposmod(_addresses[i] - progress + 3.0, LENGTH) - 3.0
 		var prop := _stalls[i]
-		prop.visible = depth > 1.0 and depth < 23.0
+		prop.visible = depth > -2.5 and depth < 23.0
 		if prop.visible:
 			# Perspective compresses the last stalls into the painted shop fronts.
 			prop.position.z = -depth
