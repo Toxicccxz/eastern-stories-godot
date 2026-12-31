@@ -2610,6 +2610,8 @@ func _plant_contacts() -> PackedVector3Array:
 	for id: StringName in actors:
 		if id != map.player_body.character_id and actors[id].visible and actors[id].position.distance_squared_to(player)<400:
 			contacts.append(actors[id].position)
+	if is_instance_valid(staging_show):
+		staging_show.motion.drops.bend_grass(contacts, camera.basis.x)
 	if geometry.foliage.sward != null:
 		for animal: Node3D in geometry.critters:
 			contacts.append(animal.position)
@@ -2675,6 +2677,13 @@ func _update_occlusion() -> void:
 				reach = 1.25
 			targets.append(Vector4(centre.x, centre.y, centre.z, reach))
 			axes.append(axis)
+	# Follow a falling prop past the actor's feet, until the next shot.
+	if is_instance_valid(staging_show) and targets.size() < VoxelOcclusion.LIMIT:
+		var prop: Vector3 = staging_show.motion.drops.prop
+		if prop.is_finite():
+			var at: Vector3 = staging_show.motion.drops.to_global(prop)
+			targets.append(Vector4(at.x, at.y, at.z, 1.15))
+			axes.append(Vector3.ZERO)
 	# The player's opening reveals an approached door too. An empty threshold must
 	# not punch an independent ghost patch into a roof without a person behind it.
 	occlusion.update(camera, targets, axes)

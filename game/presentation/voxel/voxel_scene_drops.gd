@@ -20,12 +20,14 @@ class Drop:
 
 var pose: Callable
 var focus := Vector3.INF
+var prop := Vector3.INF
 var size: float = 0.0
 var _drops: Dictionary[WorldMapStaging.Run, Drop] = {}
 
 
 func sync(view: WorldVoxelView, stage: WorldMapStaging, live: bool) -> void:
 	focus = Vector3.INF
+	prop = Vector3.INF
 	size = 0.0
 	if not live:
 		for drop: Drop in _drops.values():
@@ -52,10 +54,19 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, live: bool) -> void:
 			_drops[run] = drop
 			add_child(drop)
 		_play(_drops[run], run, actor.position, person)
+		prop = _drops[run].position
 	# One press can end the action and show the next page before another frame.
 	for run: WorldMapStaging.Run in _drops:
 		if not _drops[run].settled and run.progress() >= 1.0:
 			_fall(_drops[run], 1.0)
+
+
+## Bend the grass at impact and just in front of the landing.
+func bend_grass(contacts: PackedVector3Array, right: Vector3) -> void:
+	if prop.is_finite() and prop.y < 0.50:
+		var front: Vector3 = right.cross(UP)
+		contacts.append(prop + front * 0.10)
+		contacts.append(prop + front * 0.48)
 
 
 func _play(drop: Drop, run: WorldMapStaging.Run, at: Vector3, person: Person) -> void:

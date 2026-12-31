@@ -502,9 +502,18 @@ func _check_drops(tree: SceneTree, map: WorldMapController, view: WorldVoxelView
 				_check(pieces.size() > 1 and not (drop.get_child(0) as Node3D).visible, "the bowl breaks into pieces on impact")
 			else:
 				_check(drop.global_position.y > ground + 0.15, "the ladle rebounds")
+				var bent := PackedVector3Array()
+				view.staging_show.motion.drops.bend_grass(bent, view.camera.basis.x)
+				_check(not bent.is_empty() and bent[0].distance_to(drop.position) < 0.15, "the ladle parts grass on landing")
+				var visible := false
+				for point: Vector4 in view.occlusion.subjects:
+					if Vector3(point.x, point.y, point.z).is_equal_approx(drop.global_position):
+						visible = true
+				_check(visible, "the cutaway keeps the falling ladle in sight")
 		box.advance()
 		await _frames(tree, 3)
 		_check(is_instance_valid(drop) and absf(drop.global_position.y - ground) < 0.13 and figure.fight_pose == null, "%s stays on the ground on the next page, the hand released" % kind)
+		_check(not view.staging_show.motion.drops.prop.is_finite(), "the next page releases the cutaway")
 		_end(map, box)
 		await _frames(tree, 3)
 		_check(drops.get_child_count() == 0, "%s gone after the scene" % kind)
