@@ -224,9 +224,9 @@ func _pose() -> void:
 			fov = 38.0
 		&"lake":
 			_lake.drift(_seconds, trail.distance)
-			heading = _lake.heading
-			x = _lake.foot_x
-			pan = 0.15 * sin(trail.distance * Lake.CURVE)
+			heading = Lake.HEADING
+			x = Lake.FOOT_X
+			pan = 0.15 * sin(trail.distance * 0.24)
 			eye_y = 2.51
 		_:
 			trail.bind(_hills)

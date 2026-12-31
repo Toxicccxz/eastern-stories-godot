@@ -85,19 +85,40 @@ func _test_wrap(road: Terrace) -> void:
 	var market := road._market
 	var lake := road._lake
 	var lantern := market._stalls[4]
+	var stall := market._stalls[5]
 	var step := 0.02
+	# Follow a single pair out of the distance, through the old pop-in
+	# zone and past the walker. They never change size or slide on the road.
+	for depth: float in [59.0, 32.0, 22.0, 16.0, 8.0, 2.0]:
+		var travel := Terrace.Market.LENGTH + market._addresses[4] - depth
+		market.drift(0.0, travel)
+		_check(lantern.visible and stall.visible and lantern.scale.is_equal_approx(Vector3.ONE) and stall.scale.is_equal_approx(Vector3.ONE), "full-sized lantern and stall from the horizon at %s m" % depth)
+		_check(absf(lantern.position.z + depth) < 0.001 and absf(lantern.position.z - stall.position.z - Terrace.Market.STALL.y) < 0.001, "the same lantern and stall stay on their paving stones")
 	market.drift(0.0, Terrace.Market.LENGTH - step)
 	var before := lantern.position.z
 	market.drift(0.0, Terrace.Market.LENGTH + step)
 	_check(lantern.visible and absf(lantern.position.z - before - step * 2.0) < 0.001, "lanterns keep moving across the street wrap")
-	var first := lake._spans[4]
-	var next := lake._spans[5]
+	var first := lake._ring.get_child(Terrace.Lake.COUNT - 1) as Node3D
+	var next := lake._ring.get_child(0) as Node3D
+	var lily := lake._lilies._beds[1]
 	var length := Terrace.Lake.SPAN * Terrace.Lake.COUNT
+	lake.drift(0.0, 0.0)
+	var original := next.global_position
+	var gap := original.distance_to(lily.global_position)
+	var opposite := lake._ring.get_child(10) as Node3D
+	var diagonal := original.distance_to(opposite.global_position)
+	for at: float in [4.0, 15.0, 23.0, 47.0, 123.0]:
+		lake.drift(0.0, at)
+		_check(absf(next.global_position.distance_to(opposite.global_position) - diagonal) < 0.001, "distant bridge bays stay rigid as the camera rounds the bend")
+		_check(absf(next.global_position.distance_to(lily.global_position) - gap) < 0.001, "lilies do not surface as the camera approaches")
 	for at: float in [length - step, length + step]:
 		lake.drift(0.0, at)
+		_check(absf(next.global_position.distance_to(original) - step) < 0.001, "the same pier advances by the step length across the circuit")
+		_check(absf(next.global_position.distance_to(lily.global_position) - gap) < 0.001, "the lily bed stays beside its pier")
 		for side: float in [-1.48, 1.48]:
-			var a := first.transform * Vector3(side, 0, -Terrace.Lake.SPAN * 0.5)
-			var b := next.transform * Vector3(side, 0, Terrace.Lake.SPAN * 0.5)
+			var end := (Terrace.Lake.RADIUS - side) * tan(Terrace.Lake.TURN * 0.5)
+			var a := first.global_transform * Vector3(side, 0, -end)
+			var b := next.global_transform * Vector3(side, 0, end)
 			_check(a.distance_to(b) < 0.001, "both railings meet at a bend across the wrap")
 
 
@@ -301,9 +322,10 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.process_frame
 	quit_button.grab_focus()
 	_check(road._lake.visible and not road._day.visible and not road._market.visible, "the lake replaces the market on the next focus")
-	var pier := road._lake._spans[6].position
+	var pier := road._lake._ring.get_child(6) as Node3D
+	var pier_z := pier.global_position.z
 	await tree.create_timer(0.6).timeout
-	_check(road._lake._spans[6].position.z > pier.z + 0.85 and shell.ambience.title_scene == &"lake", "the bridge moves past to the sound of water")
+	_check(pier.global_position.z > pier_z + 0.85 and shell.ambience.title_scene == &"lake", "the bridge moves past to the sound of water")
 	_check(title.menu_fx.stroke_reveal(shell.menu_settings_button) < 0.01 and title.menu_fx.stroke_reveal(quit_button) > 0.99, "a quick pass over 设置 onto 退出游戏 leaves one stroke: %.2f, %.2f" % [title.menu_fx.stroke_reveal(shell.menu_settings_button), title.menu_fx.stroke_reveal(quit_button)])
 	shell.menu_settings_button.grab_focus()
 	var stall := road._market._stalls[5]

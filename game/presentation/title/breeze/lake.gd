@@ -7,50 +7,64 @@ const Shapes := preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Lilies := preload("res://presentation/title/breeze/lilies.gd")
 const PAINTING := preload("res://assets/textures/title/willow_lake.png")
 const WATER := preload("res://presentation/title/breeze/ripples.gdshader")
+# The bridge is a rigid ring. Each bay, post and lily has one permanent
+# place on it. The bend hides the far side even on an ultrawide screen.
 const SPAN := 2.0
-const COUNT := 26
-const CURVE := TAU / 26.0
-var _spans: Array[Node3D] = []
-var _edges := PackedVector2Array()
-var _lilies := Lilies.new()
+const COUNT := 80
+const TURN := TAU / COUNT
+const RADIUS := SPAN / TURN
+const HEADING := 0.135
+const FOOT_X := 0.64
+const CENTRE := Vector3(FOOT_X + RADIUS * cos(HEADING), 0, Trail.FOOT_Z - RADIUS * sin(HEADING))
+var _ring := Node3D.new()
+var _lilies := Lilies.new(RADIUS)
 var _petals := MultiMesh.new()
 var _petal_seeds: Array[Vector3] = []
-var foot_x := 0.64
-var heading := 0.0
 
 
 func _init() -> void:
 	build(PAINTING, WATER, Lilies.WATER)
-	_edges.resize(COUNT)
+	_ring.position = CENTRE
+	add_child(_ring)
+	floor_material.set_shader_parameter("centre", Vector2(CENTRE.x, CENTRE.z))
+	floor_material.set_shader_parameter("radius", RADIUS)
 	floor_material.set_shader_parameter("span", SPAN)
-	add_child(_lilies)
 	var s := Shapes.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 533
 	for i: int in COUNT:
 		var span := Node3D.new()
-		_spans.append(span)
-		add_child(span)
-		_deck(s, span, rng)
+		span.rotation.y = -i * TURN
+		span.position = span.basis.x * -RADIUS
+		_ring.add_child(span)
+		_deck(s, span, rng, i)
+	_ring.add_child(_lilies)
 	s.pool_plain_colours()
 	s.flush()
 	_blossoms(rng)
 
 
-static func _deck(s: Shapes, parent: Node3D, rng: RandomNumberGenerator) -> void:
-	s.box(parent, Vector3(0, -0.17, 0), Vector3(3.2, 0.24, SPAN), "735040")
+static func _deck(s: Shapes, parent: Node3D, rng: RandomNumberGenerator, bay: int) -> void:
+	# Mitre the two rails at their own radii. The dark beams underneath
+	# overlap slightly at the inside of the bend, below the radial planks.
+	var joint := 2.0 * tan(TURN * 0.5)
+	var beam_length := (RADIUS + 1.60) * joint
+	s.box(parent, Vector3(0, -0.17 - 0.004 * (bay % 2), 0), Vector3(3.2, 0.24, beam_length), "735040")
 	for i: int in 8:
-		var z := 0.875 - 0.25 * i
+		var axes := Basis(Vector3.UP, (3.5 - i) * TURN / 8.0)
+		s.frame = Transform3D(axes, (Vector3.RIGHT - axes.x) * RADIUS)
 		var tint: String = ["b48867", "c89670", "c6986f", "ac8063"][rng.randi_range(0, 3)]
-		s.box(parent, Vector3(0, -0.034, z), Vector3(3.13, 0.068, 0.243), tint)
+		s.box(parent, Vector3(0, -0.034, 0), Vector3(3.13, 0.068, 0.233), tint)
 		for j: int in 4:
-			var at := Vector3(rng.randf_range(-1.19, 1.19), 0.001, z + rng.randf_range(-0.1, 0.1))
+			var at := Vector3(rng.randf_range(-1.19, 1.19), 0.001, rng.randf_range(-0.1, 0.1))
 			s.box(parent, at, Vector3(rng.randf_range(0.13, 0.59), 0.004, 0.01), "ab7657" if j % 2 else "deb28a")
 		if rng.randf() < 0.56:
-			var at := Vector3(rng.randf_range(-1.25, 1.25), 0.007, z)
+			var at := Vector3(rng.randf_range(-1.25, 1.25), 0.007, 0)
 			s.tilted_box(parent, at, Vector3(0.054, 0.008, 0.028), "ffc0c9", Vector3(0, rng.randf() * TAU, 0))
+	s.frame = Transform3D.IDENTITY
 	for side: float in [-1.0, 1.0]:
 		var x := side * 1.48
+		var rail_length := (RADIUS - x) * joint
 		s.box(parent, Vector3(x, -0.46, 0), Vector3(0.29, 0.94, 0.31), "615054")
 		s.box(parent, Vector3(x, 0.34, 0), Vector3(0.15, 0.72, 0.15), "9b3728")
 		s.box(parent, Vector3(x, 0.075, 0), Vector3(0.225, 0.15, 0.225), "534048")
@@ -59,8 +73,8 @@ static func _deck(s: Shapes, parent: Node3D, rng: RandomNumberGenerator) -> void
 		s.box(parent, Vector3(x, 0.76, 0), Vector3(0.112, 0.081, 0.112), "894231")
 		s.box(parent, Vector3(x, 0.82, 0), Vector3(0.056, 0.044, 0.056), "e79548")
 		for y: float in [0.19, 0.54]:
-			s.box(parent, Vector3(x, y, 0), Vector3(0.088, 0.074, SPAN), "a83e2b")
-		s.box(parent, Vector3(x, 0.589, 0), Vector3(0.107, 0.031, SPAN), "de7150")
+			s.box(parent, Vector3(x, y, 0), Vector3(0.088, 0.074, rail_length), "a83e2b")
+		s.box(parent, Vector3(x, 0.589, 0), Vector3(0.107, 0.031, rail_length), "de7150")
 		for z: float in [-0.53, 0.53]:
 			s.box(parent, Vector3(x, 0.36, z), Vector3(0.048, 0.32, 0.048), "843832")
 			s.tilted_box(parent, Vector3(x, 0.36, z), Vector3(0.059, 0.112, 0.112), "cc7542", Vector3(PI / 4, 0, 0))
@@ -84,32 +98,19 @@ func _blossoms(rng: RandomNumberGenerator) -> void:
 	add_child(petals)
 
 
-func _edge(at: float, distance: float) -> float:
-	var ahead := at + Trail.FOOT_Z
-	var turn := maxf(0.0, ahead - 5.0)
-	return foot_x + 0.88 * (sin(CURVE * (ahead + distance)) - sin(CURVE * distance)) + 0.052 * turn * turn
-
-
 func drift(seconds: float, distance: float) -> void:
-	foot_x = 0.64 + 0.22 * sin(distance * CURVE)
-	heading = -atan(0.88 * CURVE * cos(distance * CURVE))
+	var angle := fposmod(HEADING + distance / RADIUS, TAU)
+	_ring.rotation.y = angle
+	_lilies.drift(seconds)
 	floor_material.set_shader_parameter("seconds", seconds)
-	floor_material.set_shader_parameter("travel", distance)
-	_lilies.drift(seconds, distance)
-	# Both ends of a bay meet the same cross sections as its neighbours.
-	# Move a whole bay from behind the camera to beyond the right edge.
-	for i: int in COUNT:
-		var at := fposmod(SPAN * i - distance, SPAN * COUNT)
-		var a := _edge(at, distance)
-		var b := _edge(at + SPAN, distance)
-		_edges[i] = Vector2(a, b)
-		var axes := Basis(Vector3.RIGHT, Vector3.UP, Vector3((a - b) / SPAN, 0.0, 1.0))
-		_spans[i].transform = Transform3D(axes, Vector3((a + b) * 0.5, 0, -at - SPAN * 0.5))
-	floor_material.set_shader_parameter("edges", _edges)
+	floor_material.set_shader_parameter("turn", Vector2(cos(angle), sin(angle)))
 	for i: int in _petal_seeds.size():
 		var p := _petal_seeds[i]
 		var age := seconds + p.x
 		var at := Vector3(fposmod(p.x + seconds * 0.48, 20.0) - 10.0 + 0.47 * sin(age), fposmod(p.y - seconds * 0.39, 9.0) - 0.7, -fposmod(p.z - distance, 25.0))
 		var size := smoothstep(1.4, 5.0, -at.z) * (1.0 - smoothstep(18.0, 25.0, -at.z))
+		# The wind and height cycles also wrap within an ultrawide frustum.
+		size *= (1.0 - smoothstep(8.0, 9.5, absf(at.x))) * (1.0 - smoothstep(7.0, 8.3, at.y))
+		size *= smoothstep(-0.70, -0.40, at.y)
 		var turn := Basis.from_euler(Vector3(age, p.y, 3.4 * age))
 		_petals.set_instance_transform(i, Transform3D(turn.scaled(Vector3.ONE * size), at))

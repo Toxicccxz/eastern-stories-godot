@@ -1,24 +1,28 @@
 extends Node3D
 
 ## The lilies and red koi around the bridge piers on 翠柳湖 (d/choyin/bridge3.c).
-## A whole stretch of pads, buds and duckweed shares a single moving batch.
+## The whole ring turns with the bridge. Each quadrant shares the same
+## seven meshes of pads, buds and duckweed, all anchored at water level.
 const Shapes := preload("res://presentation/voxel/props/voxel_shapes.gd")
 const WATER := -0.62
-const SPACING := 6.4
-const BEDS := 7
+const QUADRANTS := 4
+const BED_VARIANTS := 7
 const LEAVES: Array[String] = ["397857", "608744", "467f51", "81a859", "417d63"]
 const SHOALS: Array[Vector2] = [Vector2(4.84, 10.5), Vector2(4.41, 11.3), Vector2(-3.6, 17.0), Vector2(5.6, 29.0)]
 
 var _beds: Array[Node3D] = []
 var _fish: Array[Node3D] = []
 var _tails: Array[Node3D] = []
+var _radius: float
 
 
-func _init() -> void:
+func _init(radius: float) -> void:
+	_radius = radius
+	position.y = WATER
 	var s := Shapes.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 730
-	for i: int in BEDS:
+	for i: int in BED_VARIANTS:
 		var bed := _group(self)
 		_beds.append(bed)
 		for patch: int in 3:
@@ -27,11 +31,17 @@ func _init() -> void:
 			var at := Vector3(bank * x, 0.0, rng.randf_range(-1.64, 1.64))
 			_cluster(s, bed, at, rng)
 		s.frame = Transform3D.IDENTITY
-	for i: int in SHOALS.size():
+	for i: int in SHOALS.size() * QUADRANTS:
 		_koi(s, i % 2 == 0)
 	s.pool_plain_colours()
 	s.flush()
-	drift(0.0, 0.0)
+	for i: int in range(BED_VARIANTS, BED_VARIANTS * QUADRANTS):
+		var copy := _beds[i % BED_VARIANTS].duplicate() as Node3D
+		add_child(copy)
+		_beds.append(copy)
+	for i: int in _beds.size():
+		_beds[i].rotation.y = -TAU * i / _beds.size()
+		_beds[i].position = -radius * _beds[i].basis.x
 
 
 static func _group(parent: Node3D) -> Node3D:
@@ -102,17 +112,16 @@ func _koi(s: Shapes, spotted: bool) -> void:
 		s.tilted_box(tail, Vector3(side * 0.035, 0, -0.149), Vector3(0.047, 0.01, 0.113), "ee8560", Vector3(0, -side * 0.54, 0))
 
 
-func drift(seconds: float, distance: float) -> void:
+func drift(seconds: float) -> void:
 	for i: int in _beds.size():
-		var z := 4.0 - fposmod(4.0 + i * SPACING - distance, BEDS * SPACING)
-		var rise := 0.005 * sin(seconds * 1.71 + i * 1.36)
-		_beds[i].position = Vector3(0, WATER + rise - 0.6 * smoothstep(26.0, 38.0, -z), z)
+		_beds[i].position.y = 0.005 * sin(seconds * 1.71 + i * 1.36)
 	for i: int in _fish.size():
-		var pool := SHOALS[i]
-		var z := 3.0 - fposmod(3.0 + pool.y - distance, 41.0)
+		var pool := SHOALS[i % SHOALS.size()]
+		var quadrant := floorf(float(i) / SHOALS.size())
+		var yaw := -TAU * quadrant / QUADRANTS - pool.y / _radius
 		var a := seconds * (0.54 + 0.04 * i) + i * 1.64
 		var beat := sin(7.3 * seconds + i * 1.33)
 		var body := _fish[i]
-		body.position = Vector3(pool.x + cos(a), WATER + 0.003 - 0.04 * smoothstep(28.0, 36.0, -z), z + 0.87 * sin(a))
-		body.rotation.y = atan2(-sin(a), 0.87 * cos(a)) + beat * 0.09
+		body.position = Vector3(pool.x - _radius + cos(a), 0.003, 0.87 * sin(a)).rotated(Vector3.UP, yaw)
+		body.rotation.y = yaw + atan2(-sin(a), 0.87 * cos(a)) + beat * 0.09
 		_tails[i].rotation.y = beat * 0.48

@@ -5,6 +5,7 @@ extends Node3D
 const Meadow := preload("res://presentation/title/breeze/meadow.gd")
 const ASPECT := 16.0 / 9.0
 const FAR := 74.0
+const PANORAMA := preload("res://presentation/title/breeze/panorama.gdshader")
 var floor_material := ShaderMaterial.new()
 var _sky_material := ShaderMaterial.new()
 
@@ -14,10 +15,10 @@ func frame_sky(width: float) -> void:
 	floor_material.set_shader_parameter("spread", width)
 
 
-func build(painting: Texture2D, surface: Shader, height: float) -> void:
+func build(painting: Texture2D, surface: Shader, height: float, backdrop: Shader = PANORAMA) -> void:
 	var sky := QuadMesh.new()
 	sky.size = Vector2(2.1 * ASPECT, 1.0) * FAR / Meadow.FOCAL
-	_sky_material.shader = preload("res://presentation/title/breeze/panorama.gdshader")
+	_sky_material.shader = backdrop
 	_mesh(sky, _sky_material, Meadow.EYE + Vector3.FORWARD * FAR)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(sky.size.x, FAR)

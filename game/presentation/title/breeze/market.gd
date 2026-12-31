@@ -4,22 +4,32 @@ extends "res://presentation/title/breeze/vista.gd"
 const Props := preload("res://presentation/title/breeze/market_props.gd")
 const CITY := preload("res://assets/textures/title/tianqiao.png")
 const ROAD := preload("res://presentation/title/breeze/paving.gdshader")
+const PALACE := preload("res://presentation/title/breeze/palace.gdshader")
 const LIGHTS := preload("res://presentation/title/breeze/sky_lanterns.gdshader")
 const INTERVAL := 9.6
-const LENGTH := 4.0 * INTERVAL
+const BLOCKS := 8
+const LENGTH := BLOCKS * INTERVAL
+const HORIZON := 64.0
+const POST := Vector2(3.52, 2.0)
+const STALL := Vector2(3.74, 3.85)
 var _stalls: Array[Props.Prop] = []
 var _addresses: Array[float] = []
 var _sky_lights := ShaderMaterial.new()
 
 
 func _init() -> void:
-	build(CITY, ROAD, 0.0)
-	for i: int in 4:
+	build(CITY, ROAD, 0.0, PALACE)
+	_sky_material.set_shader_parameter("horizon", HORIZON)
+	floor_material.set_shader_parameter("interval", INTERVAL)
+	floor_material.set_shader_parameter("post", POST)
+	floor_material.set_shader_parameter("stall", STALL)
+	floor_material.set_shader_parameter("hook", Props.HOOK.x)
+	for i: int in BLOCKS:
 		for side: float in [1.0, -1.0]:
-			var start := INTERVAL * i + (2.0 if side > 0.0 else 6.8)
-			_add(&"lantern", start, side * 3.52)
+			var start := POST.y + INTERVAL * (i + (0.0 if side > 0.0 else 0.5))
+			_add(&"lantern", start, side * POST.x)
 			var kind := &"buns" if (i % 2 == 0) == (side > 0.0) else &"wares"
-			_add(kind, start + 3.85, side * 3.74)
+			_add(kind, start + STALL.y, side * STALL.x)
 	_sky_lights.shader = LIGHTS
 	var sky := QuadMesh.new()
 	sky.size = Vector2(ASPECT, 0.46) * 48.0 / Meadow.FOCAL
@@ -41,11 +51,11 @@ func drift(seconds: float, distance: float) -> void:
 	floor_material.set_shader_parameter("travel", progress)
 	_sky_lights.set_shader_parameter("seconds", seconds)
 	for i: int in _stalls.size():
-		var depth := fposmod(_addresses[i] - progress + 3.0, LENGTH) - 3.0
+		var depth := fposmod(_addresses[i] - progress + 6.0, LENGTH) - 6.0
 		var prop := _stalls[i]
-		prop.visible = depth > -2.5 and depth < 23.0
+		# Every stall keeps its footprint on the paving. Recycle it behind
+		# the camera, beyond the last row obscured by the palace haze.
+		prop.visible = depth > -3.0 and depth < HORIZON + 3.0
 		if prop.visible:
-			# Perspective compresses the last stalls into the painted shop fronts.
 			prop.position.z = -depth
-			prop.scale = Vector3.ONE * maxf(0.001, 1.0 - smoothstep(14.0, 23.0, depth))
-			prop.sway(seconds)
+			prop.sway(seconds, depth)

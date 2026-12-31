@@ -8,6 +8,7 @@ const HALO := preload("res://presentation/title/breeze/lantern_halo.gdshader")
 const STEAM := preload("res://presentation/title/breeze/smoke.gdshader")
 const PAPER := "ff4818:glow"
 const HEART := "ffac45:glow"
+const HOOK := Vector3(-0.904, 2.99, 0)
 
 
 class Prop extends Node3D:
@@ -16,10 +17,11 @@ class Prop extends Node3D:
 	var lamp: OmniLight3D
 	var steam: ShaderMaterial
 
-	func sway(seconds: float) -> void:
+	func sway(seconds: float, depth: float) -> void:
 		var wind := sin(1.47 * seconds + phase)
 		if hanger != null:
-			lamp.light_energy = 3.2 * scale.x
+			lamp.light_energy = 3.2 * (1.0 - smoothstep(19.0, 27.0, depth))
+			lamp.visible = lamp.light_energy > 0.0
 			hanger.rotation = Vector3(0.034 * wind, 0.09 * sin(seconds + phase), 0.055 * wind + 0.025 * sin(2.38 * seconds + phase))
 		if steam != null:
 			steam.set_shader_parameter("seconds", seconds + phase)
@@ -79,7 +81,7 @@ static func _post(s: Shapes, prop: Prop, rng: RandomNumberGenerator) -> void:
 
 static func _lantern(s: Shapes, prop: Prop) -> void:
 	var hook := Node3D.new()
-	hook.position = Vector3(-0.904, 2.99, 0)
+	hook.position = HOOK
 	hook.set_meta("light_fixture", true)
 	prop.add_child(hook)
 	prop.hanger = hook

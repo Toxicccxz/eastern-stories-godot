@@ -2,8 +2,9 @@ shader_type spatial;
 render_mode unshaded;
 #include "res://presentation/title/breeze/panorama.gdshaderinc"
 
-uniform float travel;
-uniform vec2 edges[26];
+uniform vec2 centre;
+uniform vec2 turn;
+uniform float radius;
 uniform float span;
 varying vec3 pos;
 
@@ -11,17 +12,14 @@ void vertex() {
 	pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
-// Reflect each cross section in the water, using the actual deck endpoints.
-// X is distance from the centre line, Y is distance along the bay.
-vec2 bridge(vec2 at) {
-	float bay = (travel - at.y) / span;
-	vec2 ends = edges[int(mod(floor(bay), float(edges.length())))];
-	return vec2(abs(at.x - mix(ends.x, ends.y, fract(bay))), abs(fract(bay) - 0.5) * span);
+// The same fixed lake coordinates as the planks, piers and lily beds.
+vec2 lake_space(vec2 at) {
+	return mat2(turn, vec2(-turn.y, turn.x)) * (at - centre);
 }
 
 void fragment() {
 	vec2 uv = panorama_uv(pos);
-	vec2 p = vec2(pos.x, pos.z - travel);
+	vec2 p = lake_space(pos.xz);
 	float waves = gnoise(p * vec2(1.34, 6.6) + seconds * vec2(0.08, 0.71));
 	float fine = gnoise(p * vec2(3.3, 15.5) - seconds * vec2(0.21, 1.09));
 	float weight = smoothstep(0.55, 0.76, uv.y);
@@ -34,13 +32,14 @@ void fragment() {
 	lake += weight * glint * mix(vec3(0.3, 0.38, 0.35), vec3(1.2, 0.9, 0.54), sun);
 	vec2 drift = offset * 6.0;
 	vec2 ray = (pos.xz - CAMERA_POSITION_WORLD.xz) / (CAMERA_POSITION_WORLD.y - pos.y);
-	vec2 deck = bridge(pos.xz + ray * (-pos.y - 0.17) + drift);
-	vec2 rail = bridge(pos.xz + ray * (-pos.y + 0.56) + drift);
-	float posts = 1.0 - smoothstep(0.09, 0.20, rail.y);
-	float red = 1.0 - smoothstep(0.05, 0.19 + 0.22 * posts, abs(rail.x - 1.48));
-	float fade = 1.0 - smoothstep(23.0, 32.0, -pos.z);
+	float deck = abs(length(lake_space(pos.xz + ray * (-pos.y - 0.17) + drift)) - radius);
+	vec2 rail = lake_space(pos.xz + ray * (-pos.y + 0.56) + drift);
+	float arc = atan(rail.y, -rail.x) * radius;
+	float posts = 1.0 - smoothstep(0.09, 0.20, abs(mod(arc + span * 0.5, span) - span * 0.5));
+	float red = 1.0 - smoothstep(0.05, 0.19 + 0.22 * posts, abs(abs(length(rail) - radius) - 1.48));
+	float fade = 1.0 - smoothstep(32.0, 48.0, -pos.z);
 	lake = mix(lake, vec3(0.33, 0.093, 0.044), red * fade * 0.46);
-	lake = mix(lake, vec3(0.082, 0.051, 0.075), (1.0 - smoothstep(1.51, 1.77, deck.x)) * fade * 0.57);
-	lake *= mix(1.0, 0.60 + 0.40 * smoothstep(1.38, 2.83, bridge(pos.xz + drift).x), fade);
+	lake = mix(lake, vec3(0.082, 0.051, 0.075), (1.0 - smoothstep(1.51, 1.77, deck)) * fade * 0.57);
+	lake *= mix(1.0, 0.60 + 0.40 * smoothstep(1.38, 2.83, abs(length(p + drift) - radius)), fade);
 	ALBEDO = lake;
 }

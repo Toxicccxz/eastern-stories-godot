@@ -13,5 +13,5 @@ void vertex() {
 void fragment() {
 	float r = length(UV - vec2(0.5)) * 2.0;
 	ALBEDO = vec3(1.0, 0.23, 0.025);
-	ALPHA = 0.48 * exp(-r * 3.1) * (1.0 - smoothstep(0.65, 1.0, r));
+	ALPHA = 0.48 * exp(-r * 3.1) * (1.0 - smoothstep(0.65, 1.0, r)) * (1.0 - smoothstep(28.0, 55.0, -VERTEX.z));
 }
