@@ -342,6 +342,28 @@ func _test_footsteps(tree: SceneTree) -> void:
 	_check(steps.steps == 3, "releasing run does not sound a step")
 	steps.walk_to(at + Vector2.RIGHT * 8.0)
 	_check(steps.steps == 4 and player.volume_db == walk_db, "walking resumes in stride at its own volume")
+	var air := steps.get_node("Lift") as AudioStreamPlayer
+	at = _cell(Vector2i(0, 0))
+	steps.walk_to(at)
+	walker.gliding = true
+	steps.walk_to(at)
+	_check(not air.playing, "holding still cannot start the rush of air")
+	for i: int in 10:
+		at.x += FootstepPlayer.GLIDE_STRIDE_PX / 10.0
+		steps.walk_to(at)
+		if i == 8:
+			_check(steps.steps == 4 and air.playing and air.bus == AudioBuses.EFFECTS, "take-off: only a rush of air until the arc ends")
+	_check(steps.steps == 5 and player.volume_db < walk_db, "one light step as the toe touches down")
+	at = _cell(Vector2i(0, 3))
+	steps.walk_to(at)
+	for i: int in 10:
+		if i == 9:
+			air.stop()
+		at.x += FootstepPlayer.GLIDE_STRIDE_PX / 10.0
+		steps.walk_to(at)
+	_check(steps.steps == 5 and air.playing, "air, no stone footstep over water")
+	steps.follow(null)
+	_check(not air.playing, "no wind left when a page opens")
 	walker.free()
 	layer.free()
 	steps.free()

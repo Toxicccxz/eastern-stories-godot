@@ -152,6 +152,8 @@ static func restore(
 		return null
 	state.bounty = snapshot.bounty.duplicate_state()
 	state.progression.gain_carry = snapshot.progression.gain_carry
+	if not QinggongRules.valid(snapshot.counters):
+		return null
 	state.counters = snapshot.counters.duplicate()
 	state.ghost = snapshot.ghost
 	if not snapshot.quest.is_valid():

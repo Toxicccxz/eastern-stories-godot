@@ -7,6 +7,8 @@ extends Node3D
 ## the feel's world_fx_ms). The view says what happened (it reads the 2D map); this only moves
 ## what the view drew. Presentation only: no door is opened here, nothing is taken, nobody moved.
 
+const Koi = preload("res://presentation/voxel/terrain/voxel_koi.gd")
+
 ## What a door's leaf carries for its swing (WorldVoxelView._make_shutters()): where it hangs
 ## shut, its turn there, and half its width along the wall (world units).
 const DOOR_AT: StringName = &"door_at"
@@ -17,6 +19,7 @@ const DOOR_SPAN: StringName = &"door_span"
 var begun: Dictionary[String, int] = {}
 var _swings: Dictionary[StringName, Tween] = {}
 var _drop: BoxMesh
+var _ring: Mesh
 var _wet: StandardMaterial3D
 var _loose: Dictionary[String, BoxMesh] = {}
 var _rng := RandomNumberGenerator.new()
@@ -124,7 +127,7 @@ func startle(model: Node3D, mark: Node3D) -> bool:
 
 ## Only a few lit fragments behind a footfall. Reuse the mesh and its material
 ## for the whole run and leave shallow water to splash().
-func scuff(at: Vector3, heading: Vector2, ground: String, damp: bool) -> bool:
+func scuff(at: Vector3, heading: Vector2, ground: String, damp: bool, gliding: bool = false) -> bool:
 	var lasts: float = seconds("scuff")
 	if lasts <= 0.0 or not is_inside_tree():
 		return false
@@ -146,13 +149,14 @@ func scuff(at: Vector3, heading: Vector2, ground: String, damp: bool) -> bool:
 	burst.position = at
 	add_child(burst)
 	var back := Vector3(-heading.x, 0.0, -heading.y)
+	var spread := float(look.spread) * (float(data.glide_spread) if gliding else 1.0)
 	var tween: Tween = create_tween().set_parallel(true)
 	for i: int in int(look.count):
 		var piece := MeshInstance3D.new()
 		piece.mesh = _loose[kind]
 		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		burst.add_child(piece)
-		var out := back.rotated(Vector3.UP, _rng.randf_range(-1.4, 1.4)) * float(look.spread) * _rng.randf_range(0.5, 1.0)
+		var out := back.rotated(Vector3.UP, _rng.randf_range(-1.4, 1.4)) * spread * _rng.randf_range(0.5, 1.0)
 		var rise: float = float(look.rise) * _rng.randf_range(0.55, 1.0)
 		tween.tween_method(_fling.bind(piece, out, rise), 0.0, 1.0, lasts)
 		tween.tween_property(piece, "rotation", Vector3(PI, _rng.randf_range(-PI, PI), 0.0), lasts)
@@ -162,17 +166,19 @@ func scuff(at: Vector3, heading: Vector2, ground: String, damp: bool) -> bool:
 	return true
 
 
-## A splash at `at` (the feet of one wading): a few pale drops flung up and out, falling back.
-func splash(at: Vector3) -> bool:
-	var lasts: float = seconds("wade")
+## A few pale drops flung up and out. A light toe skimming the water raises
+## less spray than wading and leaves paired rings, even on still water.
+func splash(at: Vector3, skim: bool = false) -> bool:
+	var key := "skim" if skim else "wade"
+	var lasts: float = seconds(key)
 	if lasts <= 0.0 or not is_inside_tree():
 		return false
-	var look: Dictionary = VoxelWeather.part("wade")
+	var look: Dictionary = VoxelWeather.part(key)
 	if _drop == null:
 		_drop = BoxMesh.new()
 		_drop.size = Vector3.ONE * 0.07
 		_wet = StandardMaterial3D.new()
-		_wet.albedo_color = Color(String(look.get("colour", "dceef2")))
+		_wet.albedo_color = Color(String(VoxelWeather.part("wade").get("colour", "dceef2")))
 		_wet.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var burst := Node3D.new()
 	burst.name = "Splash"
@@ -181,6 +187,8 @@ func splash(at: Vector3) -> bool:
 	var rise: float = float(look.get("rise", 0.5))
 	var spread: float = float(look.get("spread", 0.35))
 	var tween: Tween = create_tween().set_parallel(true)
+	if skim:
+		_ripple(burst, tween, float(look.radius), lasts)
 	for index: int in maxi(1, int(look.get("drops", 5))):
 		var drop := MeshInstance3D.new()
 		drop.mesh = _drop
@@ -189,10 +197,33 @@ func splash(at: Vector3) -> bool:
 		burst.add_child(drop)
 		var angle: float = _rng.randf_range(0.0, TAU)
 		var out := Vector3(cos(angle), 0.0, sin(angle)) * spread * _rng.randf_range(0.4, 1.0)
-		tween.tween_method(_fling.bind(drop, out, rise * _rng.randf_range(0.6, 1.0)), 0.0, 1.0, lasts)
+		var flight := lasts * 0.45 if skim else lasts
+		tween.tween_method(_fling.bind(drop, out, rise * _rng.randf_range(0.6, 1.0)), 0.0, 1.0, flight)
+		if skim:
+			tween.tween_property(drop, "scale", Vector3.ONE * 0.01, flight).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(_gone.bind(burst))
 	begun["splash"] = int(begun.get("splash", 0)) + 1
 	return true
+
+
+func _ripple(burst: Node3D, tween: Tween, radius: float, lasts: float) -> void:
+	if _ring == null:
+		_ring = Koi.ring_mesh()
+	var foam := StandardMaterial3D.new()
+	foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	foam.cull_mode = BaseMaterial3D.CULL_DISABLED
+	foam.render_priority = 2
+	foam.albedo_color = Color(_wet.albedo_color, 0.78)
+	var ring := MeshInstance3D.new()
+	ring.name = "Ripple"
+	ring.mesh = _ring
+	ring.material_override = foam
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.scale = Vector3.ONE * 0.15
+	burst.add_child(ring)
+	tween.tween_property(ring, "scale", Vector3.ONE * radius, lasts).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(foam, "albedo_color:a", 0.0, lasts).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 func _fling(t: float, drop: Variant, out: Vector3, rise: float) -> void:

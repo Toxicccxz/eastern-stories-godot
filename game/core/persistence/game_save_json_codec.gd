@@ -580,6 +580,8 @@ func _decode_character(value: Variant, path: String) -> Values.CharacterStateSna
 	var counters: Dictionary[String, int] = {}
 	if object.has("counters"):
 		counters = _decode_values(object["counters"], path + ".counters")
+		if not QinggongRules.valid(counters):
+			_fail(GameSaveResult.Outcome.INVALID_FIELD_TYPE, path + ".counters", "invalid qinggong stamina")
 	var ghost: bool = false
 	if object.has("ghost"):
 		if typeof(object["ghost"]) != TYPE_BOOL or not object["ghost"]:

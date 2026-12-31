@@ -87,8 +87,9 @@ var _here_zone: StringName
 var _selected: StringName
 var _marks: Array[MapAtlas.Mark] = []
 var _zoom: float = CLOSE_ZOOM
-## RT held to run should only zoom after the player releases it and presses again.
+## A trigger held to run or glide zooms only after a release and a fresh press.
 var _held_from_run: bool = false
+var _held_from_glide: bool = false
 var _centre: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _move: Tween
@@ -255,6 +256,7 @@ func _notification(what: int) -> void:
 		set_process(is_visible_in_tree())
 		if is_visible_in_tree():
 			_held_from_run = Input.is_action_pressed(&"run") and Input.is_action_pressed(&"map_zoom_in")
+			_held_from_glide = Input.is_action_pressed(&"glide") and Input.is_action_pressed(&"map_zoom_out")
 		# Another tab, the pause: the cart on the road stops and the ride with it.
 		if not is_visible_in_tree() and riding():
 			_cancel_ride()
@@ -275,13 +277,16 @@ func _process(delta: float) -> void:
 func _steer(delta: float) -> void:
 	if _held_from_run and not Input.is_action_pressed(&"map_zoom_in"):
 		_held_from_run = false
+	if _held_from_glide and not Input.is_action_pressed(&"map_zoom_out"):
+		_held_from_glide = false
 	var on_sand: bool = _pictures != null and not riding() and _focused_place() != null
 	reticle.visible = on_sand and InputDevices.shared().is_gamepad()
 	# A window without focus takes no pad (DECISIONS「切出窗口」); a headless run has no window to ask.
 	if not on_sand or (DisplayServer.get_name() != "headless" and not get_window().has_focus()):
 		return
 	var zoom_in: float = 0.0 if _held_from_run else Input.get_action_strength(&"map_zoom_in")
-	var zoom: float = zoom_in - Input.get_action_strength(&"map_zoom_out")
+	var zoom_out: float = 0.0 if _held_from_glide else Input.get_action_strength(&"map_zoom_out")
+	var zoom: float = zoom_in - zoom_out
 	if not is_zero_approx(zoom):
 		_set_zoom(_zoom * pow(2.0, zoom * delta / ZOOM_DOUBLING_SECONDS), _free_view() / 2.0)
 	var tilt: Vector2 = tilt_source.call()

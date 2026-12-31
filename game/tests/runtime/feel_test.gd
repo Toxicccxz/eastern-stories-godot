@@ -109,7 +109,46 @@ func _test_running(tree: SceneTree, session: WorldSessionController) -> void:
 	Input.action_release(&"move_left")
 	await tree.physics_frame
 	_check(not body.movement_input_quarantined(), "the modifier alone does not keep movement locked")
+	var state: CharacterState = session.player_runtime().state
+	var art: QinggongRules = GameContent.catalog().pacing().qinggong
+	state.skills.set_raw_level(SkillIds.DODGE, 0)
+	_check(art.duration_ms(state) == 3000, "even a novice can skim for three seconds")
+	state.skills.set_raw_level(SkillIds.DODGE, 40)
+	_check(art.duration_ms(state) == 7000, "forty levels give four more seconds")
+	Input.action_press(&"glide")
+	Input.action_press(&"move_left")
+	for frame: int in 9:
+		await tree.physics_frame
+	_check(body.gliding and not body.running and body.velocity == Vector2(-550, 0), "glide takes priority over run")
+	_check(body.stamina_fraction() < 1.0, "travel drains stamina")
+	state.counters[QinggongRules.SPENT] = QinggongRules.FULL - 1
+	for frame: int in 9:
+		await tree.physics_frame
+	_check(not body.gliding and body.running and body.stamina_fraction() == 0.0, "exhausted runner lands and cannot recover on the run")
 	Input.action_release(&"run")
+	for frame: int in 9:
+		await tree.physics_frame
+	_check(not body.gliding and body.stamina_fraction() > 0.0, "walking recovers without repeated takeoffs")
+	Input.action_release(&"move_left")
+	for frame: int in 8:
+		await tree.physics_frame
+	var left := body.stamina_fraction()
+	art.advance(state, 1.0, false, false, true)
+	_check(is_equal_approx(body.stamina_fraction(), left + 0.1), "a ten-second walk restores one bar")
+	art.advance(state, 3.0, false, false, false)
+	_check(not state.counters.has(QinggongRules.SPENT), "three seconds at rest restore one full bar")
+	Input.action_release(&"glide")
+	await tree.physics_frame
+	Input.action_press(&"move_right")
+	Input.action_press(&"glide")
+	for frame: int in 5:
+		await tree.physics_frame
+	_check(body.gliding, "release to take off again")
+	for frame: int in 70:
+		await tree.physics_frame
+	_check(not body.gliding and body.global_position.x <= wall.global_position.x - 26.9, "no gliding through a wall")
+	Input.action_release(&"glide")
+	Input.action_release(&"move_right")
 	body.free()
 	wall.free()
 

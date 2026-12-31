@@ -200,6 +200,7 @@ var _autosave_min_seconds: int = 0
 var _stats_appear_when_used: bool = false
 var _map_page: bool = false
 var _run_speed_percent: int = 100
+var qinggong := QinggongRules.new()
 var _coach_travel: bool = false
 var _coach_fare_base: int = 0
 var _coach_fare_per_leg: int = 0
@@ -491,6 +492,7 @@ func copy() -> PacingDefinition:
 	record.with_stats_display(_stats_appear_when_used)
 	record.with_map_page(_map_page)
 	record._run_speed_percent = _run_speed_percent
+	record.qinggong = qinggong
 	record.with_coach(_coach_travel, _coach_fare_base, _coach_fare_per_leg, _coach_minutes_per_leg)
 	record.with_rest(_rest_world_scale, _rest_limit_seconds, _training_auto_rest)
 	record.with_school(_training_settle, _school_board)
@@ -769,6 +771,10 @@ static func from_record(reader: ContentRecordReader) -> PacingDefinition:
 	definition._run_speed_percent = reader.integer("run_speed_percent", 100)
 	if definition._run_speed_percent < 100:
 		reader.fail("run_speed_percent", "must be at least walking speed (100)")
+	if reader.has("qinggong"):
+		definition.qinggong = QinggongRules.from_record(reader.child("qinggong"))
+		if definition.qinggong.speed_percent <= definition._run_speed_percent:
+			reader.fail("qinggong", "a glide must be faster than a run")
 	definition.with_coach(
 		reader.boolean("coach_travel", false), reader.integer("coach_fare_base", 0),
 		reader.integer("coach_fare_per_leg", 0), reader.integer("coach_minutes_per_leg", 0),

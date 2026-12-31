@@ -19,6 +19,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_marks(tree)
 	await _check_bearing(tree)
 	_check_running(tree)
+	_check_gliding(tree)
 	await _check_in_a_session(tree)
 	return {"assertions": assertions, "failures": failures}
 
@@ -231,6 +232,44 @@ func _check_running(tree: SceneTree) -> void:
 	runner._process(0.01)
 	check(is_zero_approx(runner.torso.rotation.x) and is_zero_approx(runner.torso.position.z), "holding run at rest leaves no forward lean")
 	runner.free()
+
+
+## The view sees the same step as the figure's joints. Stopping in flight settles
+## over the original point, while a fall or a fight takes precedence immediately.
+func _check_gliding(tree: SceneTree) -> void:
+	var figure := Person.new()
+	figure.configure(PersonLooks.player(String(CharacterState.GENDER_FEMALE)))
+	figure.dress_player({})
+	tree.root.add_child(figure)
+	figure.set_process(false)
+	figure.set_detail(true)
+	figure.walking = true
+	figure.gliding = true
+	figure.run_speed_px = 2.0*FootstepPlayer.GLIDE_STRIDE_PX
+	figure._process(0.067)
+	check(figure.sole(0).y < 0.05 and figure.sole(1).y > 0.10 and figure.torso.position.y < 0.0, "the first toe dips before launch")
+	figure._process(0.218)
+	check(figure.glide_lift > 0.4 and minf(figure.sole(0).y, figure.sole(1).y) > 0.4, "both feet clear the ground")
+	check(figure.hand(0).distance_to(figure.hand(1)) > 1.1 and figure.sole(0).z < figure.sole(1).z, "hands spread and one leg trails")
+	figure._process(0.235)
+	check(floori(figure.glide_steps) == 1 and figure.sole(1).y < 0.05 and figure.sole(0).y > 0.10, "the opposite toe touches down")
+	figure._process(0.265)
+	figure.gliding = false
+	figure.walking = false
+	figure._process(0.06)
+	check(figure.glide_lift > 0.0 and figure.glide_lift < 0.4, "release settles from the current height")
+	figure._process(0.07)
+	check(figure.glide_blend == 0.0 and is_zero_approx(figure.sole(0).y) and is_zero_approx(figure.sole(1).y), "both feet down after stopping")
+	check(figure.position == Vector3.ZERO and figure.frame.position == Vector3.ZERO, "gliding never displaces the root")
+	figure.gliding = true
+	check(figure.glide_steps == 0.0, "the next glide starts a fresh cycle")
+	figure.walking = true
+	figure._process(0.25)
+	figure.take_guard("")
+	figure.walking = false
+	figure._process(0.01)
+	check(figure.glide_lift == 0.0 and figure.shown_pose != null, "a fight takes over immediately")
+	figure.free()
 
 
 ## A real session: the view reads the player's and an NPC's own state and dresses their figures.

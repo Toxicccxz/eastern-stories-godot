@@ -42589,8 +42589,11 @@ msgctxt "lit"
 msgid "云边"
 msgstr "edge of the cloud"
 
-msgid "用 {move} 走几步。按住 {run} 奔跑。"
-msgstr "Walk a few steps with {move}. Hold {run} to run."
+msgid "用 {move} 移动。按住 {run} 奔跑，按住 {glide} 施展轻功。"
+msgstr "Move with {move}. Hold {run} to run or {glide} to use Qinggong."
+
+msgid "按住轻功"
+msgstr "Qinggong (hold)"
 
 msgid "按住奔跑"
 msgstr "Run (hold)"

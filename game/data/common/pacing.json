@@ -121,6 +121,13 @@
 		"stats_appear_when_used": true,
 		"map_page": true,
 		"run_speed_percent": 160,
+		"qinggong": {
+			"speed_percent": 250,
+			"base_ms": 3000,
+			"per_level_ms": 100,
+			"rest_ms": 3000,
+			"walk_ms": 10000
+		},
 		"coach_travel": true,
 		"coach_fare_base": 10,
 		"coach_fare_per_leg": 5,

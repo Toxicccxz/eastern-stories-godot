@@ -37,7 +37,7 @@ func _check_data() -> void:
 	var from: int = int(weather.get("from_level", -1))
 	check(from == SkyState.LEVELS - 1, "rain only under the darkest sky (天空中乌云密布)")
 	check(is_equal_approx(VoxelWeather.falls(from, false, true), 1.0) and is_zero_approx(VoxelWeather.falls(from - 1, false, true)) and is_zero_approx(VoxelWeather.falls(from, true, true)) and is_zero_approx(VoxelWeather.falls(from, false, false)), "outdoors at that level, and only there")
-	for key: String in ["door", "pickup", "startle", "wade", "scuff"]:
+	for key: String in ["door", "pickup", "startle", "wade", "scuff", "skim"]:
 		check(float(VoxelWeather.part(key).get("seconds", 0.0)) > 0.0, "%s has its share of the time" % key)
 	check(float(VoxelWeather.part("door").get("swing", 0.0)) > 1.0 and float(VoxelWeather.part("door").get("swing", 9.0)) < PI / 2.0 + 0.2, "a door swings about a quarter turn")
 	check(TestFeel.production.world_fx_seconds > 0.0 and is_zero_approx(FeelDefinition.new().world_fx_seconds), "pacing.json turns it on; off where the feel is (the suites)")
@@ -119,6 +119,7 @@ func _check_touches(tree: SceneTree) -> void:
 	leaf.set_meta(VoxelTouches.DOOR_SPAN, Vector3(0.5, 0.0, 0.0))
 	check(not touches.swing_door(&"d", leaf, true, Vector3(4.0, 0.0, 4.0)) and not touches.fly_to_hand(leaf, Vector3.ZERO) and not touches.startle(leaf, null) and not touches.splash(Vector3.ZERO) and touches.begun.is_empty(), "feel off: nothing is shown")
 	check(not touches.scuff(Vector3.ZERO, Vector2.RIGHT, "grass", false), "feel off: no running leaves")
+	check(not touches.splash(Vector3.ZERO, true), "feel off: no glide rings")
 	TestFeel.use()
 	# A door opened by one standing at +z: its free end swings away, to -z, then it is gone.
 	check(touches.swing_door(&"d", leaf, true, Vector3(4.0, 0.0, 4.0)) and touches.swinging(&"d") and leaf.visible, "opening: the leaf swings")
@@ -173,6 +174,17 @@ func _check_touches(tree: SceneTree) -> void:
 		await tree.process_frame
 	check(touches.get_node_or_null(^"Splash") == null, "gone when it has fallen")
 	check(touches.begun == {"door": 2, "pickup": 1, "startle": 1, "splash": 1}, "each counted: %s" % [touches.begun])
+	var contact := Vector3(0.0, 0.08, 1.0)
+	check(touches.splash(contact, true), "one toe brushes still water")
+	var ripple := touches.get_node_or_null(^"Splash/Ripple") as MeshInstance3D
+	if check(ripple != null and ripple.global_position.is_equal_approx(contact), "a pair of rings at the waterline"):
+		var initial := ripple.scale.x
+		for step: int in 8:
+			await tree.process_frame
+		check(is_instance_valid(ripple) and ripple.scale.x > initial, "the rings expand")
+	for step: int in 60:
+		await tree.process_frame
+	check(touches.get_child_count() == 0, "the spray and both rings fade away")
 	for ground: String in ["street", "floor_wood", "shallow_water", ""]:
 		check(not touches.scuff(Vector3.ZERO, Vector2.RIGHT, ground, false), "nothing loose on '%s'" % ground)
 	check(not touches.scuff(Vector3.ZERO, Vector2.RIGHT, "path", true), "damp earth throws no dust")
@@ -180,6 +192,8 @@ func _check_touches(tree: SceneTree) -> void:
 	check(touches.scuff(Vector3.ZERO, Vector2.RIGHT, "grass", false), "a run stirs leaves")
 	check(touches.scuff(Vector3.ZERO, Vector2.RIGHT, "forest_floor", true), "leaves stir on a damp forest floor")
 	check(touches._loose.size() == 2 and touches.get_child_count() == 3, "two meshes shared by three strides")
+	check(touches.scuff(Vector3.ZERO, Vector2.RIGHT, "grass", false, true), "take-off stirs leaves")
+	check(not touches.scuff(Vector3.ZERO, Vector2.RIGHT, "path", true, true), "no dry trail on wet earth")
 	for step: int in 60:
 		await tree.process_frame
 	check(touches.get_child_count() == 0, "no running debris left on the ground")

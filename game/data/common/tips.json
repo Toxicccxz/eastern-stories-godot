@@ -10,9 +10,10 @@
 			"points_at": "player",
 			"allows": [
 				"move",
-				"run"
+				"run",
+				"glide"
 			],
-			"hint": "用 {move} 走几步。按住 {run} 奔跑。"
+			"hint": "用 {move} 移动。按住 {run} 奔跑，按住 {glide} 施展轻功。"
 		},
 		{
 			"id": "talk",
