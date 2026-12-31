@@ -3393,7 +3393,8 @@
 					"not_mark": "见过车路过",
 					"steps": [
 						{
-							"line": "一辆蒙着油布的骡车从东边过来，两个黑衣黑冠的道士一个牵骡子一个跟着走。油布底下有人咳了一声。\n", "shot": {"look": "native.npc.passing_taoist"}
+							"line": "一辆蒙着油布的骡车从东边过来，两个黑衣黑冠的道士一个牵骡子一个跟着走。油布底下有人咳了一声。\n", "shot": {"look": "native.npc.passing_taoist"},
+							"do": {"act": "cart_in", "as": "covered", "toward": "native.npc.passing_taoist"}
 						},
 						{
 							"say": "让开。宫里的车。", "do": {"act": "face", "toward": "player"}, "shot": "near"
@@ -3411,7 +3412,7 @@
 						{
 							"line": "骡车从你身边过去，往西、往南去了。油布底下的人没有再出声。\n", "shot": "near",
 							"color": "HIW",
-							"do": {"act": "face", "toward": "guanbei.steppe_road.shepherd.1"}
+							"do": {"act": "cart_out", "toward": "native.npc.passing_taoist"}
 						},
 						{
 							"leave": "native.npc.passing_taoist", "do": {"act": "exit", "by": "guanbei.steppe_road.shepherd.1"}

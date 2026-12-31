@@ -746,6 +746,12 @@ def build_catalog(repository: Path = REPOSITORY) -> Catalog:
     for name in manifest["files"]:
         path = root / "data" / name
         extract_content(json.loads(path.read_text(encoding="utf-8")), f"data/{name}", catalog)
+    # Words printed on the two documents compared during a scene.
+    stage = root / "data/common/scene_stage.json"
+    if stage.exists():
+        for look in json.loads(stage.read_text(encoding="utf-8")).get("unroll", {}).get("looks", {}).values():
+            for line in [look["line"], *look["added"]]:
+                catalog.add(line, "data/common/scene_stage.json")
     outlooks = root / "data/common/outlooks.json"
     if outlooks.exists():
         for spot in json.loads(outlooks.read_text(encoding="utf-8"))["spots"].values():

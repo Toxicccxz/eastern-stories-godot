@@ -441,11 +441,11 @@ func npc_present_in_zone(definition_id: StringName, zone_id: StringName, standin
 ## One a scene has sent off who only waits for its way out to be shown (过场演出 B: a `leave` with
 ## an exit or a dissolve) has left by the rules and is not found — unless `leaving_too` (the
 ## scene's own picture still shows it).
-func first_npc_in_zone(definition_id: StringName, zone_id: StringName, standing: bool = false, flag: StringName = &"", leaving_too: bool = false) -> NpcRuntimeState:
+func first_npc_in_zone(definition_id: StringName, zone_id: StringName, standing: bool = false, flag: StringName = &"", leaving_too: bool = false, except_id: StringName = &"") -> NpcRuntimeState:
 	for npc: NpcRuntimeState in residents:
 		if (
 			NpcDefinition.unnamed_id(npc.definition().definition_id) == definition_id
-			and _present(npc, zone_id, standing, leaving_too)
+			and npc.character_id != except_id and _present(npc, zone_id, standing, leaving_too)
 			and (flag.is_empty() or npc.has_flag(flag))
 		):
 			return npc

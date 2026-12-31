@@ -6,6 +6,11 @@ extends Node
 
 const Drops := preload("res://presentation/voxel/voxel_scene_drops.gd")
 const Escape := preload("res://presentation/voxel/voxel_scene_escape.gd")
+const Bench := preload("res://presentation/voxel/voxel_scene_bench.gd")
+const Cart := preload("res://presentation/voxel/voxel_scene_cart.gd")
+const Papers := preload("res://presentation/voxel/voxel_scene_papers.gd")
+const BRUSH := preload("res://assets/audio/battle/brush.wav")
+const SEAL := preload("res://assets/audio/battle/seal.wav")
 const CHIME := preload("res://assets/audio/scene/wind_chime.ogg")
 const DIVE := preload("res://assets/audio/scene/dive.ogg")
 const IMPACT := preload("res://assets/audio/scene/stone_impact.ogg")
@@ -32,6 +37,7 @@ var _steps: Array[AudioStream] = []
 var _paused: bool = false
 var _wind: AudioStreamPlayer
 var _neigh: AudioStreamPlayer
+var _wheels: AudioStreamPlayer
 var _hush: AudioEffectAmplify
 
 
@@ -57,11 +63,14 @@ func sync(stage: WorldMapStaging) -> void:
 		return
 	var quiet: float = 0.0
 	var charge: WorldMapStaging.Run
+	var cart: WorldMapStaging.Run
 	for run: WorldMapStaging.Run in stage.takes():
 		if run.elapsed < 0.0:
 			continue
 		if run.act == &"charge" and run.index == 0 and run.progress() < 1.0:
 			charge = run
+		elif run.act in [&"cart_in", &"cart_out"] and run.progress() < 1.0:
+			cart = run
 		elif run.act == &"warn":
 			quiet = smoothstep(0.75, 1.0, run.progress())
 		elif run.act == &"snatch":
@@ -72,6 +81,15 @@ func sync(stage: WorldMapStaging) -> void:
 		_last[run] = run.elapsed
 	if _hush != null:
 		_hush.volume_db = -16.0 * quiet
+	if is_instance_valid(_wheels):
+		if cart == null or (cart.act == &"cart_in" and cart.elapsed >= Cart.STOP):
+			_wheels.stop()
+			_wheels.queue_free()
+			_wheels = null
+		elif cart.act == &"cart_in":
+			_wheels.volume_db = -9.0 - 19.0 * (1.0 - smoothstep(0.0, 2.2, cart.elapsed)) - 40.0 * smoothstep(3.0, Cart.STOP, cart.elapsed)
+		else:
+			_wheels.volume_db = -9.0 - 15.0 * (1.0 - smoothstep(0.12, 0.65, cart.elapsed)) - 31.0 * smoothstep(cart.seconds * 0.4, cart.seconds, cart.elapsed)
 	# Take just the opening whinny and tack. Fade before the cart passes,
 	# and cut the recording immediately if a press ends the charge.
 	if is_instance_valid(_neigh):
@@ -119,6 +137,31 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 		&"charge":
 			if run.index == 0:
 				_gallop(run)
+		&"cart_in", &"cart_out":
+			# Start beyond the whinny. Stop moving before the cloth stirs.
+			if _due(run, 0.18):
+				_wheels = _play(HORSE, 1.0, -26.0, 1.82)
+			if run.act == &"cart_in" and _due(run, Cart.COUGH):
+				_play(SILK, 0.79, -12.0)
+		&"stay_block":
+			if _due(run, Bench.BLOCK_LIFT * run.seconds):
+				_play(SILK, 1.18, -20.0)
+			if _due(run, Bench.BLOCK_REST * run.seconds):
+				_play(THOCK, 1.28, -23.0)
+		&"seal_letter":
+			if _due(run, Bench.WRITE * run.seconds):
+				_play(BRUSH, 0.86, -19.0)
+			if _due(run, Bench.FOLD * run.seconds):
+				_play(SILK, 1.28, -16.0)
+			if _due(run, Bench.STAMP * run.seconds):
+				_play(SEAL, 0.92, -5.0)
+				_play(THUD, 1.21, -14.0)
+		&"unroll":
+			for start: float in [Papers.FIRST, Papers.SECOND]:
+				if _due(run, start):
+					_play(SILK, 0.83 if start == Papers.FIRST else 1.07, -13.0)
+				if _due(run, start + Papers.ROLL):
+					_play(THOCK, 1.42, -21.0)
 		&"fumble":
 			_drop(run)
 		&"pierce":
@@ -215,7 +258,7 @@ func _pursuit(run: WorldMapStaging.Run) -> void:
 			_play(_steps[n % _steps.size()], 0.91 + n % 3 * 0.11, -9.0 - n * 0.88 - 2.3 * (n % 2))
 
 
-func _play(stream: AudioStream, pitch: float, db: float) -> AudioStreamPlayer:
+func _play(stream: AudioStream, pitch: float, db: float, from: float = 0.0) -> AudioStreamPlayer:
 	# A group drawing on the same frame makes one sound.
 	if _heard.has(stream):
 		return null
@@ -227,7 +270,7 @@ func _play(stream: AudioStream, pitch: float, db: float) -> AudioStreamPlayer:
 	voice.volume_db = db
 	add_child(voice)
 	voice.finished.connect(voice.queue_free)
-	voice.play()
+	voice.play(from)
 	return voice
 
 
@@ -255,6 +298,7 @@ func stop() -> void:
 		voice.queue_free()
 	_wind = null
 	_neigh = null
+	_wheels = null
 	if _hush != null:
 		var bus: int = AudioServer.get_bus_index(AudioBuses.AMBIENCE)
 		if bus >= 0:

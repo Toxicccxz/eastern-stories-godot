@@ -57,6 +57,9 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_the_scene(tree)
 	await _check_snatch(tree)
 	await _check_charge(tree)
+	await _check_props(tree, &"choyin.yamen", &"choyin.yamen.hall_entry", [&"stay_block", &"seal_letter"])
+	await _check_props(tree, &"guanbei.steppe_road", &"guanbei.steppe_road.worksite_return", [&"cart_in", &"cart_out"])
+	await _check_props(tree, &"imperial.throne_hall", &"imperial.throne_hall.square_entry", [&"set_table", &"unroll"])
 	TestFeel.restore()
 	await _check_feel_off(tree)
 	return {"assertions": assertions, "failures": failures}
@@ -961,6 +964,159 @@ func _check_charge(tree: SceneTree) -> void:
 		_check(map.runtime_body_for_character(id).global_position == homes[id] and actor.position.is_equal_approx(VoxelMapGeometry.point(homes[id], 0.02)), "each rider is back exactly at its post")
 	session.queue_free()
 	await _frames(tree, 3)
+
+
+## Walk into the three scenes with the chapter's own evidence. Read every page with
+## one press, including the ones where the picture must last across a page turn.
+func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected: Array[StringName]) -> void:
+	var session := Work.create_session(tree)
+	session.configure_npc_ambience_random_source(Still.Still.new())
+	await _frames(tree, 4)
+	var state := session.player_runtime().state
+	match zone:
+		&"choyin.yamen":
+			StoryFixtures.chapter4_kept(session)
+			StoryFixtures._chapter5_things(session, false)
+			state.marks["陈显祖跟你走了"] = 1
+		&"guanbei.steppe_road":
+			StoryFixtures.chapter6_site_done(session, false)
+		&"imperial.throne_hall":
+			StoryFixtures.chapter9_compared(session)
+			StoryFixtures._give(session, &"native:city/courier_letter")
+			StoryFixtures._give(session, &"native:niling/tribute_ledger")
+			state.marks["要在朝上揭发"] = 1
+	session.record_journal()
+	var map := MapPlaces.enter(session, zone, point)
+	WorldStoryPresence.stage(session, map)
+	if zone == &"choyin.yamen":
+		var chen := MapPlaces.npc_at(session, &"choyin.hotel1.sergeant.1")
+		var from := session.world_map_of(chen.world_location().map_id)
+		_check(session.bring_npc_onto(chen, from, map, zone), "陈显祖 arrives with the player")
+		chen.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, true)
+		session.record_journal()
+	if not map.scene_running():
+		map.npc_life.arrival_zone_id = &""
+	var holder := ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, session.player_runtime().character_id)
+	var before := map.inventory_state().direct_children(holder)
+	var stood := map.player_body.global_position
+	var view := map.get_node("MapView") as WorldVoxelView
+	var motion: VoxelSceneMotion
+	var hud := session.shared_ui()
+	var box := hud.dialogue_box
+	var seen: Array[StringName] = []
+	var last: String = ""
+	for tick: int in 1800:
+		await tree.process_frame
+		if not box.is_open():
+			if not last.is_empty() and not map.scene_running():
+				break
+			continue
+		if last == box.line() or box.guarded():
+			continue
+		last = box.line()
+		await _frames(tree, 3)
+		if view.staging_show != null:
+			motion = view.staging_show.motion
+		var act: StringName = &""
+		for run: WorldMapStaging.Run in map.staging.takes():
+			if motion != null and expected.has(run.act):
+				act = run.act
+				seen.append(act)
+				await _check_prop_motion(tree, map, motion, run)
+				# A page may pass between frames. The next sync must be able
+				# to reconstruct its result without any previous render.
+				if act == &"unroll":
+					motion.papers.sync(view, map.staging, false)
+				elif act == &"cart_in":
+					motion.cart.sync(view, map.staging, false)
+				break
+		_press(hud)
+		await _frames(tree, 3)
+		match act:
+			&"stay_block", &"seal_letter":
+				_check(motion.bench.get_child_count() == 0, "%s: the desk is clear on the next page" % act)
+			&"cart_in":
+				_check(box.line().contains("让开") and motion.cart.cart != null and motion.cart.cart.visible, "one press parks the cart for the warning")
+			&"unroll":
+				var both := motion.papers.has_node("Original") and motion.papers.has_node("Copy")
+				_check(box.line().contains("不得扰民") and both, "one press leaves the evidence in view as the court reads it")
+				if both:
+					var original := motion.papers.get_node("Original") as Node3D
+					var copy := motion.papers.get_node("Copy") as Node3D
+					_check(original.visible and copy.visible and not original.position.is_equal_approx(copy.position), "the two rolls lie side by side")
+					var original_ink := original.find_children("*", "Label3D", true, false)
+					var copy_ink := copy.find_children("*", "Label3D", true, false)
+					_check(original_ink.size() == 1 and copy_ink.size() == 4, "the ministry has added three lines")
+					for roll: Node3D in [original, copy]:
+						_check(is_equal_approx((roll.get_node("Surface") as Node3D).scale.z, 1.0), "%s is fully open" % roll.name)
+	_check(seen == expected and not map.scene_running(), "%s plays through its actions: %s" % [zone, seen])
+	_check(map.staging.table == null and map.staging.parked == null, "%s has no carried-over prop actions" % zone)
+	_check(motion != null and motion.cart.cart == null and motion.bench.get_child_count() == 0 and motion.papers.get_child_count() == 0, "%s leaves no staged props" % zone)
+	_check(map.player_body.global_position.is_equal_approx(stood), "%s never relocates the player" % zone)
+	var after := map.inventory_state().direct_children(holder)
+	match zone:
+		&"choyin.yamen":
+			var added := after.filter(func(id: StringName) -> bool: return not before.has(id))
+			_check(state.marks.has("堂审过") and state.marks.has("陈显祖作了证"), "陈显祖 testifies at the hearing")
+			_check(added.size() == 1 and map.item_instance_index().resolve(added[0]).item_definition_id == &"native:choyin/magistrate_letter", "the hearing gives exactly one real letter")
+			for id: StringName in added:
+				after.erase(id)
+		&"guanbei.steppe_road":
+			_check(state.marks.has("见过车路过") and _npcs(map, &"native.npc.passing_taoist").is_empty(), "both escorts leave with the cart")
+		&"imperial.throne_hall":
+			_check(state.marks.has("揭发过"), "the accusation reaches the drawn swords")
+	_check(after == before, "%s keeps every original item in hand" % zone)
+	session.queue_free()
+	await _frames(tree, 3)
+
+
+func _check_prop_motion(tree: SceneTree, map: WorldMapController, motion: VoxelSceneMotion, run: WorldMapStaging.Run) -> void:
+	var body := map.runtime_body_for_character(run.id)
+	var stood := body.global_position
+	match run.act:
+		&"stay_block", &"seal_letter":
+			_check(motion.bench.get_child_count() > 0, "%s: the magistrate has his writing desk" % run.act)
+			if motion.bench.get_child_count() == 0:
+				return
+			if run.act == &"stay_block":
+				var block := motion.bench.get_node("Block") as Node3D
+				var resting := block.position.y
+				map.staging.advance(run.seconds * 0.45 - run.elapsed)
+				await _frames(tree, 2)
+				_check(block.position.y > resting and is_zero_approx(motion.impact), "the block hangs in the air without a blow")
+			else:
+				var red := motion.bench.get_node("Vermilion") as Node3D
+				_check(not red.visible, "the letter starts unsealed")
+				map.staging.advance(run.seconds * 0.82 - run.elapsed)
+				await _frames(tree, 2)
+				_check(red.visible and motion.impact > 0.0, "the camera accents the stamp")
+				map.staging.advance(run.seconds * 0.92 - run.elapsed)
+				await _frames(tree, 2)
+				_check(red.visible and is_zero_approx(motion.impact), "only the red impression lasts")
+		&"cart_in", &"cart_out":
+			var rear := map.runtime_body_for_character(run.other_id)
+			var cart := motion.cart.cart
+			_check(rear != null and rear != body and cart != null, "one cart between two distinct escorts")
+			if rear == null or cart == null:
+				return
+			var behind := rear.global_position
+			var start := cart.position
+			var wheel := cart.get_node("Wheel0") as Node3D
+			var angle := wheel.rotation.z
+			map.staging.advance(run.seconds * 0.45 - run.elapsed)
+			await _frames(tree, 2)
+			_check(cart.position.x < start.x and not is_equal_approx(wheel.rotation.z, angle), "%s rolls west" % run.act)
+			_check(rear.global_position == behind, "the rear escort moves only in the picture")
+		&"unroll":
+			_check(run.action.item == &"native:imperial/original_decree" and run.action.counterpart == &"native:imperial/war_ministry_copy", "the court compares the two documents fetched in chapter nine")
+			map.staging.advance(2.45 - run.elapsed)
+			await _frames(tree, 2)
+			var original := motion.papers.get_node_or_null("Original") as Node3D
+			var copy := motion.papers.get_node_or_null("Copy") as Node3D
+			_check(original != null and original.visible and (copy == null or not copy.visible), "the original is laid out first")
+		&"set_table":
+			_check(motion.papers.get_child_count() == 1, "the empty table is there before the audience begins")
+	_check(body.global_position == stood, "%s only moves the figure in the picture" % run.act)
 
 
 # --- 唤首, whole ---

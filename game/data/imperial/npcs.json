@@ -2277,7 +2277,8 @@
 					"present": ["native.npc.yulan_zhao", "native.npc.feng_ce"],
 					"steps": [
 						{
-							"line": "太和殿上，百官分列。皇帝坐在龙椅上，脸色发白，手按着扶手。\n", "shot": "wide"
+							"line": "太和殿上，百官分列。皇帝坐在龙椅上，脸色发白，手按着扶手。\n", "shot": "wide",
+							"do": {"act": "set_table", "who": "native.npc.yulan_zhao"}
 						},
 						{
 							"by": "native.npc.yulan_zhao"
@@ -2302,7 +2303,7 @@
 						},
 						{
 							"line": "你走到御案前，把先帝的原令和兵部的抄本并排摊开，又把人证物证一样一样摆上去。\n", "shot": {"two": "player"},
-							"do": {"who": "player", "act": "hand", "to": "native.npc.yulan_zhao", "item": "native:choyin/decree_copy"}
+							"do": {"who": "player", "act": "unroll", "as": "decree", "to": "native.npc.yulan_zhao", "item": "native:imperial/original_decree", "copy": "native:imperial/war_ministry_copy"}
 						},
 						{
 							"line": "「寻剑，不得扰民一户。」朝臣们一个一个伸长了脖子。\n", "shot": "wide",
@@ -2378,7 +2379,8 @@
 					"present": ["native.npc.yulan_zhao", "native.npc.feng_ce"],
 					"steps": [
 						{
-							"line": "太和殿上，百官分列。皇帝坐在龙椅上，脸色发白，手按着扶手。\n", "shot": "wide"
+							"line": "太和殿上，百官分列。皇帝坐在龙椅上，脸色发白，手按着扶手。\n", "shot": "wide",
+							"do": {"act": "set_table", "who": "native.npc.yulan_zhao"}
 						},
 						{
 							"by": "native.npc.yulan_zhao"
@@ -2388,7 +2390,7 @@
 						},
 						{
 							"line": "你走到御案前，把先帝的原令和兵部的抄本并排摊开，又把人证物证一样一样摆上去。\n", "shot": {"two": "player"},
-							"do": {"who": "player", "act": "hand", "to": "native.npc.yulan_zhao", "item": "native:choyin/decree_copy"}
+							"do": {"who": "player", "act": "unroll", "as": "decree", "to": "native.npc.yulan_zhao", "item": "native:imperial/original_decree", "copy": "native:imperial/war_ministry_copy"}
 						},
 						{
 							"line": "「寻剑，不得扰民一户。」朝臣们一个一个伸长了脖子。\n", "shot": "wide",

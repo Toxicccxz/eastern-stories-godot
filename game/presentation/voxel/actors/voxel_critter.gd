@@ -285,6 +285,32 @@ func _next_patch(here: Vector2) -> Vector3:
 		return Vector3(spot.x/UNIT,0,spot.y/UNIT)
 	return position
 
+## While a cart is coming, graze only on this side of its wheel track.
+## The shot restores the original pasture when it ends, including on a skip.
+func yield_lane(centre: Vector3, across: Vector3, clearance: float) -> bool:
+	var side := across if (position - centre).dot(across) > 0.0 else -across
+	var verge: Array[Vector2] = []
+	for point: Vector2 in cells:
+		if (VoxelMapGeometry.point(point) - centre).dot(side) > clearance:
+			verge.append(point)
+	if verge.is_empty() or verge.size() == cells.size():
+		return false
+	if minf((position - centre).dot(side), (_target - centre).dot(side)) <= clearance:
+		var here := Vector2(position.x, position.z) * UNIT
+		var best := INF
+		for point: Vector2 in verge:
+			var score := point.distance_to(here) + 2.0 * maxf(0.0, 40.0 - _spacing(point))
+			if score < best and _clear(here, point):
+				best = score
+				_target = VoxelMapGeometry.point(point)
+		if best == INF:
+			return false
+		_rest = 0.0
+		_watch = 0.0
+	cells = verge
+	return true
+
+
 func _graze(delta: float) -> void:
 	# Look up once per approach. Nearer sheep notice first and step aside sooner.
 	var here := Vector2(position.x,position.z)*UNIT

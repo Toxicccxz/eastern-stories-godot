@@ -26,6 +26,9 @@ var _dust: Dictionary[WorldMapStaging.Run, bool] = {}
 var drops := preload("res://presentation/voxel/voxel_scene_drops.gd").new()
 var escape_show := preload("res://presentation/voxel/voxel_scene_escape.gd").new()
 var charge := preload("res://presentation/voxel/voxel_scene_charge.gd").new()
+var cart := preload("res://presentation/voxel/voxel_scene_cart.gd").new()
+var bench := preload("res://presentation/voxel/voxel_scene_bench.gd").new()
+var papers := preload("res://presentation/voxel/voxel_scene_papers.gd").new()
 
 
 func _init() -> void:
@@ -34,6 +37,12 @@ func _init() -> void:
 	add_child(drops)
 	add_child(escape_show)
 	add_child(charge)
+	cart.pose = _pose
+	bench.pose = _pose
+	papers.pose = _pose
+	add_child(cart)
+	add_child(bench)
+	add_child(papers)
 
 
 func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
@@ -49,6 +58,9 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	drops.sync(view, stage, live)
 	escape_show.sync(view, stage, live)
 	charge.sync(view, stage, live)
+	cart.sync(view, stage, live)
+	bench.sync(view, stage, live)
+	papers.sync(view, stage, live)
 	if drops.focus.is_finite():
 		focus = drops.focus
 		size = drops.size
@@ -58,6 +70,16 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	elif charge.focus.is_finite():
 		focus = charge.focus
 		size = charge.size
+	elif cart.focus.is_finite():
+		focus = cart.focus
+		size = cart.size
+	elif bench.focus.is_finite():
+		focus = bench.focus
+		size = bench.size
+		impact = bench.impact
+	elif papers.focus.is_finite():
+		focus = papers.focus
+		size = papers.size
 	var healing: bool = false
 	if live:
 		var escape: WorldMapStaging.Run
