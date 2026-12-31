@@ -87,7 +87,7 @@ func _test_data() -> void:
 		_check(not tip.allows.has(TipCoach.SKIP_ACTION), "%s keeps the skip's key for the skip" % tip.tip_id)
 	_check(GameContent.catalog().tip(&"move") != null and GameContent.catalog().tip(&"move").learned_by == &"moved", "the walking tip")
 	var move: TipDefinition = GameContent.catalog().tip(&"move")
-	_check(move.guided() and move.target == &"player" and move.allows == [&"move_up", &"move_left", &"move_down", &"move_right"], "walking is a guide on the player that lets walking pass: %s" % [move.allows])
+	_check(move.guided() and move.target == &"player" and move.allows == [&"move_up", &"move_left", &"move_down", &"move_right", &"run"], "the movement guide accepts walking and running: %s" % [move.allows])
 	# 新手提示 B: the fight's steps in their order; E is the fight's 换目标, so the confirm alone chooses.
 	var chain: Array[StringName] = []
 	for tip: TipDefinition in tips:
@@ -182,7 +182,7 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	await _frames(tree, 30)
 	_check(coach.shown_tip() == &"" and not session.world_time_held(), "not at once: %s" % coach.shown_tip())
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"move", 200)
-	_check(coach.shown_tip() == &"move" and coach.guiding() and coach.shown_text().contains("【W】"), "the walking step, its keys written: %s" % coach.shown_text())
+	_check(coach.shown_tip() == &"move" and coach.guiding() and coach.shown_text().contains("【W】") and coach.shown_text().contains("【Shift】"), "walk and run keys on the first step: %s" % coach.shown_text())
 	await _frames(tree, 3)
 	var map: WorldMapController = session.active_map() as WorldMapController
 	var body: WorldCharacterBody2D = map.runtime_player_body()

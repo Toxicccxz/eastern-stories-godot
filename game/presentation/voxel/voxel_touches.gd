@@ -13,15 +13,16 @@ const DOOR_AT: StringName = &"door_at"
 const DOOR_TURN: StringName = &"door_turn"
 const DOOR_SPAN: StringName = &"door_span"
 
-## How many of each were begun (tests, kits): door / pickup / startle / splash.
+## How many of each were begun (tests, kits): door / pickup / startle / splash / scuff.
 var begun: Dictionary[String, int] = {}
 var _swings: Dictionary[StringName, Tween] = {}
 var _drop: BoxMesh
 var _wet: StandardMaterial3D
+var _loose: Dictionary[String, BoxMesh] = {}
 var _rng := RandomNumberGenerator.new()
 
 
-## Seconds the motion `key` (world_fx.json: door / pickup / startle / wade) takes now; 0: not shown.
+## Seconds the motion `key` in world_fx.json takes now; 0: not shown.
 static func seconds(key: String) -> float:
 	return GameContent.catalog().pacing().feel.world_fx_seconds * float(VoxelWeather.part(key).get("seconds", 1.0))
 
@@ -118,6 +119,46 @@ func startle(model: Node3D, mark: Node3D) -> bool:
 		var pop: Tween = create_tween()
 		pop.tween_property(mark, "scale", Vector3.ONE, lasts).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	begun["startle"] = int(begun.get("startle", 0)) + 1
+	return true
+
+
+## Only a few lit fragments behind a footfall. Reuse the mesh and its material
+## for the whole run and leave shallow water to splash().
+func scuff(at: Vector3, heading: Vector2, ground: String, damp: bool) -> bool:
+	var lasts: float = seconds("scuff")
+	if lasts <= 0.0 or not is_inside_tree():
+		return false
+	var data: Dictionary = VoxelWeather.part("scuff")
+	var kind: String = data.grounds.get(ground, "")
+	if kind.is_empty() or (kind == "dust" and damp):
+		return false
+	var look: Dictionary = data[kind]
+	if not _loose.has(kind):
+		var mesh := BoxMesh.new()
+		var size: Array = look["size"]
+		mesh.size = Vector3(size[0], size[1], size[2])
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(String(look.colour))
+		mesh.material = mat
+		_loose[kind] = mesh
+	var burst := Node3D.new()
+	burst.name = "Scuff"
+	burst.position = at
+	add_child(burst)
+	var back := Vector3(-heading.x, 0.0, -heading.y)
+	var tween: Tween = create_tween().set_parallel(true)
+	for i: int in int(look.count):
+		var piece := MeshInstance3D.new()
+		piece.mesh = _loose[kind]
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		burst.add_child(piece)
+		var out := back.rotated(Vector3.UP, _rng.randf_range(-1.4, 1.4)) * float(look.spread) * _rng.randf_range(0.5, 1.0)
+		var rise: float = float(look.rise) * _rng.randf_range(0.55, 1.0)
+		tween.tween_method(_fling.bind(piece, out, rise), 0.0, 1.0, lasts)
+		tween.tween_property(piece, "rotation", Vector3(PI, _rng.randf_range(-PI, PI), 0.0), lasts)
+		tween.tween_property(piece, "scale", Vector3.ONE * 0.02, lasts).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(_gone.bind(burst))
+	begun["scuff"] = int(begun.get("scuff", 0)) + 1
 	return true
 
 

@@ -42502,8 +42502,11 @@ msgstr "{use}から外す"
 msgid "{level} 级"
 msgstr "レベル{level}"
 
-msgid "用 {move} 走几步。"
-msgstr "{move} で数歩歩いてみましょう。"
+msgid "用 {move} 走几步。按住 {run} 奔跑。"
+msgstr "{move} で歩き、{run} を押しながら走れます。"
+
+msgid "按住奔跑"
+msgstr "長押しで走る"
 
 msgid "按 {interact} 和他打交道，点一下他身边那块提示也行。"
 msgstr "{interact} を押すと、その人と関われます。そばの表示をクリックしても同じです。"

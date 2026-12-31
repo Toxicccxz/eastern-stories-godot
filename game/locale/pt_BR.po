@@ -42518,8 +42518,11 @@ msgstr "Desativar: {use}"
 msgid "{level} 级"
 msgstr "Nível {level}"
 
-msgid "用 {move} 走几步。"
-msgstr "Use {move} para andar alguns passos."
+msgid "用 {move} 走几步。按住 {run} 奔跑。"
+msgstr "Ande com {move}. Segure {run} para correr."
+
+msgid "按住奔跑"
+msgstr "Correr (segure)"
 
 msgid "按 {interact} 和他打交道，点一下他身边那块提示也行。"
 msgstr "Pressione {interact} para lidar com a pessoa; clicar no aviso ao lado dela também serve."

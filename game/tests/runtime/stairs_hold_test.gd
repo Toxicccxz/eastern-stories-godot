@@ -54,7 +54,9 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _door(tree, session, pair[0], pair[1])
 	# The feel as shipped: the view fades out and in round the change, the keys held all through.
 	TestFeel.use_shipped()
+	Input.action_press(&"run")
 	await _stairs(tree, session, &"city.inn.up", &"city.guestroom.down")
+	Input.action_release(&"run")
 	await _stairs(tree, session, &"choyin.hotel2.down", &"choyin.hotel1.up")
 	TestFeel.restore()
 	_let_go()

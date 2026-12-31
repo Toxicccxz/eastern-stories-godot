@@ -172,6 +172,16 @@ var _neighbours_by_map: Dictionary[StringName, Array] = {}
 var _recent_maps: Array[StringName] = []
 
 
+## Load once the scripts are initialized. Preloading this scene from the host
+## and the restore service can close a cycle through the world scripts and
+## leave Continue holding an empty PackedScene on a cold launch.
+static func instantiate_session() -> WorldSessionController:
+	var scene := load("res://scenes/world/oldpine/oldpine_world_session.tscn") as PackedScene
+	if scene == null or not scene.can_instantiate():
+		return null
+	return scene.instantiate() as WorldSessionController
+
+
 func _ready() -> void:
 	# Physics interpolation (DECISIONS「手感」) is for the player's walk and its camera only
 	# (WorldCharacterBody2D.bind_player()); everything else is drawn where it is.

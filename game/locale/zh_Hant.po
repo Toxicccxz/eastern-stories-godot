@@ -42505,8 +42505,11 @@ msgstr "第一次走路、說話、打開選單時，遊戲停下來指給你看
 msgid "按住 {ui_cancel} 跳过这一步"
 msgstr "按住 {ui_cancel} 跳過這一步"
 
-msgid "用 {move} 走几步。"
-msgstr "用 {move} 走幾步。"
+msgid "用 {move} 走几步。按住 {run} 奔跑。"
+msgstr "用 {move} 走幾步。按住 {run} 奔跑。"
+
+msgid "按住奔跑"
+msgstr "按住奔跑"
 
 msgid "按 {interact} 和他打交道，点一下他身边那块提示也行。"
 msgstr "按 {interact} 和他打交道，點一下他身邊那塊提示也行。"

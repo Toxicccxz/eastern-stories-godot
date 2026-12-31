@@ -9,18 +9,22 @@ extends Node
 
 ## Further than this in one frame is a placing (a portal, a load), not walking.
 const JUMP_PX: float = 48.0
+## Each running footfall covers more ground. The figure and the dust share this stride.
+const RUN_STRIDE_PX: float = 72.0
 
 ## The TerrainGround layer the followed body walks on (AmbienceDirector sets it).
 var ground_layer: TileMapLayer
 ## Steps taken since the start (tests read it).
 var steps: int = 0
 var _stride_px: float = 60.0
+var _walk_db: float
+var _run_gain_db: float
 var _grounds: Dictionary[String, String] = {}
 var _sets: Dictionary[String, AudioStreamRandomizer] = {}
 var _player: AudioStreamPlayer
 var _body: WorldCharacterBody2D
 var _last: Vector2 = Vector2.INF
-var _walked: float = 0.0
+var _stride_fraction: float = 0.0
 
 
 func _init(data: Dictionary = {}) -> void:
@@ -42,7 +46,9 @@ func _init(data: Dictionary = {}) -> void:
 				_sets[str(set_name)] = randomizer
 	_player = AudioStreamPlayer.new()
 	_player.name = "Step"
-	_player.volume_db = float(data.get("db", -14.0))
+	_walk_db = float(data.get("db", -14.0))
+	_run_gain_db = float(data.get("run_gain_db", 0.0))
+	_player.volume_db = _walk_db
 	_player.max_polyphony = 2
 
 
@@ -56,7 +62,7 @@ func _ready() -> void:
 func follow(body: WorldCharacterBody2D) -> void:
 	if body != _body:
 		_last = Vector2.INF
-		_walked = 0.0
+		_stride_fraction = 0.0
 	_body = body
 
 
@@ -82,12 +88,15 @@ func walk_to(at: Vector2) -> void:
 	var moved: float = at.distance_to(_last)
 	_last = at
 	if moved > JUMP_PX:
-		_walked = 0.0
+		_stride_fraction = 0.0
 		return
-	_walked += moved
-	if _walked < _stride_px:
+	# Keep the same fraction of a stride through a change of gait. Releasing Shift
+	# partway through a long step must not itself sound the next footfall.
+	var running: bool = is_instance_valid(_body) and _body.running
+	_stride_fraction += moved / (RUN_STRIDE_PX if running else _stride_px)
+	if _stride_fraction < 1.0 and not is_equal_approx(_stride_fraction, 1.0):
 		return
-	_walked = fmod(_walked, _stride_px)
+	_stride_fraction = maxf(0.0, _stride_fraction - 1.0)
 	var set_name: String = set_for(AmbienceDirector.ground_kind(ground_layer, at)) if is_instance_valid(ground_layer) else ""
 	if set_name == "":
 		return
@@ -96,4 +105,5 @@ func walk_to(at: Vector2) -> void:
 	# tail rings under the next one (max_polyphony).
 	if _player.stream != _sets[set_name]:
 		_player.stream = _sets[set_name]
+	_player.volume_db = _walk_db + (_run_gain_db if running else 0.0)
 	_player.play()

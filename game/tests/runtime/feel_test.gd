@@ -27,6 +27,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_passage(tree, session)
 	await _test_banner_clear(tree, session)
 	await _test_toll_bubble(tree, session)
+	await _test_running(tree, session)
 	session.free()
 	TestFeel.restore()
 	await tree.process_frame
@@ -34,6 +35,10 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 
 
 func _test_data() -> void:
+	_check(is_equal_approx(GameContent.catalog().pacing().run_speed_scale, 1.6), "a held run is 160% of the walk")
+	var bad_speed: Array[String] = []
+	PacingDefinition.from_record(ContentRecordReader.new({"combat_round_ms": 1000, "run_speed_percent": 90}, "pacing", bad_speed))
+	_check(bad_speed.size() == 1, "running slower than walking is refused")
 	var feel: FeelDefinition = TestFeel.production
 	_check(
 		[feel.map_fade_out_seconds, feel.map_fade_in_seconds, feel.map_banner_seconds, feel.camera_follow_speed, feel.move_accel_seconds, feel.move_stop_seconds, feel.menu_fade_seconds] == [0.15, 0.2, 1.6, 6.0, 0.08, 0.06, 0.12],
@@ -49,6 +54,64 @@ func _test_data() -> void:
 	errors.clear()
 	PacingDefinition.from_record(ContentRecordReader.new({"combat_round_ms": 1000, "feel": {"phone_view_percent": 120}}, "pacing", errors))
 	_check(errors.size() == 1, "a phone's camera never rests farther out than the map's framing: %s" % [errors])
+
+
+## Exercise real physics clear of traffic with the same player, a wall and a gate.
+func _test_running(tree: SceneTree, session: WorldSessionController) -> void:
+	session.process_mode = Node.PROCESS_MODE_DISABLED
+	var body := WorldCharacterBody2D.new()
+	var wall := StaticBody2D.new()
+	var gate := WorldSimulationGate.new()
+	for node: PhysicsBody2D in [body, wall]:
+		var collider := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(34, 34) if node == body else Vector2(20, 500)
+		collider.shape = rect
+		node.add_child(collider)
+		tree.root.add_child(node)
+	body.global_position = Vector2(-2000, -2000)
+	wall.global_position = body.global_position + Vector2(160, 0)
+	body.player_controlled = true
+	body.bind_player(session.player_runtime())
+	body.bind_world_simulation_gate(gate)
+	Input.action_press(&"run")
+	await tree.physics_frame
+	await tree.physics_frame
+	_check(not body.running and body.velocity == Vector2.ZERO, "run alone is still")
+	Input.action_press(&"move_right")
+	Input.action_press(&"move_down")
+	for frame: int in 6:
+		await tree.physics_frame
+	_check(body.running and is_equal_approx(body.velocity.length(), 352.0), "no diagonal gain: %s" % body.velocity)
+	Input.action_release(&"run")
+	Input.action_release(&"move_down")
+	for frame: int in 7:
+		await tree.physics_frame
+	_check(not body.running and body.velocity == Vector2(220, 0), "release run while walking")
+	Input.action_press(&"run")
+	for frame: int in 6:
+		await tree.physics_frame
+	_check(body.running and body.velocity == Vector2(352, 0), "accelerate from a walk")
+	for frame: int in 18:
+		await tree.physics_frame
+	_check(not body.running and body.global_position.x <= wall.global_position.x - 26.9, "solid wall stops the stride")
+	Input.action_release(&"move_right")
+	Input.action_press(&"move_left")
+	for frame: int in 6:
+		await tree.physics_frame
+	_check(body.running, "turn away and run")
+	gate.acquire(&"test")
+	var paused: Vector2 = body.global_position
+	await tree.physics_frame
+	gate.release(&"test")
+	await tree.physics_frame
+	_check(not body.running and body.global_position == paused, "freeze interrupts run, thaw waits for direction release")
+	Input.action_release(&"move_left")
+	await tree.physics_frame
+	_check(not body.movement_input_quarantined(), "the modifier alone does not keep movement locked")
+	Input.action_release(&"run")
+	body.free()
+	wall.free()
 
 
 func _test_camera_limits() -> void:

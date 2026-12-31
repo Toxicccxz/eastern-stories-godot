@@ -10,6 +10,9 @@ signal selection_requested(character_id: StringName)
 @export var player_controlled: bool = false
 @export var movement_speed: float = 220.0
 
+## A stride actually taken under player control. No run input is saved across placements.
+var running: bool = false
+
 var _player: WorldPlayerRuntimeType
 var _npc: NpcRuntimeState
 var _character_id: StringName = &""
@@ -73,6 +76,7 @@ func _ready() -> void:
 ## The body was put somewhere rather than walked there: drawn there at once, no glide
 ## from where it was, and its camera (the player's) is there too.
 func placed() -> void:
+	running = false
 	velocity = Vector2.ZERO
 	_last_position = Vector2.INF
 	reset_physics_interpolation()
@@ -166,6 +170,7 @@ func bind_world_simulation_gate(value: WorldSimulationGate) -> bool:
 
 func quarantine_current_movement_input() -> void:
 	_movement_input_quarantined = true
+	running = false
 	velocity = Vector2.ZERO
 
 
@@ -203,6 +208,7 @@ func refresh_runtime_state() -> void:
 		and not _unseen
 	)
 	if not exists or dead or _unseen:
+		running = false
 		velocity = Vector2.ZERO
 		if not _collision_suppressed:
 			_suppressed_collision_layer = collision_layer
@@ -236,6 +242,7 @@ var _push_seconds: float = 0.0
 
 func _physics_process(delta: float) -> void:
 	_track_facing()
+	running = false
 	if (
 		not player_controlled
 		or not _exists()
@@ -260,13 +267,17 @@ func _physics_process(delta: float) -> void:
 		return
 	var direction: Vector2 = held_heading()
 	_turn_to(direction)
-	var wanted: Vector2 = direction * movement_speed
-	var corner: float = GameContent.catalog().pacing().feel.corner_slide_px
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	var run: bool = direction != Vector2.ZERO and Input.is_action_pressed(&"run") and pacing.run_speed_scale > 1.0
+	var speed: float = movement_speed * pacing.run_speed_scale if run else movement_speed
+	var wanted: Vector2 = direction * speed
+	var corner: float = pacing.feel.corner_slide_px
 	if corner > 0.0 and direction != Vector2.ZERO:
 		# The way the walk turns along a wall is what it eases toward, so it keeps full speed.
 		wanted = _slid_velocity(wanted, delta, corner)
 	velocity = _eased_velocity(wanted, delta)
 	move_and_slide()
+	running = run and get_real_velocity().length_squared() > 1.0
 	_last_position = global_position
 	_part_from_passed()
 	_track_push(direction, delta)
@@ -310,7 +321,12 @@ func _eased_velocity(wanted: Vector2, delta: float) -> Vector2:
 	var seconds: float = feel.move_accel_seconds if wanted != Vector2.ZERO else feel.move_stop_seconds
 	if seconds <= 0.0:
 		return wanted
-	return velocity.move_toward(wanted, movement_speed / seconds * delta)
+	# Scale acceleration with the stride. Keep the walk's stopping distance predictable
+	# when releasing direction and run together.
+	var speed: float = maxf(movement_speed, wanted.length())
+	if velocity.length_squared() > movement_speed * movement_speed:
+		speed = movement_speed * GameContent.catalog().pacing().run_speed_scale
+	return velocity.move_toward(wanted, speed / seconds * delta)
 
 
 ## The player walks through `other` from now until the two stand apart: both solid again then.

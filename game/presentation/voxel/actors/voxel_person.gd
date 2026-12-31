@@ -102,8 +102,8 @@ const LONG: Dictionary[String, float] = {
 const OWN_UP: Array[String] = ["staff", "spear", "glaive", "fan"]
 
 ## 打斗动作 (DECISIONS「打斗动作」): elbows, knees and ankles. What is below a joint hangs from its own
-## node, in the space of the whole limb (what is drawn there keeps its place on the limb): at ease
-## the limbs are straight, as they always were, and only a fight's poses (show_pose()) bend them.
+## node, in the space of the whole limb (what is drawn there keeps its place on the limb). The
+## limbs straighten at rest and bend for a run or a fight.
 ## Lengths by the figure's height: an arm to the hand's grip, its upper part; the foot under the ankle.
 const ARM: float = 0.45
 const UPPER_ARM: float = 0.21
@@ -146,6 +146,11 @@ var _puff: float = 0.0
 var _bent: bool = false
 
 var walking: bool = false
+## The player's faster gait. Measure a stride on the walking plane, before camera and
+## terrain displacement; a step sounds each half cycle.
+var running: bool = false
+var run_speed_px: float = 0.0
+var _run: float = 0.0
 ## Whether the person is in a fight (take_guard(), stand_down()): it stands on guard, its weapon
 ## in its hand.
 var fighting: bool = false
@@ -559,7 +564,7 @@ func set_detail(enabled: bool) -> void:
 		costume = Costume.new()
 		torso.add_child(costume)
 		costume.position.y = _y(1.2)
-		costume.dress(look, coat, Vector3(_wide, _torso_k, _deep), _head_k)
+		costume.dress(look, coat, Vector3(_wide, _torso_k, _deep), _head_k, _gear != null)
 	costume.visible = enabled
 	# Real people are each the first child of their holder. Stagger even their blinks.
 	_idle_offset = fposmod(get_parent().get_index()*1.73 + float(coat.hash()%211)*0.031, 7.2) if enabled else 0.0
@@ -1181,7 +1186,16 @@ func _process(delta: float) -> void:
 		_sledge.position.y = -0.45 * _torso_k
 		if not working or not at_ease or walking or fighting:
 			_downswing = false
-	pace += delta * (10.5 if walking else 1.0)
+	var was_running: bool = _run > 0.0
+	if walking and not fighting and limp == 0.0 and saddle == 0.0 and staged_amount == 0.0 and not sitting and _sit == 0.0:
+		_run = move_toward(_run, 1.0 if running else 0.0, delta*8.0)
+	else:
+		_run = 0.0
+	if was_running and _run == 0.0:
+		_unbend()
+	var gait := smoothstep(0.0, 1.0, _run)
+	var cadence := lerpf(10.5, PI*run_speed_px/FootstepPlayer.RUN_STRIDE_PX, gait)
+	pace += delta * (cadence if walking else 1.0)
 	_weary = move_toward(_weary, weary, delta*1.5)
 	# The frame's pose first, then only what differs from the one shown is written: a part
 	# set to the place it has is still sent to the renderer with everything on it, every
@@ -1223,7 +1237,7 @@ func _process(delta: float) -> void:
 		frame.position = Vector3(OFF_THE_HORSE*flat if saddle > 0.0 else 0.0, lerpf(saddle, LIE_LIFT, flat), 0.0)
 	var serving: bool = false
 	if costume != null and costume.visible:
-		costume.flutter(clock, delta, walking, flat)
+		costume.flutter(clock, delta, walking, flat, gait, pace)
 		if costume.tray != null:
 			serving = (
 				working and at_ease and not walking and not fighting and stance == 0.0
@@ -1305,6 +1319,11 @@ func _process(delta: float) -> void:
 	# 过场动作: a scene's pose is the whole body's while it stands there.
 	if staged_amount > 0.0 and (not walking or STAGED_MOVED.has(staged)) and STAGED.has(staged):
 		_staged_pose()
+		_tremble()
+		_blink()
+		return
+	if gait > 0.0:
+		_run_pose(gait)
 		_tremble()
 		_blink()
 		return
@@ -1395,6 +1414,41 @@ func _process(delta: float) -> void:
 		# Keep the suspension vertical with a small swing at each step.
 		var swing := sin(pace - 0.45) * 0.16 if walking else sin(clock * 3.5) * 0.035
 		_hand_lamp.basis = (torso.basis * arms[1].basis).inverse() * Basis(Vector3.RIGHT, swing)
+
+
+## Keep the walk's phase through acceleration. At full stride the hips rise between
+## footfalls and the trailing foot folds up before passing the planted leg.
+func _run_pose(gait: float) -> void:
+	var swing := sin(pace)
+	var hip := 0.57*_legs_k
+	var reach := hip - FOOT
+	var drop := reach*(0.20 - 0.18*swing*swing)
+	var lean := _stoop() + Vector3(0.29 + 0.03*cos(2.0*pace), 0.18*swing, 0.04*swing)*gait
+	var bow := Basis.from_euler(lean)
+	var rise := lerpf(absf(swing)*0.045, -drop, gait)
+	torso.transform = Transform3D(bow, Vector3.UP*rise + (Vector3.UP - bow.y)*hip*gait)
+	# Counter the shoulders at the neck so that the gaze stays on the road.
+	var head := Basis.from_euler(Vector3(-0.22, -0.15*swing, -0.03*swing)*gait)
+	_bend(neck, head, _y(1.2))
+	if costume != null:
+		costume.crown.basis = head
+	for i: int in 2:
+		var side := 1.0 if i == 0 else -1.0
+		var back := side*swing
+		var recovery := maxf(0.0, -side*cos(pace))
+		var heel := 0.38*maxf(back, 0.0) + 0.55*recovery
+		var ankle_drop := reach - drop - 0.12*heel - 0.22*reach*recovery*(1.0 + back)
+		# Aim both equal-length halves at the ankle, knee forward. Beyond full
+		# extension the shoe leaves the ground instead of stretching the leg.
+		var target := Vector2(0.80*reach*back, ankle_drop)
+		var bend := acos(minf(1.0, target.length()/reach))
+		var thigh := atan2(target.x, target.y) - bend
+		_place(legs[i], Vector3(lerpf(0.55*back, thigh, gait), 0, 0), hip - drop*gait)
+		_bend(knees[i], Basis(Vector3.RIGHT, 2.0*bend*gait), -reach/2.0)
+		_bend(ankles[i], Basis(Vector3.RIGHT, (heel - thigh - 2.0*bend)*gait), -reach)
+		var arm := lerpf(-0.55*0.75*back, 0.15 - 0.84*back, gait)
+		_turn(arms[i], Vector3(arm, 0, -side*0.12*gait))
+		_bend(elbows[i], Basis(Vector3.RIGHT, (-1.08 - 0.25*back)*gait), -UPPER_ARM*_torso_k)
 
 
 ## Pause to dab the brow between breaths. Keep the bundle upright while

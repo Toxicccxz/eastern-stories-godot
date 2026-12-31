@@ -54,6 +54,13 @@
 		"pop": 1.8,
 		"seconds": 0.9
 	},
+	"scuff": {
+		"_comment": "At the runner's planted foot: only grass and loose paths give way. Damp earth throws no dust.",
+		"seconds": 1.25,
+		"grounds": {"grass": "leaf", "forest_floor": "leaf", "path": "dust", "riverbank": "dust"},
+		"leaf": {"size": [0.15, 0.025, 0.07], "colour": "a8a24f", "count": 2, "rise": 0.32, "spread": 0.55},
+		"dust": {"size": [0.095, 0.075, 0.09], "colour": "c39c6d", "count": 3, "rise": 0.19, "spread": 0.37}
+	},
 	"wade": {
 		"_comment": "One walking through shallow water (ground kinds `kinds`) throws up a splash every `stride` units: `drops` small blocks of `colour` flung up `rise` units and out `spread`, over `seconds` (shares of world_fx_ms).",
 		"kinds": ["shallow_water"],

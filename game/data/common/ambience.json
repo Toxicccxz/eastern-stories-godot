@@ -170,6 +170,7 @@
 	"footsteps": {
 		"_comment": "Kenney Impact Sounds (CC0): stone = footstep_concrete, wood, grass, soft = footstep_carpet (earth paths). A ground not named here makes no step (water).",
 		"stride_px": 56.0,
+		"run_gain_db": 2.0,
 		"db": -14.0,
 		"pitch_jitter": 0.07,
 		"volume_jitter_db": 2.0,

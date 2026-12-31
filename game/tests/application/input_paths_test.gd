@@ -34,6 +34,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_pause_in_scene(tree, shell)
 		await _test_window_focus(tree, shell)
 		await _test_walk_by_position(tree, shell)
+		await _test_run_input(tree)
 		await _test_key_page(tree, shell)
 		await _test_pause_in_epilogue(tree, shell)
 		shell.queue_free()
@@ -173,6 +174,36 @@ func _test_walk_by_position(tree: SceneTree, shell: ApplicationShellController) 
 	Input.parse_input_event(up)
 	await _frames(tree, 2)
 	_check(body.global_position.y < before.y - 1.0, "and the player walked up: %s → %s" % [before, body.global_position])
+
+
+func _test_run_input(tree: SceneTree) -> void:
+	var shift := InputEventKey.new()
+	shift.keycode = KEY_SHIFT
+	shift.pressed = true
+	Input.parse_input_event(shift)
+	var direction := InputEventKey.new()
+	direction.physical_keycode = KEY_W
+	direction.keycode = KEY_Z
+	direction.shift_pressed = true
+	direction.pressed = true
+	Input.parse_input_event(direction)
+	await tree.process_frame
+	_check(Input.is_action_pressed(&"run") and Input.is_action_pressed(&"move_up"), "Shift + the W position runs up")
+	var release := shift.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await tree.process_frame
+	_check(not Input.is_action_pressed(&"run") and Input.is_action_pressed(&"move_up"), "releasing Shift alone keeps walking")
+	var stop := direction.duplicate() as InputEventKey
+	stop.pressed = false
+	stop.shift_pressed = false
+	Input.parse_input_event(stop)
+	Input.parse_input_event(_motion(JOY_AXIS_TRIGGER_RIGHT, 1.0))
+	await tree.process_frame
+	_check(Input.is_action_pressed(&"run") and not Input.is_action_pressed(&"move_up"), "RT runs without steering")
+	Input.parse_input_event(_motion(JOY_AXIS_TRIGGER_RIGHT, 0.0))
+	await tree.process_frame
+	_check(not Input.is_action_pressed(&"run"), "releasing RT stops running")
 
 
 ## Esc in the dialogue box opens 系统 (it was dead there); the box stands where it was and
@@ -425,6 +456,9 @@ func _test_key_page(tree: SceneTree, shell: ApplicationShellController) -> void:
 		_check(page.row_text(row[0]).size() == 2, "keyboard and pad columns for %s" % row[0])
 	var walk: Array[String] = page.row_text("走路")
 	_check(walk.size() == 2 and walk[0] == "W / A / S / D / 方向键" and walk[1] == "LS / 十字键", "走路: keys and pad: %s" % [walk])
+	_check(page.row_text("按住奔跑") == ["Shift", "RT"], "held while walking: %s" % [page.row_text("按住奔跑")])
+	var right_rows := KeyBindingsPage.ROWS.size() - KeyBindingsPage.HALF
+	_check(138 + 37 + right_rows * KeyBindingsPage.ROW <= page.back_button.position.y, "the last binding clears 返回 after the book opens")
 	_check(page.row_text("暂停（系统）") == ["Esc", "视图键"], "暂停: %s" % [page.row_text("暂停（系统）")])
 	_check(page.row_text("镜头远近") == ["Z", "LS"], "exploration zoom: %s" % [page.row_text("镜头远近")])
 	_check(page.row_text("切换视角") == ["V", "RS"] and page.row_text("地图：缩放") == ["- / =", "LT / RT"] and page.row_text("地图：移动") == ["—", "LS"], "the view key and the map's: %s %s" % [page.row_text("切换视角"), page.row_text("地图：缩放")])

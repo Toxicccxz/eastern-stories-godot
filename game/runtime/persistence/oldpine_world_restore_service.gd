@@ -1,9 +1,6 @@
 class_name OldPineWorldRestoreService
 extends RefCounted
 
-const SESSION_SCENE: PackedScene = preload(
-	"res://scenes/world/oldpine/oldpine_world_session.tscn"
-)
 const Result := preload(
 	"res://runtime/persistence/oldpine_world_restore_result.gd"
 )
@@ -45,9 +42,7 @@ static func begin_candidate(
 	# Continue is ES2's login: setup() runs race/human.c again for the player.
 	var player: WorldPlayerRuntimeState = prepared.preparation.player
 	CharacterDerivedValues.refresh_human_player_maxima(player.state, player.facts.age)
-	var candidate: WorldSessionController = (
-		SESSION_SCENE.instantiate() as WorldSessionController
-	)
+	var candidate := WorldSessionController.instantiate_session()
 	if candidate == null or not candidate.configure_restore(prepared.preparation):
 		if candidate != null:
 			candidate.free()

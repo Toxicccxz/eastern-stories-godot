@@ -208,6 +208,7 @@ var touches: VoxelTouches
 var _door_open: Dictionary[StringName, bool] = {}
 var _alerted: Dictionary[StringName, bool] = {}
 var _wade_from: Dictionary[StringName, Vector3] = {}
+var _last_running_foot: int = -1
 var _ground_layer: TileMapLayer
 ## 主线场面 (DECISIONS「主线场面」): a key moment of the main story on this map, shown as it
 ## happens (VoxelStoryFx; made with the world on a map that has such a scene); seconds till the
@@ -653,6 +654,7 @@ func release_world() -> void:
 	_door_open.clear()
 	_alerted.clear()
 	_wade_from.clear()
+	_last_running_foot = -1
 	_ground_layer = null
 
 ## A region-wide default beside the map's config (data/<region>/voxel/<name>); {} without one.
@@ -1325,6 +1327,8 @@ func _sync_actors(delta: float) -> void:
 			# between the walk and idle poses on the intervening frames.
 			model.walking = (body.velocity.length_squared()>1.0 if body == map.player_body else step>0.003) and step<1.5 and place.is_empty()
 		if model is Person:
+			(model as Person).running = body.running and (model as Person).walking
+			(model as Person).run_speed_px = body.get_real_velocity().length() if body == map.player_body else 0.0
 			if _detail_bounds.has_area():
 				(model as Person).set_detail(detail_area.has_point(at))
 			# One attending to the player puts its work down (WorldMapNpcIdle); one fighting or lying
@@ -1429,6 +1433,8 @@ func _sync_actors(delta: float) -> void:
 		_alerted[id] = marked
 		if model.get(&"walking") == true and not model is Flyer:
 			_wade(id, body, next)
+		if body == map.player_body and model is Person:
+			_running_step(model as Person, body)
 		_sync_watch_cone(actor, body)
 	for id: StringName in actors.keys():
 		if not seen.has(id):
@@ -1590,6 +1596,23 @@ static func _held(rows: Array, id: StringName) -> bool:
 		if row.item_instance_id == id or _held(row.contents, id):
 			return true
 	return false
+
+
+## The toe skims the ground once each half cycle of the running pose. Keep the
+## grit at the planted foot, even through a turn or extra frames between steps.
+func _running_step(person: Person, body: WorldCharacterBody2D) -> void:
+	if not person.running or person.saddle != 0.0 or not person.is_visible_in_tree():
+		_last_running_foot = -1
+		return
+	var foot: int = floori(person.pace / PI) % 2
+	var previous: int = _last_running_foot
+	_last_running_foot = foot
+	if previous < 0 or previous == foot or _touches() == null:
+		return
+	var at: Vector3 = world.to_local(person.sole(foot))
+	at.y = 0.06
+	var damp: bool = geometry.wet != null and geometry.wet.amount > 0.1
+	touches.scuff(at, body.facing, _ground_kind(body.global_position), damp)
 
 
 ## 世界演出: one walking through shallow water splashes every stride.

@@ -12908,6 +12908,10 @@ msgid "走路"
 msgstr ""
 
 #: ui/common/key_bindings_page.gd
+msgid "按住奔跑"
+msgstr ""
+
+#: ui/common/key_bindings_page.gd
 msgid "交互 · 继续"
 msgstr ""
 
@@ -30054,7 +30058,7 @@ msgstr ""
 
 #. move hint
 #: data/common/tips.json
-msgid "用 {move} 走几步。"
+msgid "用 {move} 走几步。按住 {run} 奔跑。"
 msgstr ""
 
 #. talk hint
