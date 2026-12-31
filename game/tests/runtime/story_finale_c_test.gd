@@ -21,6 +21,7 @@ var _failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_data()
+	await _test_auto_decree(tree)
 	for kind: String in ["slay", "seal", "self"]:
 		var session: WorldSessionController = await _session(tree)
 		match kind:
@@ -42,6 +43,40 @@ func _test_data() -> void:
 		_check(spawn != null and spawn.zone_id == &"snow.square" and spawn.until != null and spawn.until.key == "宣过诏", "%s on the square until the edict is read" % herald)
 	var quest: StoryQuestDefinition = catalog.story_quest(&"main.finale")
 	_check(quest.reward.milestone and quest.reward.marks == ["终章"] and quest.step(&"home").condition.key == "宣过诏", "the finale ends with the edict: 终章 and the milestone")
+
+
+## The ending waits for the last turn and line. No key should be needed to release either.
+func _test_auto_decree(tree: SceneTree) -> void:
+	var session := await _session(tree)
+	var hud := session.shared_ui()
+	var box := hud.dialogue_box
+	var auto := DialogueAuto.on
+	GameContent.catalog().pacing().feel = TestFeel.production.but({"map_loading_slice_ms": 0, "dialogue_press_guard_ms": 0})
+	DialogueAuto.on = true
+	_ledger(session, "self", "expose", false, ["能灭它"], "slay")
+	var square := MapPlaces.enter(session, &"snow.square", &"snow.square.inn_entry")
+	for beat: int in 32:
+		await _settle(tree)
+		if box.is_open() and box.line().contains("各回各家"):
+			break
+		if box.is_open():
+			box.advance()
+		else:
+			session.advance_npc_heartbeat(1.0)
+	_check(box.is_open() and box.line().contains("各回各家") and hud.epilogue.active() and not hud.epilogue.visible, "the epilogue waits for the last line")
+	session.hold_presentation(&"test_card", true)
+	_check(square.staging.paused(), "a card still stops the turn")
+	session.hold_presentation(&"test_card", false)
+	_check(not square.staging.paused(), "the pending epilogue lets the turn finish")
+	for frame: int in 480:
+		if hud.epilogue.readable():
+			break
+		await tree.process_frame
+	_check(not box.is_open() and hud.epilogue.readable(), "the edict gives way to the first card automatically")
+	session.free()
+	DialogueAuto.on = auto
+	TestFeel.restore()
+	await tree.process_frame
 
 
 func _test_slay(tree: SceneTree, session: WorldSessionController) -> void:

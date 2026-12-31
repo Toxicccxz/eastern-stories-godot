@@ -25,9 +25,10 @@ extends RefCounted
 
 ## The hold while actions play on with no page open.
 const HOLD: StringName = &"staging"
-## The holds under which the actions play on: the dialogue box's own (WorldDialogueBox.HOLD: a page
-## is being read) and this one. Any other hold (the menu, a card, a fade) stops them where they are.
-const PLAYING_HOLDS: Array[StringName] = [&"dialogue", HOLD]
+## The epilogue takes its hold before the last line is read. It waits for the box to close,
+## which in turn waits for the last action. Only let that action play while the box is open.
+const READING_HOLDS: Array[StringName] = [&"dialogue", HOLD, WorldSessionController.EPILOGUE_HOLD]
+const PLAYING_HOLDS: Array[StringName] = [HOLD]
 ## A walk beside someone ends this far from them (tried in order).
 const BESIDE: Array[int] = [44, 64, 96]
 ## A spot is taken when someone stands this close to it.
@@ -115,6 +116,9 @@ var carried: Run
 var parked: Run
 var table: Run
 var hilt: Run
+var roadblock: Run
+var sword: Run
+var reading: Run
 var mantle: Run
 ## The real dropped item waits unseen for the line that shows it falling.
 var suspended_item: StringName = &""
@@ -197,7 +201,7 @@ func after(cue: SceneCue, subjects: Array[NpcRuntimeState], speaker: NpcRuntimeS
 	var bound: Bound = _bind(cue, subjects, speaker, room)
 	_prepare(bound)
 	# A summoned group acts on the line describing its arrival.
-	if summoned and cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act in [&"draw", &"charge", &"surround"] and a.who.is_empty()):
+	if summoned and cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act in [&"draw", &"charge", &"surround", &"spring_out"] and a.who.is_empty()):
 		_with_line(bound, beat)
 	else:
 		_queue(bound, beat)
@@ -209,8 +213,8 @@ func leave_after(npc: NpcRuntimeState, cue: SceneCue, speaker: NpcRuntimeState, 
 	var bound: Bound = _bind(cue, [npc], speaker, room)
 	bound.leaves = true
 	_leaving[npc.character_id] = true
-	# A pursuit begins on the shout, not after the reader has finished it.
-	if cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act == &"chase"):
+	# The departure begins on the line describing it.
+	if cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act in [&"chase", &"escort_out", &"cloak_out"]):
 		_with_line(bound, beat)
 	else:
 		_queue(bound, beat)
@@ -263,7 +267,7 @@ func _prepare(bound: Bound) -> void:
 			var body: WorldCharacterBody2D = _body(id)
 			if body == null:
 				continue
-			if action.act in [&"emerge", &"charge", &"surround"]:
+			if action.act in [&"emerge", &"charge", &"surround", &"spring_out"]:
 				_unseen[id] = true
 			elif action.act == &"enter":
 				var from: Vector2 = _stand_near(_spot(action.place, bound.room))
@@ -480,6 +484,9 @@ func _let_go(at_once: bool) -> void:
 	parked = null
 	table = null
 	hilt = null
+	roadblock = null
+	sword = null
+	reading = null
 	mantle = null
 	suspended_item = &""
 	_directed.clear()
@@ -515,7 +522,10 @@ func scene_live() -> bool:
 
 
 func paused() -> bool:
-	return _map.session != null and _map.session.world_time_held_besides(PLAYING_HOLDS)
+	if _map.session == null:
+		return false
+	var box_open: bool = _map.session.presentation_held(&"dialogue")
+	return _map.session.world_time_held_besides(READING_HOLDS if box_open else PLAYING_HOLDS)
 
 
 ## Whether the picture's staged props stay as they were for now (the view's restage() waits).
@@ -566,8 +576,8 @@ func prepare_opening(act: ScriptedAct, room: StringName, teller: StringName) -> 
 			if not lead.is_empty() and not escort.is_empty():
 				_unseen[lead] = true
 				_unseen[escort] = true
-		elif action.act == &"conceal":
-			var id := _person(action.who, room)
+		elif action.act in [&"conceal", &"bar_road"]:
+			var id := teller if action.who.is_empty() else _person(action.who, room)
 			if not id.is_empty():
 				_unseen[id] = true
 
@@ -820,7 +830,7 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 	run.leaves = bound.leaves and SceneCue.LEAVING.has(action.act) and action.who.is_empty()
 	var place: Vector2 = _spot(action.place, bound.room)
 	run.spot = place
-	if action.act == &"snatch":
+	if action.act in [&"snatch", &"bar_road"]:
 		_unseen.erase(id)
 	match action.act:
 		&"conceal":
@@ -835,13 +845,13 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			carried = run
 		&"vault":
 			run.from = body.global_position
-		&"chase", &"charge", &"surround":
+		&"chase", &"charge", &"surround", &"spring_out":
 			_unseen.erase(id)
-			if run.act == &"surround":
+			if run.act in [&"surround", &"spring_out"]:
 				run.other_id = _person(action.place, bound.room)
 				if run.other_id.is_empty():
 					return null
-			if run.act in [&"charge", &"surround"] and run.spot.is_finite():
+			if run.act in [&"charge", &"surround", &"spring_out"] and run.spot.is_finite():
 				body.face_toward(run.spot)
 			run.from = body.global_position
 			for earlier: Run in _takes:
@@ -932,7 +942,9 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			_unseen.erase(id)
 			_unseen.erase(run.other_id)
 			_directed[run.other_id] = true
-		&"hand", &"toss", &"embrace", &"pierce", &"channel", &"unroll", &"grip_hilt":
+		&"hand", &"toss", &"embrace", &"pierce", &"channel", &"unroll", &"grip_hilt", &"bar_road", &"shove_barrow":
+			if run.act in [&"bar_road", &"shove_barrow"] and place.is_finite():
+				body.face_toward(place)
 			run.other_id = _person(action.place, bound.room)
 			var other: WorldCharacterBody2D = _body(run.other_id)
 			if other == null:
@@ -963,6 +975,12 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			table = run
 		&"grip_hilt":
 			hilt = run
+		&"bar_road":
+			roadblock = run
+		&"lay_sword":
+			sword = run
+		&"unpack_book", &"chant", &"part_gate", &"file_out", &"welcome":
+			reading = run
 		&"ward_flame":
 			mantle = run
 	_takes.append(run)
@@ -1081,7 +1099,7 @@ func _end_run(run: Run, at_once: bool) -> void:
 			_held[run.id] = run.act
 		&"fall":
 			_held[run.id] = POSE_FALL
-		&"draw":
+		&"draw", &"shove_barrow":
 			_held[run.id] = POSE_GUARD
 		&"rise":
 			_held.erase(run.id)

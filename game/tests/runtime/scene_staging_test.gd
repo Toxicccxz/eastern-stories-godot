@@ -57,6 +57,9 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_the_scene(tree)
 	await _check_snatch(tree)
 	await _check_charge(tree)
+	await _check_props(tree, &"canyon.road", &"canyon.road.snow_arrival", [&"bar_road", &"shove_barrow", &"spring_out"])
+	await _check_props(tree, &"canyon.camp8", &"", [&"lay_sword", &"escort_out", &"cloak_out"])
+	await _check_props(tree, &"niling.winch", &"niling.winch.rope_arrival", [&"unpack_book", &"chant", &"part_gate", &"file_out", &"welcome"])
 	await _check_props(tree, &"choyin.s_street2", &"choyin.s_street2.hotel1_return", [&"grip_hilt", &"surround"])
 	await _check_props(tree, &"fanfang.shield_yard", &"fanfang.shield_yard.gate_arrival", [&"enter"])
 	await _check_props(tree, &"village.lakebottom2", &"village.lakebottom2.pool_return", [&"dragon_sweep"])
@@ -977,6 +980,18 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 	await _frames(tree, 4)
 	var state := session.player_runtime().state
 	match zone:
+		&"canyon.road":
+			state.marks["看过镖单"] = 1
+			StoryFixtures.zhenyuan_taken(session)
+			state.marks["镖车上了路"] = 1
+			WorldStoryPresence.stage(session, session.world_map_of(&"cloud.biaoju_house"))
+		&"canyon.camp8":
+			StoryFixtures.court_admitted(session)
+			StoryFixtures.court_split(session, false)
+		&"niling.winch":
+			StoryFixtures.maoshan_split(session, false)
+			state.marks["终章"] = 1
+			state.marks["花匠上了北麓"] = 1
 		&"fanfang.shield_yard":
 			StoryFixtures.chapter7_sided(session)
 			state.marks["火前说了真话"] = 1
@@ -996,13 +1011,21 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 			StoryFixtures._give(session, &"native:niling/tribute_ledger")
 			state.marks["要在朝上揭发"] = 1
 	session.record_journal()
-	var map := MapPlaces.enter(session, zone, point)
+	var map: WorldMapController
+	if point.is_empty():
+		# The only markers inside the tent are occupied by the general and his adviser.
+		_check(ChapterStart.place(session, zone).is_empty(), "enter on open ground in the tent")
+		map = session.active_map() as WorldMapController
+		var doorway := MapPlaces.doorway(map, &"canyon.camp7", zone)
+		_check(map.place_player(zone, doorway.move_toward(MapPlaces.zone_centre(map, zone), 6.0)), "the player just crossed into the tent")
+	else:
+		map = MapPlaces.enter(session, zone, point)
 	WorldStoryPresence.stage(session, map)
-	if zone in [&"choyin.yamen", &"choyin.s_street2"]:
-		var chen := MapPlaces.npc_at(session, &"choyin.hotel1.sergeant.1")
-		var from := session.world_map_of(chen.world_location().map_id)
-		_check(session.bring_npc_onto(chen, from, map, zone), "陈显祖 arrives with the player")
-		chen.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, true)
+	if zone in [&"choyin.yamen", &"choyin.s_street2", &"canyon.road"]:
+		var follower := MapPlaces.npc_at(session, &"cloud.biaoju.escort_runner.1" if zone == &"canyon.road" else &"choyin.hotel1.sergeant.1")
+		var from := session.world_map_of(follower.world_location().map_id)
+		_check(session.bring_npc_onto(follower, from, map, zone), "%s: the follower arrives with the player" % zone)
+		follower.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, true)
 		session.record_journal()
 	if not map.scene_running():
 		map.npc_life.arrival_zone_id = &""
@@ -1015,9 +1038,13 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 	var box := hud.dialogue_box
 	var seen: Array[StringName] = []
 	var last: String = ""
+	var concealed := false
 	for tick: int in 1800:
 		await tree.process_frame
 		if not box.is_open():
+			if zone == &"canyon.road" and last.is_empty() and map.scene_running():
+				var bandit := map.npcs.first_npc_in_zone(&"native.npc.he_ping", zone)
+				concealed = bandit != null and map.staging.unseen(bandit.character_id)
 			if not last.is_empty() and not map.scene_running():
 				break
 			continue
@@ -1037,12 +1064,24 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 				# to reconstruct its result without any previous render.
 				if act == &"unroll":
 					motion.papers.sync(view, map.staging, false)
+				elif act == &"lay_sword":
+					motion.surrender.sync(view, map.staging, false)
+				elif act == &"unpack_book":
+					motion.procession.sync(view, map.staging, false)
 				elif act == &"cart_in":
 					motion.cart.sync(view, map.staging, false)
 				break
 		_press(hud)
 		await _frames(tree, 3)
 		match act:
+			&"lay_sword":
+				_check(motion.surrender.sword != null and motion.surrender.sword.visible, "the sword rests on the desk through the confession")
+			&"escort_out":
+				_check(motion.surrender.guards.is_empty() and _npcs(map, &"canyon.npc.adviser").is_empty(), "the escort leaves with the adviser")
+			&"unpack_book":
+				_check(motion.procession.book != null and motion.procession.book.visible, "the book stays open across the turn to the gate")
+			&"shove_barrow":
+				_check(motion.barrow.cart != null and motion.barrow.cart.visible, "the cart stays off to the side")
 			&"grip_hilt":
 				_check(map.staging.hilt != null and box.line().contains("二十年"), "陈显祖 holds his grip on the next line")
 			&"dragon_sweep":
@@ -1069,6 +1108,16 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 	_check(map.player_body.global_position.is_equal_approx(stood), "%s never relocates the player" % zone)
 	var after := map.inventory_state().direct_children(holder)
 	match zone:
+		&"canyon.road":
+			_check(concealed, "the masked man waits out of sight for the opening line")
+			_check(map.staging.roadblock == null and state.marks.has("见过劫镖"), "the ambush passes to the fight")
+		&"canyon.camp8":
+			_check(map.staging.sword == null and motion.surrender.sword == null and motion.surrender.cloak == null, "the tent is clear")
+			_check(state.marks.has("严廷殷交了关") and _npcs(map, &"canyon.npc.general").is_empty(), "the general has left for good")
+		&"niling.winch":
+			_check(map.staging.reading == null and motion.procession.walkers.is_empty() and motion.procession.book == null and motion.procession.gate == null, "the reading leaves no props or crowd")
+			_check(view.occlusion.show.is_empty() and not view.occlusion.lending(), "the road is returned to passing figures")
+			_check(state.marks.has("余孽有了去处") and state.marks.has("招安了余孽"), "the file reaches the gardener")
 		&"choyin.yamen":
 			var added := after.filter(func(id: StringName) -> bool: return not before.has(id))
 			_check(state.marks.has("堂审过") and state.marks.has("陈显祖作了证"), "陈显祖 testifies at the hearing")
@@ -1089,6 +1138,38 @@ func _check_prop_motion(tree: SceneTree, map: WorldMapController, motion: VoxelS
 	var stood := body.global_position
 	var view := map.get_node("MapView") as WorldVoxelView
 	match run.act:
+		&"bar_road":
+			_check(motion.barrow.mask != null and motion.barrow.cart != null, "a masked man rises ahead of the cart")
+		&"shove_barrow":
+			var wheel := motion.barrow.cart.get_node("Wheel") as Node3D
+			var start := wheel.global_transform
+			map.staging.advance(1.12 - run.elapsed)
+			await _frames(tree, 2)
+			_check(not wheel.global_basis.is_equal_approx(start.basis) and wheel.global_position.distance_to(start.origin) > 0.2, "the wheel turns as the barrow rolls")
+		&"spring_out":
+			var rush := map.staging.takes().filter(func(other: WorldMapStaging.Run) -> bool: return other.act == run.act)
+			_check(rush.size() == 2 and rush[0].index == 0 and rush[1].index == 1 and rush[0].id != rush[1].id, "two distinct attackers break cover in sequence")
+		&"lay_sword":
+			map.staging.advance(run.seconds * 0.75 - run.elapsed)
+			await _frames(tree, 2)
+			var general := (view.actors[run.id] as Node3D).get_child(0) as Person
+			_check(general.hip_sword != null and not general.hip_sword.visible and motion.surrender.sword != null and motion.surrender.sword.visible, "a single sword, now on the desk")
+		&"escort_out":
+			_check(run.leaves and motion.surrender.guards.size() == 2, "two guards for the real adviser")
+		&"cloak_out":
+			map.staging.advance(run.seconds * 0.48 - run.elapsed)
+			await _frames(tree, 2)
+			_check(run.leaves and motion.surrender.cloak != null and motion.surrender.cloak.visible, "the general leaves in his cloak")
+			map.staging.advance(run.seconds * 0.78 - run.elapsed)
+			await _frames(tree, 2)
+			var witness := view.actors[map.player_body.character_id] as Node3D
+			_check(witness.position.distance_to(view.actors[run.id].position) > 1.4, "the player yields the doorway to the general")
+		&"unpack_book", &"chant":
+			_check(motion.procession.book != null, "the book is in the picture")
+		&"part_gate":
+			_check(motion.procession.gate != null and motion.procession.walkers.is_empty(), "the gate moves before anyone comes through")
+		&"file_out", &"welcome":
+			_check(motion.procession.walkers.size() == 4 and motion.procession.mallet != null, "three children, then the reader with the mallet")
 		&"enter":
 			_check(run.action.place == &"fanfang.shield_yard.beside.2" and run.walks, "安敦 steps into view from the yard side of the doorway")
 			return

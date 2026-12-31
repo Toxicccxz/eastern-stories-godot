@@ -29,6 +29,11 @@ extends RefCounted
 ## - set_table: set up for a presentation. unroll {item, copy, to, as?}: open two documents side by side before someone.
 ## - leap_out {to}: spring out of sight above a place. charge {from}: rush in as a group.
 ## - grip_hilt {toward}: watch someone, hand on sword. surround {toward}: draw and close in.
+## - bar_road and shove_barrow {toward}: block the way and push the cart aside. spring_out
+##   {toward}: a summoned group leaps from cover. lay_sword: unbuckle a sword and leave it.
+## - escort_out and cloak_out on a leave: under guard or in a cloak.
+## - unpack_book, chant, part_gate, file_out and welcome {toward}: read at a gate and receive
+##   those who come through it.
 ## - dragon_sweep {as}: dragons rise to watch or sweep the ambushers into a rift.
 ## - ward_flame {item, toward}: spread a garment against a blast. burn_mantle: it burns to ash.
 ## - pierce {toward}: run a sword through a person from behind. channel {toward}: tend a wound.
@@ -98,6 +103,17 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"charge": {"place": "from", "needs": true, "on": ["summon"]},
 	&"grip_hilt": {"place": "toward", "needs": true, "person": true},
 	&"surround": {"place": "toward", "needs": true, "person": true, "on": ["summon"]},
+	&"bar_road": {"place": "toward", "needs": true, "person": true},
+	&"shove_barrow": {"place": "toward", "needs": true, "person": true},
+	&"spring_out": {"place": "toward", "needs": true, "person": true, "on": ["summon"]},
+	&"lay_sword": {},
+	&"escort_out": {"on": ["leave"]},
+	&"cloak_out": {"on": ["leave"]},
+	&"unpack_book": {"place": "toward", "needs": true},
+	&"chant": {"place": "toward", "needs": true},
+	&"part_gate": {"place": "toward", "needs": true},
+	&"file_out": {"place": "toward", "needs": true},
+	&"welcome": {"place": "toward", "needs": true},
 	&"dragon_sweep": {"prop": true},
 	&"ward_flame": {"place": "toward", "needs": true, "item": true},
 	&"burn_mantle": {},
@@ -123,7 +139,7 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 ## What the player's own figure may be told to do.
 const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push", &"slash", &"thrust", &"pierce", &"hand", &"unroll", &"ward_flame", &"burn_mantle"]
 ## The words after which the one who leaves is gone (a `leave` step waits for them).
-const LEAVING: Array[StringName] = [&"exit", &"dissolve", &"chase"]
+const LEAVING: Array[StringName] = [&"exit", &"dissolve", &"chase", &"escort_out", &"cloak_out"]
 const FRAMES: Array[StringName] = [&"near", &"wide", &"two", &"look"]
 ## The kinds of step that show nothing of their own: one that waits on the player (what follows
 ## their answer is told outside the scene's pages) and one that takes them elsewhere.

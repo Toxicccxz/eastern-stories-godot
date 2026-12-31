@@ -33,6 +33,9 @@ var papers := preload("res://presentation/voxel/voxel_scene_papers.gd").new()
 var ambush := preload("res://presentation/voxel/voxel_scene_ambush.gd").new()
 var dragons := preload("res://presentation/voxel/voxel_scene_dragons.gd").new()
 var mantle := preload("res://presentation/voxel/voxel_scene_mantle.gd").new()
+var barrow := preload("res://presentation/voxel/voxel_scene_barrow.gd").new()
+var surrender := preload("res://presentation/voxel/voxel_scene_surrender.gd").new()
+var procession := preload("res://presentation/voxel/voxel_scene_procession.gd").new()
 
 
 func _init() -> void:
@@ -53,6 +56,12 @@ func _init() -> void:
 	add_child(dragons)
 	mantle.pose = _pose
 	add_child(mantle)
+	barrow.pose = _pose
+	add_child(barrow)
+	surrender.pose = _pose
+	add_child(surrender)
+	procession.pose = _pose
+	add_child(procession)
 
 
 func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
@@ -74,6 +83,9 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	ambush.sync(view, stage, live)
 	dragons.sync(view, stage, live)
 	mantle.sync(view, stage, live)
+	barrow.sync(view, stage, live)
+	surrender.sync(view, stage, live)
+	procession.sync(view, stage, live)
 	if drops.focus.is_finite():
 		focus = drops.focus
 		size = drops.size
@@ -105,6 +117,18 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 		focus = mantle.focus
 		size = mantle.size
 		impact = mantle.impact
+	elif barrow.focus.is_finite():
+		focus = barrow.focus
+		size = barrow.size
+		impact = barrow.impact
+	elif surrender.focus.is_finite():
+		focus = surrender.focus
+		size = surrender.size
+		impact = surrender.impact
+	elif procession.focus.is_finite():
+		focus = procession.focus
+		size = procession.size
+		impact = procession.impact
 	var healing: bool = false
 	if live:
 		var escape: WorldMapStaging.Run
