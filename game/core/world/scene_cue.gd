@@ -21,7 +21,11 @@ extends RefCounted
 ## - bow {toward?}; kneel; rise (up from kneeling or lying); draw / sheathe (its weapon);
 ##   startle; shiver {hold?}; reach {toward?, hold?} (both hands out, feeling for something);
 ##   fall (down on its back, until `rise`).
-## - embrace {to}: bend down to someone, gather them close, then let go.
+## - sit_up: one lying on a mat sits up for the rest of the scene.
+## - embrace {to, as?}: gather someone close, optionally touch a cheek, then let go.
+## - fumble {as}: lose one's grip on a small prop. brandish {item}: raise an item before a toss.
+## - leap_out {to}: spring out of sight above a place. charge {from}: rush in as a group.
+## - pierce {toward}: run a sword through a person from behind. channel {toward}: tend a wound.
 ## - hand / toss {item, to}: a small thing goes from its hand to another's — straight, or in an arc.
 ## - conceal: out of sight until the next action. carry {item}: lift it in both hands.
 ##   snatch {from, item}: plunge down and wrest it away. vault {to, item}: spring away,
@@ -57,13 +61,15 @@ extends RefCounted
 const PLAYER: StringName = &"player"
 
 ## Each word: `place` the key its place is written under ("" none), `needs` whether it must be
-## there, `item` whether it carries a thing, `stay` / `hold` whether it may say so, `on` the step
+## there, `item` whether it carries a thing, `as` an optional look (`prop` requires one),
+## `stay` / `hold` whether it may say so, `on` the step
 ## kinds it belongs to ([] any), `person` whether its place must be someone (not a door or a spot).
 const WORDS: Dictionary[StringName, Dictionary] = {
 	&"face": {"place": "toward", "needs": true},
 	&"walk": {"place": "to", "needs": true, "stay": true},
 	&"bow": {"place": "toward"},
 	&"kneel": {},
+	&"sit_up": {},
 	&"rise": {},
 	&"draw": {},
 	&"sheathe": {},
@@ -71,7 +77,13 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"shiver": {"hold": true},
 	&"reach": {"place": "toward", "hold": true},
 	&"fall": {},
-	&"embrace": {"place": "to", "needs": true, "person": true},
+	&"embrace": {"place": "to", "needs": true, "person": true, "as": true},
+	&"pierce": {"place": "toward", "needs": true, "person": true},
+	&"channel": {"place": "toward", "needs": true, "person": true},
+	&"fumble": {"prop": true},
+	&"brandish": {"item": true},
+	&"leap_out": {"place": "to", "needs": true},
+	&"charge": {"place": "from", "needs": true, "on": ["summon"]},
 	&"conceal": {},
 	&"carry": {"item": true},
 	&"snatch": {"place": "from", "needs": true, "person": true, "item": true},
@@ -92,7 +104,7 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"emerge": {"on": ["summon", "comes"], "as": true},
 }
 ## What the player's own figure may be told to do.
-const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push", &"slash", &"thrust", &"hand"]
+const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push", &"slash", &"thrust", &"pierce", &"hand"]
 ## The words after which the one who leaves is gone (a `leave` step waits for them).
 const LEAVING: Array[StringName] = [&"exit", &"dissolve", &"chase"]
 const FRAMES: Array[StringName] = [&"near", &"wide", &"two", &"look"]
@@ -119,7 +131,7 @@ class Action:
 	var item: StringName = &""
 	var stay: bool = false
 	var hold: bool = false
-	## emerge / dissolve: which of the word's `looks` in scene_stage.json (&"": the plain one).
+	## Which of the word's `looks` in scene_stage.json (&"": the plain one).
 	var look: StringName = &""
 
 
@@ -209,8 +221,9 @@ static func _word(reader: ContentRecordReader, word: String, kind: String) -> Ac
 		reader.fail("do", "'%s' is no action (%s)" % [word, _words(WORDS.keys())])
 		return null
 	var rule: Dictionary = WORDS[act]
-	if bool(rule.get("needs", false)) or bool(rule.get("item", false)):
-		reader.fail("do", "'%s' needs more than its word: {act, %s}" % [word, rule.get("place", "item")])
+	if bool(rule.get("needs", false)) or bool(rule.get("item", false)) or bool(rule.get("prop", false)):
+		var field: String = rule.get("place", "as" if rule.has("prop") else "item")
+		reader.fail("do", "'%s' needs more than its word: {act, %s}" % [word, field])
 		return null
 	if not _fits(rule, kind):
 		reader.fail("do", "'%s' belongs on a %s step" % [word, _words(rule["on"])])
@@ -245,7 +258,9 @@ static func _action(reader: ContentRecordReader, kind: String) -> Action:
 		action.stay = reader.boolean("stay", false)
 	if bool(rule.get("hold", false)):
 		action.hold = reader.boolean("hold", false)
-	if bool(rule.get("as", false)):
+	if bool(rule.get("prop", false)):
+		action.look = StringName(reader.required_text("as"))
+	elif bool(rule.get("as", false)):
 		action.look = StringName(reader.text("as"))
 	reader.finish()
 	return action

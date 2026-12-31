@@ -1937,18 +1937,7 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 			var horse := Node3D.new()
 			horse.name = "Horse"
 			horse.position = Vector3(0,0,-0.1)
-			var town := Town.new()
-			var s := Shapes.new()
-			town.s = s
-			town.root = actor
-			town.data = mount
-			var coat: String = String(mount.get("coat","5a3a2a"))
-			var mane: String = String(mount.get("mane","2a2420"))
-			var body_h: float = town._horse_body(horse,1.8,coat,mane)
-			town._horse_tail(horse,body_h,1.8,mane)
-			s.box(horse,Vector3(0,body_h+0.28,-0.05),Vector3(0.56,0.06,0.5),String(mount.get("cloth","8a3a2a")))
-			s.flush()
-			(model as Person).mount(horse,body_h+0.32)
+			(model as Person).mount(horse, Town.new().build_mount(horse, mount))
 	var low: bool = crawler or look.get("animal",false)
 	if low:
 		# (As it is scaled itself: a tiger's size is inside it.)

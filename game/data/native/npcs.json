@@ -3272,7 +3272,7 @@
 							"when": {
 								"cond": "niling.deep_crowned"
 							},
-							"line": "你的剑先到了。一剑从背后透进他的黑衣，他晃了一晃，没有倒。\n", "do": {"who": "native.npc.shang_jue_fighting", "act": "startle"}, "shot": {"look": "native.npc.shang_jue_fighting"},
+							"line": "你的剑先到了。一剑从背后透进他的黑衣，他晃了一晃，没有倒。\n", "do": {"who": "player", "act": "pierce", "toward": "native.npc.shang_jue_fighting"}, "shot": {"look": "native.npc.shang_jue_fighting"},
 							"color": "HIR"
 						},
 						{
@@ -11295,7 +11295,7 @@
 						},
 						{
 							"line": "药僧手里的药杵「当」地掉在地上：「你……外人不进流云轩！」\n",
-							"do": {"who": "sanyen.npc.drug_bonze", "act": "startle"},
+							"do": {"who": "sanyen.npc.drug_bonze", "act": "fumble", "as": "pestle"},
 							"shot": {"look": "sanyen.npc.drug_bonze"}
 						},
 						{
@@ -11311,7 +11311,7 @@
 						{
 							"line": "头陀的手掌一点一点红了起来，屋里一股焦味，像是什么东西烧着了。老葛浑身一抖，爪痕上冒起一缕白气。\n",
 							"color": "HIR",
-							"do": [{"act": "push", "toward": "native.npc.sick_woodcutter"}, {"who": "native.npc.sick_woodcutter", "act": "shiver"}],
+							"do": {"act": "channel", "toward": "native.npc.sick_woodcutter"},
 							"shot": {"two": "native.npc.sick_woodcutter"}
 						},
 						{
@@ -11323,7 +11323,7 @@
 						},
 						{
 							"emote": "一骨碌坐了起来，看看自己的胳膊，又看看头陀，说不出话。",
-							"do": {"act": "face", "toward": "sanyen.npc.monk"},
+							"do": [{"act": "face", "toward": "sanyen.npc.monk"}, "sit_up"],
 							"shot": {"two": "sanyen.npc.monk"}
 						},
 						{
@@ -11702,7 +11702,7 @@
 					"steps": [
 						{
 							"emote": "看见你身后的阿牛，手里的长勺「当」地掉在地上。",
-							"do": [{"act": "face", "toward": "native.npc.green_cave_kid"}, "startle"],
+							"do": [{"act": "face", "toward": "native.npc.green_cave_kid"}, {"act": "fumble", "as": "ladle"}],
 							"shot": "near"
 						},
 						{
@@ -11710,7 +11710,7 @@
 						},
 						{
 							"say": "娘……",
-							"do": {"act": "face", "toward": "native.npc.green_mother"},
+							"do": [{"who": "native.npc.green_mother", "act": "walk", "to": "native.npc.green_cave_kid"}, {"act": "face", "toward": "native.npc.green_mother"}],
 							"shot": {"two": "native.npc.green_mother"}
 						},
 						{
@@ -11718,7 +11718,7 @@
 						},
 						{
 							"emote": "扑过去把两个孩子搂在怀里，又哭又骂，巴掌举起来，落下去的时候只是摸了摸他们冰凉的脸。",
-							"do": [{"act": "walk", "to": "native.npc.green_cave_kid"}, {"act": "reach", "toward": "native.npc.green_cave_kid"}],
+							"do": {"act": "embrace", "as": "comfort", "to": "native.npc.green_cave_kid"},
 							"shot": {"two": "native.npc.green_cave_kid"}
 						},
 						{

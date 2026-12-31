@@ -46,6 +46,8 @@ func run_all(tree: SceneTree) -> Dictionary:
 		await _check_home(tree, session)
 		await _check_shots(tree, session)
 		await _check_figures(tree, session)
+		await _check_contact(tree, session)
+		await _check_escape(tree, session)
 		await _check_fx(tree, session)
 		await _check_come_and_go(tree, session)
 		# (It frees this session and goes on in a fresh one: its people are spent by then.)
@@ -54,6 +56,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_fight(tree)
 	await _check_the_scene(tree)
 	await _check_snatch(tree)
+	await _check_charge(tree)
 	TestFeel.restore()
 	await _check_feel_off(tree)
 	return {"assertions": assertions, "failures": failures}
@@ -477,6 +480,36 @@ func _check_shots(tree: SceneTree, session: WorldSessionController) -> void:
 	view.set_exploration_close(false, false)
 
 
+## From the wrist to the ground. Skip the pestle while it is still in hand.
+func _check_drops(tree: SceneTree, map: WorldMapController, view: WorldVoxelView, box: WorldDialogueBox, npc: NpcRuntimeState) -> void:
+	var drops: Node3D = view.staging_show.motion.drops
+	var actor: Node3D = view.actors[npc.character_id]
+	var figure := actor.get_child(0) as Person
+	var frames := SceneStage.seconds(&"fumble") * 60.0
+	for kind: String in ["bowl", "ladle", "pestle"]:
+		_tell(map, npc, [{"emote": "失手", "do": {"act": "fumble", "as": kind}}, {"say": "啊！"}])
+		await _frames(tree, int(frames * 0.12))
+		var drop := drops.get_node_or_null("Dropped_" + kind) as Node3D
+		var ground := actor.global_position.y
+		_check(drop != null and drop.global_position.distance_to(figure.limb(&"off")[1]) < 0.18 and drop.global_position.y > ground + 0.6, "%s held up at the wrist" % kind)
+		if drop != null and kind != "pestle":
+			var high := drop.global_position.y
+			await _frames(tree, int(frames * 0.28))
+			_check(drop.global_position.y < high - 0.12 and drop.global_position.y > ground + 0.15, "%s loose, still falling" % kind)
+			await _frames(tree, int(frames * 0.22))
+			if kind == "bowl":
+				var pieces := drop.get_children().filter(func(piece: Node) -> bool: return (piece as Node3D).visible)
+				_check(pieces.size() > 1 and not (drop.get_child(0) as Node3D).visible, "the bowl breaks into pieces on impact")
+			else:
+				_check(drop.global_position.y > ground + 0.15, "the ladle rebounds")
+		box.advance()
+		await _frames(tree, 3)
+		_check(is_instance_valid(drop) and absf(drop.global_position.y - ground) < 0.13 and figure.fight_pose == null, "%s stays on the ground on the next page, the hand released" % kind)
+		_end(map, box)
+		await _frames(tree, 3)
+		_check(drops.get_child_count() == 0, "%s gone after the scene" % kind)
+
+
 ## What the view makes of it: the figure's pose, the thing in the air, the start.
 func _check_figures(tree: SceneTree, session: WorldSessionController) -> void:
 	var map: WorldMapController = session.active_map() as WorldMapController
@@ -514,6 +547,7 @@ func _check_figures(tree: SceneTree, session: WorldSessionController) -> void:
 	_end(map, box)
 	await _frames(tree, 3)
 	_check(giver.fight_pose == null and figure.fight_pose == null, "skipping the embrace releases both figures")
+	await _check_drops(tree, map, view, box, shang)
 	_tell(map, shang, [{"emote": "抛", "do": {"act": "toss", "item": String(KEY), "to": String(XUAN)}}])
 	var seen: int = 0
 	var highest: float = -INF
@@ -865,6 +899,61 @@ func _check_snatch(tree: SceneTree) -> void:
 	await _frames(tree, 3)
 
 
+## Use 吕隼's actual 拿下 call. A press in mid-gallop must leave six mounted
+## figures at the six positions the fight has had from the moment of summoning.
+func _check_charge(tree: SceneTree) -> void:
+	var session := Work.create_session(tree)
+	session.configure_npc_ambience_random_source(Still.Still.new())
+	await _frames(tree, 4)
+	session.player_runtime().state.marks["借了兵"] = 1
+	const GATE := &"guanbei.fence_gate"
+	var map := MapPlaces.enter(session, GATE, &"guanbei.fence_gate.steppe_arrival")
+	await _frames(tree, 30)
+	var hud := session.shared_ui()
+	var box := hud.dialogue_box
+	var view := map.get_node("MapView") as WorldVoxelView
+	var overseer := map.npcs.first_npc_in_zone(&"native.npc.lu_sun", GATE, true)
+	var calls := overseer.definition().hooks().calls
+	for i: int in calls.size():
+		if calls[i].scene and calls[i].act.steps.any(func(step: ScriptedAct.Step) -> bool: return step.spawn_id == &"guanbei.fence_gate.riders"):
+			map.npc_life._begin_scene(overseer)
+			map.npc_life._own_call(overseer, i)
+			break
+	await _frames(tree, 15)
+	var riders := _npcs(map, &"native.npc.huaiyang_rider")
+	_check(box.line().contains("拿下") and riders.size() == 6, "the order summons all six")
+	for rider: NpcRuntimeState in riders:
+		_check(map.staging.unseen(rider.character_id), "the riders wait off screen for the hoofbeats")
+	_press(hud)
+	await _frames(tree, int(0.55 * SceneStage.seconds(&"charge") * 60.0))
+	var homes: Dictionary[StringName, Vector2] = {}
+	var positions: Dictionary[StringName, Vector3] = {}
+	for run: WorldMapStaging.Run in map.staging.takes():
+		if run.act != &"charge":
+			continue
+		_check(run.index == homes.size() and run.spot.is_finite(), "each rider has a place in the charge and an approach")
+		homes[run.id] = run.from
+		var actor: Node3D = view.actors[run.id]
+		var person := actor.get_child(0) as Person
+		_check(actor.visible and person.has_node("Gallop") and not (person.get_node("Horse") as Node3D).visible, "one running mount per rider")
+		_check(map.runtime_body_for_character(run.id).global_position == run.from and actor.position.distance_to(VoxelMapGeometry.point(run.from)) > 0.5, "the picture rides in while the body stays at its post")
+		positions[run.id] = actor.position
+	_check(box.line().contains("马蹄声") and homes.size() == 6 and view.staging_show.motion.focus.is_finite(), "both wings ride on the line describing their arrival")
+	await _frames(tree, 5)
+	for id: StringName in homes:
+		_check(view.actors[id].position.distance_to(positions[id]) > 0.1, "all six are moving")
+	_press(hud)
+	await _frames(tree, 3)
+	_check(box.line().contains("二十年前") and not view.staging_show.motion.focus.is_finite(), "one press gives the shot to 裴照")
+	for id: StringName in homes:
+		var actor: Node3D = view.actors[id]
+		var person := actor.get_child(0) as Person
+		_check(actor.visible and not person.has_node("Gallop") and (person.get_node("Horse") as Node3D).visible, "the running model and its dust are gone")
+		_check(map.runtime_body_for_character(id).global_position == homes[id] and actor.position.is_equal_approx(VoxelMapGeometry.point(homes[id], 0.02)), "each rider is back exactly at its post")
+	session.queue_free()
+	await _frames(tree, 3)
+
+
 # --- 唤首, whole ---
 
 
@@ -1108,3 +1197,119 @@ func _check_quiet(condition: bool, label: String) -> void:
 		assertions += 1
 	if not condition and not failures.has(label):
 		failures.append(label)
+
+
+## Figure offsets never move the two bodies. A cut releases hands, heat and
+## the push-in even when it happens on the frame of contact.
+func _check_contact(tree: SceneTree, session: WorldSessionController) -> void:
+	var map := session.active_map() as WorldMapController
+	var stage: WorldMapStaging = map.staging
+	var view := map.get_node("MapView") as WorldVoxelView
+	var motion: VoxelSceneMotion = view.staging_show.motion
+	var box: WorldDialogueBox = session.shared_ui().dialogue_box
+	var shang: NpcRuntimeState = _npc(map, SHANG)
+	var xuan: NpcRuntimeState = _npc(map, XUAN)
+	var actor := view.actors[shang.character_id].get_child(0) as Person
+	var target := view.actors[xuan.character_id].get_child(0) as Person
+	var home: Vector2 = map.runtime_body_for_character(xuan.character_id).global_position
+	var start: Vector2 = map.player_body.global_position
+	_tell(map, shang, [{"line": "一剑", "do": {"who": "player", "act": "pierce", "toward": String(XUAN)}}])
+	await _frames(tree, 3)
+	stage.advance(SceneStage.seconds(&"pierce") * 0.19)
+	await _frames(tree, 2)
+	_check(is_zero_approx(motion.impact) and target.fight_pose != null and is_zero_approx(target.fight_pose.lean), "the victim holds still until the thrust")
+	stage.advance(SceneStage.seconds(&"pierce") * 0.19)
+	await _frames(tree, 2)
+	_check(motion.impact > 0.70 and target.fight_pose != null and target.fight_pose.lean > 0.0, "the point reaches the back before the stagger")
+	_check(map.player_body.global_position == start and map.runtime_body_for_character(xuan.character_id).global_position == home, "the lunge and recoil leave the footprints alone")
+	_end(map, box)
+	await _frames(tree, 4)
+	_check(target.fight_pose == null and is_zero_approx(motion.impact) and not motion.focus.is_finite(), "a cut releases the sword shot")
+	var idle: String = target.pose
+	target.pose = Person.LIE
+	_tell(map, shang, [
+		{"emote": "运功", "do": {"act": "channel", "toward": String(XUAN)}},
+		{"emote": "坐起", "do": {"act": "sit_up", "who": String(XUAN)}},
+		{"say": "好了。"},
+	])
+	await _frames(tree, 4)
+	stage.advance(SceneStage.seconds(&"channel") * 0.60)
+	await _frames(tree, 6)
+	var palm := motion.get_node_or_null("Palm") as Node3D
+	_check(palm != null and palm.global_position.distance_to(actor.limb(actor.aim_with)[1]) < 0.06, "the glow stays on the healer's palm")
+	_check(target.staged_shiver > 0.0 and target.frame.rotation.x < -1.5 and not target.walking, "the shiver never stands the patient up")
+	box.advance()
+	await _frames(tree, 3)
+	_check(not motion.has_node("Palm") and actor.fight_pose == null and is_zero_approx(target.staged_shiver), "skipping releases the hand and steam")
+	box.advance()
+	await _frames(tree, 4)
+	_check(target.staged == "sit_up" and is_zero_approx(target.frame.rotation.x) and target.legs[0].rotation.x < -1.5, "the patient sits up with feet still on the mat")
+	_end(map, box)
+	await _frames(tree, 3)
+	_check(target.staged.is_empty() and target.frame.rotation.x < -1.5, "no seated pose left after the scene")
+	target.pose = idle
+	await _frames(tree, 3)
+
+
+## The seated thief stands with one tablet. The same hand keeps it through the turn
+## and gives it up to the flight. Here nobody really leaves, so we can check the reset.
+func _check_escape(tree: SceneTree, session: WorldSessionController) -> void:
+	var map := session.active_map() as WorldMapController
+	var view := map.get_node("MapView") as WorldVoxelView
+	var box: WorldDialogueBox = session.shared_ui().dialogue_box
+	var stage: WorldMapStaging = map.staging
+	var npc: NpcRuntimeState = _npc(map, SHANG)
+	var actor: Node3D = view.actors[npc.character_id]
+	var figure := actor.get_child(0) as Person
+	var idle: String = figure.pose
+	figure.pose = "sit_ground"
+	var body: WorldCharacterBody2D = map.runtime_body_for_character(npc.character_id)
+	var home: Vector2 = body.global_position
+	var ground: Vector3 = actor.position
+	var escape: Node3D = view.staging_show.motion.escape_show
+	var tablet := "native:fanfang/bronze_tablet"
+	var lift := {"emote": "亮牒", "do": {"act": "brandish", "item": tablet}}
+	_tell(map, npc, [
+		lift,
+		{"line": "一声骂。", "do": {"act": "face", "toward": String(BEHIND)}},
+		{"say": "拿着。走。", "do": {"act": "toss", "item": tablet, "to": "player"}},
+		{"line": "纵身一跃。", "do": {"act": "leap_out", "to": String(BEHIND)}},
+		{"line": "空了。"},
+	])
+	await _frames(tree, 3)
+	var low: float = figure.hand(0).y
+	stage.advance(SceneStage.seconds(&"brandish") * 0.75)
+	await _frames(tree, 3)
+	var held := escape.get_node_or_null("Held") as Node3D
+	_check(held != null and not figure.at_ease and figure.hand(0).y > low + 0.35, "the raised hand clears the seated idle")
+	box.advance()
+	await _frames(tree, 3)
+	_check(body.facing.is_equal_approx(_toward(home, map.resolve_spawn_marker(BEHIND).global_position)), "the thief turns toward the noise")
+	_check(is_instance_valid(held) and held.visible and escape.get_child_count() == 1 and figure.fight_pose != null, "one tablet stays up through the turn")
+	box.advance()
+	await _frames(tree, 3)
+	_check(is_instance_valid(held) and stage.flights().is_empty(), "the tablet is still in hand as the arm draws back")
+	stage.advance(SceneStage.seconds(&"toss") * 0.44)
+	await _frames(tree, 3)
+	_check(escape.get_child_count() == 0 and stage.flights().size() == 1 and view.staging_show.has_node("Flying"), "one tablet in flight, none left in the hand")
+	box.advance()
+	stage.advance(SceneStage.seconds(&"leap_out") * 0.36)
+	await _frames(tree, 3)
+	_check(actor.visible and actor.position.y > ground.y + 1.0 and body.global_position.is_equal_approx(home), "the figure springs up without moving its body on the map")
+	_check(not view.staging_show.has_node("Flying") and not figure.at_ease, "pressing past the toss clears the flight and keeps the figure off its seat")
+	stage.advance(SceneStage.seconds(&"leap_out") * 0.36)
+	await _frames(tree, 3)
+	_check(not actor.visible and stage.left_seconds() > 0.0, "the figure clears the roof before the action ends")
+	box.advance()
+	await _frames(tree, 3)
+	_check(stage.unseen(npc.character_id) and not actor.visible, "skipping the tail of the leap never brings the figure back")
+	_end(map, box)
+	await _frames(tree, 3)
+	_check(actor.visible and actor.position.is_equal_approx(ground) and figure.at_ease and figure.fight_pose == null, "the scene lets go of the actor and its pose")
+	_tell(map, npc, [lift])
+	await _frames(tree, 3)
+	box.advance()
+	_end(map, box)
+	await _frames(tree, 3)
+	_check(escape.get_child_count() == 0 and not view.staging_show.motion.focus.is_finite() and figure.fight_pose == null, "skipping the lift releases the tablet, camera and hand")
+	figure.pose = idle

@@ -2398,7 +2398,8 @@
 							"leave": "native.npc.site_officer"
 						},
 						{
-							"summon": "guanbei.fence_gate.riders"
+							"summon": "guanbei.fence_gate.riders",
+							"do": {"act": "charge", "from": "guanbei.fence_gate.steppe_arrival"}
 						},
 						{
 							"summon": "guanbei.fence_gate.officers_fighting",

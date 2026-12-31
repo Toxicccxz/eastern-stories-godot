@@ -102,7 +102,7 @@
 						"present": "native.npc.huo_zheng",
 						"steps": [
 							{
-								"emote": "手里的酒碗啪地掉在地上。", "do": "startle", "shot": "near"
+								"emote": "手里的酒碗啪地掉在地上。", "do": {"act": "fumble", "as": "bowl"}, "shot": "near"
 							},
 							{
 								"say": "大哥……大哥你还活着！", "shot": {"two": "native.npc.huo_zheng"},

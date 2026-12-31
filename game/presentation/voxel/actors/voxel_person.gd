@@ -198,6 +198,8 @@ const STAGED: Dictionary[String, Array] = {
 	"bow": [-1.15, -0.4, -1.15, -0.4, 0.62, 0.0, 0.0, 0.0],
 	# 跪下: on both knees, the hands on the thighs, the head a little bowed.
 	"kneel": [-0.28, -0.08, -0.28, -0.08, 0.14, 1.28, 1.0, 0.0],
+	# From lying down to sitting: the feet stay on the mat as the trunk comes up.
+	"sit_up": [-1.1, -0.10, -0.7, 0.12, 0.15, -PI/2.0, 0.0, 0.0],
 	# 摸索: both hands out before it, feeling about.
 	"reach": [-1.3, 0.22, -1.3, 0.22, 0.16, 0.0, 0.0, 0.16],
 	# 递 / 抛: the right hand flung out.
@@ -1230,11 +1232,15 @@ func _process(delta: float) -> void:
 	var flat: float = maxf(limp, 1.0 if pose == LIE and not walking and at_ease else 0.0)
 	if _hand_lamp != null:
 		_hand_lamp.visible = flat == 0.0 and at_ease and not fighting and _guard == 0.0
-	var lying := Vector3(-PI/2.0*flat, 0.0, 0.0)
-	if not frame.rotation.is_equal_approx(lying):
+	var up: float = smoothstep(0.0, 1.0, staged_amount) if staged == "sit_up" and limp == 0.0 else 0.0
+	var lying := Vector3(-PI/2.0*flat*(1.0-up), 0.0, 0.0)
+	# Off its horse to the side of it. When sitting up, pivot at the hips.
+	var origin := Vector3(OFF_THE_HORSE*flat if saddle > 0.0 else 0.0, lerpf(saddle, LIE_LIFT, flat), 0.0)
+	if up > 0.0:
+		origin += (Vector3.FORWARD*flat - Vector3.UP.rotated(Vector3.RIGHT, lying.x))*(0.57*_legs_k)
+	if not frame.rotation.is_equal_approx(lying) or not frame.position.is_equal_approx(origin):
 		frame.rotation = lying
-		# (Off its horse to the side of it.)
-		frame.position = Vector3(OFF_THE_HORSE*flat if saddle > 0.0 else 0.0, lerpf(saddle, LIE_LIFT, flat), 0.0)
+		frame.position = origin
 	var serving: bool = false
 	if costume != null and costume.visible:
 		costume.flutter(clock, delta, walking, flat, gait, pace)
