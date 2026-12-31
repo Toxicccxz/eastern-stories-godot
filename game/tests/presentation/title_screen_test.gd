@@ -2,8 +2,7 @@ extends RefCounted
 
 ## The title (DECISIONS「标题画面」): title_screen.json in the catalog, the ink lettering from
 ## its baked masks (one language at a time), the title shown while no journey runs and only then,
-## the menu's buttons dressed but still the shell's own, the camera flying to a choice's
-## place, and a start going ahead at once while the ink lifts off over it.
+## the menu's own buttons switching shots without interrupting the walk, and a start going ahead at once while the ink lifts off over it.
 const ShellTests = preload("res://tests/application/application_shell_test.gd")
 const Trail := preload("res://presentation/title/breeze/trail.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/application/application_shell.tscn")
@@ -58,15 +57,12 @@ func _test_data() -> void:
 	var definition: TitleScreenDefinition = GameContent.catalog().title_screen()
 	if not _check(definition != null, "title_screen.json is in the catalog"):
 		return
-	var atlas: AtlasTable = GameContent.catalog().atlas()
 	for button: StringName in [&"NewGameButton", &"ContinueButton", &"LoadButton", &"RecoveryButton", &"MenuSettingsButton", &"QuitButton"]:
 		var choice: TitleScreenDefinition.Choice = definition.choice(button)
-		if not _check(choice != null, "%s has a place on the 沙盘" % button):
+		if not _check(choice != null, "%s has a shot on the road" % button):
 			continue
-		_check(choice.place == &"" or atlas.cell(choice.place) != null, "%s flies to a place of the atlas: %s" % [button, choice.place])
+		_check(TitleScreen.Terrace.SHOTS.has(choice.shot), "%s frames the traveler" % button)
 		_check(choice.weather in TitleScreenDefinition.WEATHERS, "%s drifts a known weather" % button)
-	_check(definition.choice(&"ContinueButton").place == &"", "继续 flies to the save's own place")
-	_check(atlas.cell(definition.new_game_place) != null, "a new journey's place is on the 沙盘")
 	for language: String in ["zh_CN", "zh_Hant", "en", "ko", "ja", "ru", "pt_BR", "es", "fr"]:
 		_check(ResourceLoader.exists(definition.logo_for(language)), "a logo mask for %s" % language)
 	_check(definition.logo_for("ko") != definition.logo_for("en") and definition.logo_for("ja") != definition.logo_for("en") and definition.logo_for("ru") != definition.logo_for("en") and definition.logo_for("pt_BR") != definition.logo_for("en") and definition.logo_for("es") != definition.logo_for("en") and definition.own_title("ko") and definition.own_title("ja") and definition.own_title("ru") and definition.own_title("pt_BR") and definition.own_title("es") and definition.own_title("zh_CN") and definition.own_title("zh_Hant") and not definition.own_title("en") and not definition.own_title("fr"), "Chinese, Korean, Japanese, Russian, Portuguese and Spanish lead with titles of their own; English and the rest with the English one")
@@ -76,9 +72,9 @@ func _test_data() -> void:
 		_check(definition.line_for(language) == "东方故事", "%s leads with the English title, the Chinese under it" % language)
 	_check(ResourceLoader.exists(definition.seal_for("zh_CN")) and definition.seal_for("en") == "", "侠 on the Chinese seal; no Chinese on another language's")
 	var errors: Array[String] = []
-	var reader := ContentRecordReader.new({"choices": {"NewGameButton": {"weather": "rain", "zoom_percent": 5}}, "logo_width_px": 10}, "test", errors)
+	var reader := ContentRecordReader.new({"choices": {"NewGameButton": {"weather": "rain", "shot": "atlas"}}, "logo_width_px": 10}, "test", errors)
 	TitleScreenDefinition.from_record(reader)
-	_check(errors.size() == 3, "an unknown weather, a zoom out of range and a tiny logo are refused: %s" % [errors])
+	_check(errors.size() == 3, "an unknown weather, an unknown shot and a tiny logo are refused: %s" % [errors])
 
 
 ## The lettering: a large antialiased mask (ink in red, the ink blurred wide in green) inked by
@@ -175,7 +171,7 @@ func _test_wide_screens(tree: SceneTree) -> void:
 	line_bottoms[Vector2(1920, 1080)] = _letters_bottom(line)
 	for screen: Vector2 in [Vector2(2400, 1080), Vector2(2560, 1080), Vector2(3840, 1080)]:
 		logo.place_for(screen)
-		_check(letters.get_rect().is_equal_approx(sixteen_nine[0]) and line.get_rect().is_equal_approx(sixteen_nine[1]), "%s keeps the 16:9 title at the left, the rest for the 沙盘: %s" % [screen, letters.get_rect()])
+		_check(letters.get_rect().is_equal_approx(sixteen_nine[0]) and line.get_rect().is_equal_approx(sixteen_nine[1]), "%s keeps the 16:9 title at the left, the rest for the landscape: %s" % [screen, letters.get_rect()])
 		line_bottoms[screen] = _letters_bottom(line)
 	logo.free()
 	var shell: ApplicationShellController = SHELL_SCENE.instantiate()
@@ -242,41 +238,49 @@ func _test_shell(tree: SceneTree) -> void:
 	_check(shell.new_game_button.get_node_or_null("Letters") != null and shell.new_game_button.get_node_or_null("Swash") != null, "with pixel letters and a stroke")
 	var quit_button: Button = shell.get_node("%QuitButton") as Button
 	_check(quit_button != null, "退出游戏 is on the menu")
-	# The path to town takes the place of the atlas pin on New Game.
+	# No map or marker behind the scenery, even briefly when the choice changes.
 	var signpost := title.terrace._posts[0]
 	var first := signpost.position
 	var start := title.terrace.trail.distance
 	await tree.create_timer(1.6).timeout
-	_check(title.menu_fx.menu_alpha < 0.01 and title.caption.modulate.a < 0.01, "the place's name waits while the clouds part: name %.2f, menu %.2f" % [title.caption.modulate.a, title.menu_fx.menu_alpha])
+	_check(title.menu_fx.menu_alpha < 0.01, "the menu waits while the clouds part")
 	await tree.create_timer(TitleScreen.MENU_UP_SECONDS - 1.6 + 0.9).timeout
-	_check(title.terrace.visible and not title.sand.visible and not title.caption.visible, "New Game opens on the path, without the atlas or pin")
+	_check(title.terrace.visible and not title.has_node("Root/TitleSand"), "the title only builds the path")
+	_check(title.terrace._hero.visible and not title.terrace._heroine.visible, "New Game follows the traveler in the hat")
 	_check(title.terrace.departure == 0.0 and title.terrace.trail.distance > start + 4.0, "the traveler advances with no menu input")
 	_check(signpost.visible and signpost.position.z > first.z + 3.0, "the first landmark approaches before any choice")
 	_check(shell.ambience.title_breeze and title.terrace.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the path has wind and never intercepts menu input")
 	_check(title.paper.visible and is_zero_approx(title.logo.lit), "the menu keeps black ink on paper")
 	_check(shell.new_game_button.get_node("Seal").modulate.a > 0.9, "the first option is stamped")
+	var road := title.terrace
+	var distance := road.trail.distance
+	var original_fov := road._camera.fov
 	# A quick pass over one choice onto the next leaves one stroke (two once stayed out).
 	shell.menu_settings_button.grab_focus()
 	await tree.process_frame
+	_check(road._hero.visible and not road._heroine.visible, "a passing focus doesn't swap the character immediately")
 	quit_button.grab_focus()
 	await tree.create_timer(0.6).timeout
+	var last_shot := title.definition.choice(&"QuitButton").shot
+	_check(road._shot.is_equal_approx(TitleScreen.Terrace.SHOTS[last_shot]), "the last choice interrupts the earlier move")
 	_check(title.menu_fx.stroke_reveal(shell.menu_settings_button) < 0.01 and title.menu_fx.stroke_reveal(quit_button) > 0.99, "a quick pass over 设置 onto 退出游戏 leaves one stroke: %.2f, %.2f" % [title.menu_fx.stroke_reveal(shell.menu_settings_button), title.menu_fx.stroke_reveal(quit_button)])
 	shell.menu_settings_button.grab_focus()
 	await tree.process_frame
-	var settings: TitleScreenDefinition.Choice = title.definition.choice(&"MenuSettingsButton")
-	await tree.create_timer(2.0).timeout
-	_check(not title.terrace.visible and title.sand.visible and title.caption.visible and not shell.ambience.title_breeze, "the atlas replaces the path and its wind")
-	var paused := title.terrace.trail.distance
-	await tree.process_frame
-	_check(title.terrace.trail.distance == paused, "the hidden road stops while the atlas is showing")
-	_check(title.sand.centre.distance_to(title.sand.place_of(settings.place)) < 1.0, "choosing 设置 flies the camera to its place")
-	_check(title.caption.text == TitleSand.place_name(settings.place) and not title.caption.text.is_empty(), "and names it: %s" % title.caption.text)
+	await tree.create_timer(0.4).timeout
+	_check(road._heroine.visible and not road._hero.visible and road._camera.fov < original_fov - 5.0, "Settings moves close to the heroine")
+	_check(road.visible and shell.ambience.title_breeze and road.trail.distance > distance + 1.5, "the road and breeze continue through rapid focus changes")
 	_check(shell.request_settings_from_main_menu() and title.visible, "设置 opens over the title")
+	distance = road.trail.distance
+	await tree.create_timer(0.4).timeout
+	_check(road.trail.distance > distance + 0.5 and road._heroine.visible, "Settings keeps its moving background")
 	shell.cancel_settings()
 	await tree.process_frame
+	shell.new_game_button.grab_focus()
+	await tree.create_timer(0.4).timeout
+	_check(road._hero.visible and not road._heroine.visible and absf(road._camera.fov - original_fov) < 1.0, "returning to New Game restores its framing")
 	_check(shell.request_new_game_from_menu() and title.visible, "新游戏's setup too")
 	var setup: NewGameSetup = shell.new_game_setup_panel
-	_check(not title.paper.visible and not title.logo.visible and not title.caption.visible and not title.sand.marker.visible, "the title leaves only the landscape behind the moon")
+	_check(not title.paper.visible and not title.logo.visible, "the title leaves only the landscape behind the moon")
 	_check(setup._pair.visible and not setup._male.visible and not setup._female.visible, "two portraits before an explicit choice")
 	var field: LineEdit = shell.player_name_edit
 	var paper := field.get_theme_stylebox("focus") as StyleBoxFlat
@@ -298,11 +302,11 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.create_timer(0.1).timeout
 	_check(setup._signature.text == shell.player_name_edit.text and not setup._note.visible, "all 24 characters fit after correction")
 	_check(setup._count.get_theme_color("font_color") != UiPalette.INK_WORSE, "correcting the name clears the count warning")
-	_check(shell.cancel_new_game_setup() and title.paper.visible and title.logo.visible and not title.caption.visible, "cancel restores the title without a pin on the path")
+	_check(shell.cancel_new_game_setup() and title.paper.visible and title.logo.visible, "cancel restores the title")
 	await tree.create_timer(0.9).timeout
-	_check(title.terrace.visible and not title.sand.visible and shell.ambience.title_breeze, "the path returns when setup closes")
-	_check(title.terrace.trail.distance > paused and title.terrace._posts[0] == signpost, "resuming the same track reuses its landmarks")
-	_check(not title.sky.visible and not title.sky.front().visible, "the atlas sky rests once the path is clear")
+	_check(title.terrace.visible and shell.ambience.title_breeze, "the path continues when setup closes")
+	_check(title.terrace.trail.distance > distance and title.terrace._posts[0] == signpost, "staying on the same track reuses its landmarks")
+	_check(not title.sky.visible and not title.sky.front().visible, "the sky overlay rests once the path is clear")
 	_check(shell.request_new_game_from_menu(), "open again while the seal was arriving")
 	await tree.create_timer(0.65).timeout
 	_check(setup._pair.visible and setup._pair.position == Vector2.ZERO and setup._pair.modulate.a == 1.0 and not setup._stroke.visible and not setup._seal.visible, "reopening restores both faces without the previous name or seal")
@@ -316,6 +320,7 @@ func _test_shell(tree: SceneTree) -> void:
 	shell.select_new_game_gender(CharacterState.GENDER_FEMALE)
 	_check(shell.submit_new_game_setup(), "a journey starts at once")
 	await tree.process_frame
+	_check(road._heroine.visible and not road._hero.visible, "the departing traveler matches the selected character")
 	_check(title.entering() and title.layer > shell.shell_canvas.layer, "the ink lifts off over the busy note")
 	var started: bool = false
 	for i: int in 2000:
@@ -331,6 +336,9 @@ func _test_shell(tree: SceneTree) -> void:
 			break
 	_check(not title.visible and not title.entering(), "then the title is gone")
 	_check(not title.terrace.visible and not title.sky.visible, "none of the scenic passes remain on screen in play")
+	distance = road.trail.distance
+	await tree.process_frame
+	_check(road.trail.distance == distance, "the title stops moving once hidden")
 	shell.queue_free()
 	await tree.process_frame
 

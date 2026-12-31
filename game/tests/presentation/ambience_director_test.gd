@@ -128,7 +128,7 @@ func _test_rules() -> void:
 	paused.paused = true
 	_check(rules.mix(paused, "town").layers[&"birds_river"] < town.layers[&"birds_river"], "under the 系统 page: quieter")
 	var title := AmbienceContext.new()
-	_check(rules.mix(title, "town").layers.is_empty(), "the title atlas stays quiet")
+	_check(rules.mix(title, "town").layers.is_empty(), "the title stays quiet until the road is visible")
 	title.title_breeze = true
 	var breeze: AmbienceMix = rules.mix(title, "town")
 	var hills: AmbienceMix = rules.mix(_context(&"snow", &"snow.outdoor"), "open")

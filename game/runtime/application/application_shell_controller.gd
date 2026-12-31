@@ -188,8 +188,6 @@ var _activity: ApplicationActivity = ApplicationActivity.new()
 var key_page: KeyBindingsPage
 ## The pause the lost focus brings, over whatever is open (DECISIONS「切出窗口」).
 var focus_layer: FocusPauseLayer
-## The zone the session being started opens at ("" for a new journey): the title dives there.
-var _starting_zone: StringName = &""
 
 
 func activity() -> ApplicationActivity:
@@ -882,7 +880,6 @@ func request_continue_from_menu() -> bool:
 	):
 		return false
 	_last_result = null
-	_starting_zone = _row_zone(_inspected_slot)
 	_set_state(ApplicationShellState.starting(ApplicationShellState.Operation.CONTINUE))
 	if _host != null and _host.request_continue(_inspected_slot):
 		return true
@@ -1002,30 +999,6 @@ func ui_scale_percent() -> int:
 ## Whether a journey is under way (the title shows only while none is).
 func session_running() -> bool:
 	return _host != null and not _host_is_exactly_empty()
-
-
-## The map of the save 继续 would load ("" when there is none).
-func continue_place() -> StringName:
-	return _map_of(_row_zone(_inspected_slot))
-
-
-## The map the session being started opens at ("" for a new journey).
-func starting_place() -> StringName:
-	return _map_of(_starting_zone)
-
-
-func _row_zone(slot_id: StringName) -> StringName:
-	if _host == null or slot_id == &"":
-		return &""
-	for row: GameSaveSlotSummary in _host.slots():
-		if row.slot_id == slot_id:
-			return row.zone_id
-	return &""
-
-
-static func _map_of(zone_id: StringName) -> StringName:
-	var zone: ZoneDefinition = null if zone_id == &"" else GameContent.catalog().zone(zone_id)
-	return &"" if zone == null else zone.map_id
 
 
 func request_recovery_choice_from_menu() -> bool:
@@ -1431,7 +1404,6 @@ func choose_slot_row(index: int) -> bool:
 		_show_request_failure(ApplicationOperationResult.Operation.INSPECT_SLOT, ApplicationShellState.ResultOrigin.MAIN_MENU)
 		return false
 	_last_result = null
-	_starting_zone = row.zone_id
 	_set_state(ApplicationShellState.starting(ApplicationShellState.Operation.CONTINUE))
 	if _host.request_continue(row.slot_id):
 		return true
@@ -1491,7 +1463,6 @@ func world_has_focus() -> bool:
 
 func _start_load() -> bool:
 	var slot_id: StringName = _pending_slot
-	_starting_zone = _row_zone(slot_id)
 	_last_result = null
 	_result_detail = ""
 	_back_to_slots = false
@@ -1631,7 +1602,6 @@ func submit_new_game_setup() -> bool:
 		new_game_setup_panel.warn("请选择性别。")
 		return false
 	var display_name: String = player_name_edit.text
-	_starting_zone = &""
 	DisplayServer.virtual_keyboard_hide()
 	_last_result = null
 	_set_state(ApplicationShellState.starting(ApplicationShellState.Operation.NEW_GAME))

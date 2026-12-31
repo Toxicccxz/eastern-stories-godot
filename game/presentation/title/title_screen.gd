@@ -1,12 +1,9 @@
 class_name TitleScreen
 extends CanvasLayer
 
-## The title (界面重做, DECISIONS「标题画面」), behind the main menu and the dialogs opened from
-## it while no journey runs: a traveler on the path, the 沙盘 (TitleSand), the sky that parts from the sun
-## (TitleSky, 拨云见日), the ink-lettered title (TitleLogo) and what the menu's choices do
-## (TitleMenuFx). Choosing an option flies the camera to its place (title_screen.json) and
-## names it; starting a journey lifts the ink off as smoke while the camera dives at where
-## it begins, the clouds close and the light floods the screen — then the world shows.
+## The title (DECISIONS「风起雪亭」) follows a traveler above town behind the main menu
+## and its dialogs. Each option changes the framing, traveler and weather. Starting a
+## journey lifts the lettering off as smoke and lets the traveler pull ahead.
 ## It only shows things: the shell's state decides, and a start goes ahead at once whatever
 ## the title is still playing (it plays over the world as it is built, then fades).
 
@@ -28,17 +25,12 @@ const DUST_FROM: float = 0.8
 const WHITE_FROM: float = DUST_FROM + 0.95
 
 var definition: TitleScreenDefinition
-var sand: TitleSand
 var terrace := Terrace.new()
-var _on_path := true
-var _path_weight := 1.0
 var sky: TitleSky
 var logo: TitleLogo
 var menu_fx: TitleMenuFx
-var caption: Label
 var paper: ColorRect
 var _wash: ShaderMaterial
-var _sign: ColorRect
 var _motes := Control.new()
 var _sparks := PackedVector3Array()
 var whiteout: ColorRect
@@ -46,10 +38,8 @@ var whiteout: ColorRect
 var loader: VoxelLoader
 var _shell: ApplicationShellController
 var _root: Control
-var _fly: Tween
 var _intro_tween: Tween
-## The place name's fade in: one at a time, so an earlier choice's never shows a later name early.
-var _caption_fade: Tween
+var _glint: Tween
 ## The chosen option's weather, held until the menu is up.
 var _weather_wait: Tween
 var _entering: bool = false
@@ -71,10 +61,6 @@ func _init() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.theme = GameTheme.shared()
 	add_child(_root)
-	sand = TitleSand.new()
-	_root.add_child(sand)
-	sand.focus_point = Vector2(0.68, 0.568)
-	sand.set_cloud_opacity(0.14)
 	_root.add_child(terrace)
 	sky = TitleSky.new()
 	sky.sun = Vector2(definition.sun_percent[0], definition.sun_percent[1]) / 100.0
@@ -104,23 +90,6 @@ func _init() -> void:
 	menu_fx = TitleMenuFx.new()
 	menu_fx.chosen.connect(_on_chosen)
 	_root.add_child(menu_fx)
-	caption = Label.new()
-	caption.name = "Caption"
-	caption.theme_type_variation = &"TitleCaption"
-	caption.modulate.a = 0.0
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(caption)
-	_sign = ColorRect.new()
-	_sign.show_behind_parent = true
-	_sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var brush := ShaderMaterial.new()
-	brush.shader = TitleMenuFx.SWASH
-	brush.set_shader_parameter("reveal", 1.0)
-	brush.set_shader_parameter("seed", 53.0)
-	brush.set_shader_parameter("ink", Color("2b1a11dc"))
-	_sign.material = brush
-	caption.add_child(_sign)
-	caption.draw.connect(_draw_pin)
 	whiteout = ColorRect.new()
 	whiteout.name = "Whiteout"
 	whiteout.color = Color(1.0, 0.96, 0.88, 0.0)
@@ -168,38 +137,23 @@ func _build_logo() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _shell != null and not _entering:
 		_build_logo()
-		caption.reset_size.call_deferred()
 
 
 func _process(delta: float) -> void:
 	_menu_up_in = maxf(0.0, _menu_up_in - delta)
 	if not visible:
 		return
-	# Reverse from the current weight if the player runs through the menu.
-	_path_weight = move_toward(_path_weight, 1.0 if _on_path else 0.0, delta / 0.82)
-	var path := smoothstep(0.0, 1.0, _path_weight)
-	terrace.visible = path > 0.0
-	terrace.modulate.a = path
-	sand.visible = path < 1.0
-	sky.set_weight(maxf(1.0 - path, sky.cover))
-	if _entering and _on_path:
+	sky.set_weight(sky.cover)
+	if _entering:
 		terrace.departure = minf(3.0, terrace.departure + delta)
 	_shell.status_label.modulate.a = menu_fx.menu_alpha
 	if not _shell.version_marks.is_empty():
 		_shell.version_marks[0].modulate.a = menu_fx.menu_alpha
 	if paper.visible:
 		_wash.set_shader_parameter("margin", menu_fx.paper_margin)
-		_wash.set_shader_parameter("hillside", path)
 		_wash.set_shader_parameter("age", sky.clock)
 		_wash.set_shader_parameter("width_ratio", _root.size.x / maxf(1.0, TitleLogo.title_box(_root.size).x))
 		_motes.queue_redraw()
-	if caption.visible and caption.modulate.a > 0.0:
-		var spot: Vector2 = sand.centre_on_screen()
-		var offset: float = 52.0 - roundf(2.0 * sin(sand.clock * 1.84))
-		caption.position = (spot - Vector2(caption.size.x * 0.5, offset + caption.size.y * 0.5)).round()
-		_sign.size = Vector2(caption.size.x * 1.23 + 78, 39)
-		_sign.position = Vector2(-33, roundf((caption.size.y - 39.0) * 0.5))
-		caption.queue_redraw()
 
 
 func _draw_motes() -> void:
@@ -211,32 +165,20 @@ func _draw_motes() -> void:
 		_motes.draw_circle(Vector2(x, y), dot.z * 2.4, Color("ffeac1", alpha * 0.17))
 
 
-func _draw_pin() -> void:
-	var point: Vector2 = sand.centre_on_screen() - caption.position
-	var tip: Vector2 = caption.size * 0.5 + Vector2(0, 14)
-	var phase: float = fposmod(sand.clock, 1.6)
-	caption.draw_line(tip, point - Vector2(0, 6), Color("ffebcbd8"), 1.0)
-	caption.draw_circle(tip, 3, Color("cba265"))
-	caption.draw_circle(point, 7, Color("56391baf"))
-	caption.draw_circle(point, 5.7, Color("ffefc8"))
-	caption.draw_circle(point, 4, Color("aa3221"))
-	caption.draw_arc(point, 9 + 6 * phase, 0, TAU, 48, Color("ffefc8", 1.0 - phase / 1.6))
-
-
 func _on_state(state: ApplicationShellState) -> void:
 	var mode: int = state.mode()
 	# The moon window keeps the moving landscape, with its own heading and portrait.
 	var lettering: bool = mode != ApplicationShellState.Mode.NEW_GAME_SETUP
 	paper.visible = lettering
 	logo.visible = lettering
-	caption.visible = lettering and not _on_path
-	sand.marker.visible = lettering
 	var starting: bool = mode == ApplicationShellState.Mode.STARTING_SESSION and state.operation() in [
 		ApplicationShellState.Operation.NEW_GAME, ApplicationShellState.Operation.CONTINUE,
 		ApplicationShellState.Operation.LOAD, ApplicationShellState.Operation.RECOVER,
 	]
 	if starting and visible and not _entering:
-		_enter(_shell.starting_place())
+		if state.operation() == ApplicationShellState.Operation.NEW_GAME:
+			terrace.frame_traveler(&"trail", _shell.female_button.button_pressed, true)
+		_enter()
 		return
 	if _entering:
 		return
@@ -269,7 +211,6 @@ func _show() -> void:
 	t.tween_property(sky, "dawn", 0.0, 1.6 * pace).set_delay(1.6 * pace)
 	t.tween_property(sky, "rays", 0.81, 1.0 * pace).set_delay(1.1 * pace).set_trans(Tween.TRANS_SINE)
 	t.tween_property(sky, "rays", 0.85, 2.0 * pace).set_delay(2.3 * pace)
-	t.tween_property(sand, "zoom", 0.66, 3.4 * pace).set_delay(0.4 * pace).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	t.tween_property(logo, "write", LOGO_STANDS, TitleLogo.ARRIVAL_SECONDS * LOGO_STANDS * pace).set_delay(LOGO_FROM_SECONDS * pace)
 	# The menu is usable at once; its letters come up as the clouds part.
 	menu_fx.menu_alpha = 0.0
@@ -296,11 +237,10 @@ func _hide() -> void:
 
 
 func _reset() -> void:
-	_on_path = true
-	_path_weight = 1.0
+	terrace.visible = true
+	terrace.frame_traveler(&"trail", false, true)
 	terrace.departure = 0.0
 	_shell.ambience.title_breeze = true
-	caption.visible = false
 	sky.cover = 1.0
 	sky.open_r = 0.0
 	sky.push = 0.0
@@ -314,82 +254,43 @@ func _reset() -> void:
 	logo.lit = 0.0
 	logo.burn = -0.2
 	logo.charge = 0.0
-	sand.drift_on = 1.0
-	sand.zoom = 0.58
 	whiteout.color.a = 0.0
-	if _caption_fade != null:
-		_caption_fade.kill()
-	caption.modulate.a = 0.0
-	sand.marker.modulate.a = 0.0
 	_open_paper(0.0)
 	menu_fx.modulate.a = 0.31
 
 
-## An option was chosen: the camera pulls back, glides to its place and settles; the place's
-## name rises over it (in the opening, not before the clouds have parted and the menu is up);
-## its weather drifts out of the option; a glint passes over the logo.
 func _on_chosen(button: Button) -> void:
 	if _entering or not visible:
 		return
 	var choice: TitleScreenDefinition.Choice = definition.choice(StringName(button.name))
 	if choice == null:
 		return
-	_on_path = button == _shell.new_game_button
-	_shell.ambience.title_breeze = _on_path
-	caption.visible = paper.visible and not _on_path
-	var place: StringName = choice.place
-	if place == &"" and _shell != null:
-		place = _shell.continue_place()
-	var target: Vector2 = sand.place_of(place)
-	if _fly != null:
-		_fly.kill()
-	_fly = create_tween().set_parallel()
-	_fly.tween_property(sand, "centre", target, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	var dip := create_tween()
-	dip.tween_property(sand, "zoom", 0.46, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	dip.tween_property(sand, "zoom", choice.zoom_percent / 100.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	caption.text = TitleSand.place_name(place)
-	caption.reset_size()
-	caption.modulate.a = 0.0
-	sand.marker.modulate.a = 0.0
-	if _caption_fade != null:
-		_caption_fade.kill()
-	var fade := create_tween()
-	_caption_fade = fade
-	fade.tween_interval(maxf(1.0, _menu_up_in))
-	fade.tween_property(caption, "modulate:a", 1.0, 0.5)
-	fade.parallel().tween_property(sand.marker, "modulate:a", 0.9, 0.5)
+	terrace.frame_traveler(choice.shot, choice.heroine)
 	# Wait until the gilding clears before the wind brings the first petals.
 	if _weather_wait != null:
 		_weather_wait.kill()
 	_weather_wait = create_tween()
 	_weather_wait.tween_interval(_menu_up_in)
 	_weather_wait.tween_callback(menu_fx.weather.bind(choice.weather, button))
+	if _glint != null:
+		_glint.kill()
 	logo.glint = logo.glint_at(-0.1)
-	create_tween().tween_property(logo, "glint", logo.glint_at(1.1), 1.1).set_trans(Tween.TRANS_SINE)
+	_glint = create_tween()
+	_glint.tween_property(logo, "glint", logo.glint_at(1.1), 1.1).set_trans(Tween.TRANS_SINE)
 
 
-## A journey starts: a glint, the lettering brightens (DUST_FROM) and lifts off as smoke under a
-## held-down sun, and only once the smoke has mostly played (WHITE_FROM) the clouds close and the light
-## floods in; the camera dives at
-## `place`, the clouds close and the light floods the screen; held white until the world is
-## there, then faded.
-func _enter(place: StringName) -> void:
+## The ink burns away under a subdued sun. Hold white until the world is ready.
+func _enter() -> void:
 	_entering = true
 	_shell.ambience.title_breeze = false
-	_on_path = _shell.shell_state().operation() == ApplicationShellState.Operation.NEW_GAME
-	if place == &"":
-		place = definition.new_game_place
 	layer = ENTERING_LAYER
 	if _weather_wait != null:
 		_weather_wait.kill()
 	menu_fx.weather(&"")
-	if _fly != null:
-		_fly.kill()
+	if _glint != null:
+		_glint.kill()
 	if _intro_tween != null:
 		_intro_tween.kill()
-	if _caption_fade != null:
-		_caption_fade.kill()
 	sky.cover = minf(sky.cover, 0.0)
 	logo.write = LOGO_STANDS
 	_open_paper(1.0)
@@ -404,15 +305,9 @@ func _enter(place: StringName) -> void:
 	t.tween_method(_open_paper, 1.0, 0.0, 0.85)
 	t.tween_property(logo, "charge", 1.0, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_property(menu_fx, "modulate:a", 0.0, 0.4)
-	t.tween_property(caption, "modulate:a", 0.0, 0.3)
-	t.tween_property(sand.marker, "modulate:a", 0.0, 0.3)
 	t.tween_property(logo, "burn", 1.15, 1.15 * TitleLogo.LEAVING_SECONDS).set_delay(DUST_FROM)
 	t.tween_property(logo, "charge", 0.0, 0.5).set_delay(DUST_FROM + 0.1)
-	t.tween_property(sand, "centre", sand.place_of(place), 0.6).set_delay(0.45)
-	t.tween_property(sand, "zoom", 2.6, 1.4).set_delay(DUST_FROM).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-	t.tween_callback(func() -> void:
-		sand.drift_on = 0.0
-		sky.wisp_close = 1.0).set_delay(0.45)
+	t.tween_property(sky, "wisp_close", 1.0, 0.0).set_delay(0.45)
 	t.tween_property(sky, "cover", 1.0, 0.9).set_delay(WHITE_FROM).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	t.tween_property(sky, "push", -0.5, 0.9).set_delay(WHITE_FROM).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	t.tween_property(sky, "flare", 2.6, 0.6).set_delay(WHITE_FROM + 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

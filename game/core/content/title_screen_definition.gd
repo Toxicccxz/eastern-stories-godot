@@ -1,19 +1,16 @@
 class_name TitleScreenDefinition
 extends RefCounted
 
-## The title screen (data/common/title_screen.json; DECISIONS「标题画面」): which place of the
-## 沙盘 each main-menu choice flies the camera to and whose weather drifts out of it, and the
-## logo's baked ink masks per language. TitleScreen shows it.
-
+## Main menu framing, travelers and weather, plus the logo's baked ink masks per language.
+## The choice of traveler here only dresses the menu. The player picks a character in setup.
+const SHOTS: Array[StringName] = [&"trail", &"low", &"high", &"near"]
 const WEATHERS: Array[StringName] = [&"snow", &"petal", &"mote", &"needle", &"dust"]
 
 
 class Choice:
-	## The atlas place the camera settles on; "" = the place of the save 继续 would load.
-	var place: StringName = &""
+	var shot: StringName = &"trail"
+	var heroine: bool = false
 	var weather: StringName = &"snow"
-	## The camera's zoom there, in percent of the 沙盘's own scale.
-	var zoom_percent: int = 66
 
 
 ## By the menu button's name (NewGameButton, ContinueButton, …).
@@ -30,8 +27,6 @@ var sun_percent: Array[int] = [28, 20]
 var logo_percent: Array[int] = [28, 21]
 ## The logo's width in UI pixels.
 var logo_width_px: int = 580
-## Where a new journey begins: the camera dives there as the logo burns.
-var new_game_place: StringName = &"snow.outdoor"
 
 
 func choice(button_name: StringName) -> Choice:
@@ -68,7 +63,6 @@ static func from_record(reader: ContentRecordReader) -> TitleScreenDefinition:
 			else:
 				definition.set(key, pair)
 	definition.logo_width_px = reader.integer("logo_width_px", definition.logo_width_px)
-	definition.new_game_place = StringName(reader.text("new_game_place", definition.new_game_place))
 	definition.logos = reader.text_map("logos")
 	definition.seals = reader.text_map("seals")
 	definition.lines = reader.text_map("lines")
@@ -77,13 +71,13 @@ static func from_record(reader: ContentRecordReader) -> TitleScreenDefinition:
 		for name: String in choices.keys():
 			var entry: ContentRecordReader = choices.child(name)
 			var choice := Choice.new()
-			choice.place = StringName(entry.text("place"))
+			choice.shot = StringName(entry.text("shot"))
+			choice.heroine = entry.boolean("heroine", false)
+			if choice.shot not in SHOTS:
+				entry.fail("shot", "expected one of %s" % [SHOTS])
 			choice.weather = StringName(entry.text("weather", "snow"))
-			choice.zoom_percent = entry.integer("zoom_percent", choice.zoom_percent)
 			if choice.weather not in WEATHERS:
 				entry.fail("weather", "expected one of %s" % [WEATHERS])
-			if choice.zoom_percent < 10 or choice.zoom_percent > 300:
-				entry.fail("zoom_percent", "expected 10..300")
 			entry.finish()
 			definition.choices[StringName(name)] = choice
 		choices.finish()
