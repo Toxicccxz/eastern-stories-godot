@@ -6,6 +6,7 @@ extends Node
 const DAPPLE = preload("res://presentation/voxel/shaders/street_shade.gdshader")
 const StreetLife = preload("res://presentation/voxel/voxel_street_life.gd")
 const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
+const ScenicDrift = preload("res://presentation/voxel/scenic_drift.gd")
 const CanopyLight = preload("res://presentation/voxel/voxel_canopy_light.gd")
 const Crawler = preload("res://presentation/voxel/actors/voxel_crawler.gd")
 const Tiger = preload("res://presentation/voxel/actors/voxel_tiger.gd")
@@ -95,6 +96,15 @@ var _wide_zoom: float = 1.0
 var rest_zoom: float = 1.0
 var _focus_layer: MeshInstance3D
 var _focus_amount: float = 0.0
+## 胜景静坐: a temporary framing over the player's own zoom and side. No
+## change to the exploration settings or to a fight's camera.
+var _seated: Person
+var _scenic_progress: float = 0.0
+var _scenic_mix: float = 0.0
+var _scenic_clock: float = 0.0
+var _drift: ScenicDrift
+var _drift_kind: String = ""
+var _drift_gain: float = 0.0
 ## 战斗演出 B (DECISIONS「战斗演出 B」): the view staged for a show (a fight's opening) — the camera
 ## eased onto `_stage_target` instead of the player (_stage_blend 0 → 1), lower over it
 ## (_view_height under VIEW_HEIGHT: a flatter pitch), the exit arrows and the quest marker away.
@@ -274,6 +284,7 @@ func _process(delta: float) -> void:
 	if _zoom_tween != null and _zoom_tween.is_valid() and not _zoom_tween.is_running():
 		if not _zoom_tween.custom_step(delta):
 			_zoom_tween.kill()
+	_advance_scenic(delta)
 	_follow(delta)
 	_open_roofs()
 	_sync_actors(delta)
@@ -729,6 +740,7 @@ func _update_movement_basis() -> void:
 func _deactivate() -> void:
 	if not _active:
 		return
+	_end_scenic()
 	_active = false
 	_slow_watch = null
 	_frame_usec = 0
@@ -795,6 +807,75 @@ func _advance_view_rotation(delta: float) -> void:
 		if _built:
 			geometry.set_view_side(near_left)
 
+## One slow arc to either side of the ordinary angle keeps the cutaway on
+## the same side. A shot or battle takes over at once, even during the pullback.
+func _advance_scenic(delta: float) -> void:
+	var spot := map.scenic_rest
+	if spot == null and _seated == null and _scenic_progress == 0.0:
+		return
+	if staged or placing() or map.scene_running() or _outlook_box != null or not map.staging.shot_frame().is_empty():
+		_end_scenic()
+		return
+	if spot != null and not is_instance_valid(_seated):
+		var actor: Node3D = actors.get(map.player_body.character_id)
+		if actor == null or not actor.get_child(0) is Person:
+			return
+		_seated = actor.get_child(0) as Person
+		_seated.meditate(true)
+		if _drift == null and GameContent.catalog().pacing().feel.world_fx_seconds > 0.0:
+			_drift = ScenicDrift.new()
+			world.add_child(_drift)
+		if _drift != null:
+			_drift.position = actor.position
+	elif spot == null and is_instance_valid(_seated):
+		_seated.meditate(false)
+		_seated = null
+	_scenic_clock += delta
+	if spot != null:
+		_scenic_progress = move_toward(_scenic_progress, 1.0, delta / 1.5)
+	else:
+		_scenic_progress = move_toward(_scenic_progress, 0.0, delta / 0.55)
+		if _scenic_progress == 0.0:
+			_end_scenic()
+			return
+	_scenic_lens(smoothstep(0.0, 1.0, _scenic_progress))
+	if _drift != null:
+		# Even a long sit can see dusk. Fade from petals to fireflies with the
+		# light actually shown, including the player's day/night setting.
+		var kind := _drift_kind
+		if spot != null:
+			kind = spot.night_drift if lighting.amount >= 0.5 and not spot.night_drift.is_empty() else spot.drift
+		_drift_gain = move_toward(_drift_gain, 1.0 if kind == _drift_kind else 0.0, delta)
+		if kind != _drift_kind and _drift_gain == 0.0:
+			if _drift_kind.is_empty():
+				_drift_gain = 1.0
+			_drift_kind = kind
+			_drift.setup(kind)
+		_drift.advance(delta, _scenic_mix * _drift_gain)
+
+
+func _scenic_lens(amount: float) -> void:
+	if amount != _scenic_mix:
+		_scenic_mix = amount
+		_show_zoom(_zoom_shown)
+		_focus(_focus_amount)
+
+
+func _end_scenic() -> void:
+	if is_instance_valid(_seated):
+		_seated.meditate(false)
+	_seated = null
+	if is_instance_valid(_drift):
+		_drift.visible = false
+		_drift.queue_free()
+	_drift = null
+	_drift_kind = ""
+	_drift_gain = 0.0
+	_scenic_clock = 0.0
+	_scenic_progress = 0.0
+	_scenic_lens(0.0)
+
+
 func _follow(delta: float) -> void:
 	# Large changes are placements/arrivals; never pan across the whole map after restore.
 	# A scene's camera pans to whoever speaks and back to the player once it is over.
@@ -817,7 +898,14 @@ func _follow(delta: float) -> void:
 	_offset.y = _view_height
 	var looked: Vector3 = _target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target
 	looked += _nudge_offset
-	camera.position = looked+_offset
+	var offset := _offset
+	if _scenic_mix > 0.0:
+		# Leave room for the skyline above the seated figure. Keep the focus
+		# plane on the player even though the framing looks a little higher.
+		looked.y += 0.85 * _scenic_mix
+		offset.y = lerpf(offset.y, 20.0, _scenic_mix)
+		offset = offset.rotated(Vector3.UP, 0.24 * sin(_scenic_clock * 0.18) * _scenic_mix)
+	camera.position = looked+offset
 	camera.look_at(looked,Vector3.UP)
 	if _shake_amount > 0.0:
 		_shake_age += delta
@@ -825,7 +913,7 @@ func _follow(delta: float) -> void:
 		if _shake_age >= _shake_seconds:
 			_shake_amount = 0.0
 	camera.position = on_pixels(camera.position)
-	if _focus_amount > 0.0:
+	if _focus_layer != null and _focus_layer.visible:
 		# The camera trails a runner. Keep focus on the person, not the smoothed centre.
 		var depth: float = camera.basis.z.dot(camera.position - wanted)
 		(_focus_layer.material_override as ShaderMaterial).set_shader_parameter("focus_depth", depth)
@@ -885,8 +973,9 @@ func set_exploration_close(close: bool, animated: bool = true) -> void:
 
 
 ## Allocate on the first push-in. With the wide lens the pass is entirely off.
-func _focus(amount: float) -> void:
-	_focus_amount = amount
+func _focus(ordinary: float) -> void:
+	_focus_amount = ordinary
+	var amount := lerpf(ordinary, 0.85, _scenic_mix)
 	if _focus_layer == null:
 		if amount <= 0.0:
 			return
@@ -932,6 +1021,8 @@ func _end_outlook(_teller: StringName = &"") -> void:
 
 
 func _frame_at(factor: float, seconds: float, exploring: bool = false) -> void:
+	if not exploring and _scenic_progress > 0.0:
+		_end_scenic()
 	_zoom = factor
 	if _zoom_tween != null and _zoom_tween.is_valid():
 		_zoom_tween.kill()
@@ -954,7 +1045,8 @@ func _frame_at(factor: float, seconds: float, exploring: bool = false) -> void:
 func _show_zoom(shown: float) -> void:
 	_zoom_shown = shown
 	if camera != null:
-		camera.size = _camera_base_size*_zoom_shown*_nudge
+		var ordinary := _camera_base_size * _zoom_shown * _nudge
+		camera.size = lerpf(ordinary, minf(8.4, ordinary * 0.82), _scenic_mix)
 
 ## 战斗观感 B: the camera in to `share` of whatever size it is given (1: no nudge) over `seconds`
 ## (0: at once) — a blow's punch-in, a special's push; set_zoom() and stage() go on under it.
@@ -978,8 +1070,7 @@ func nudge(share: float, seconds: float = 0.0, pivot: Vector3 = Vector3.INF) -> 
 
 func _show_nudge(share: float) -> void:
 	_nudge = share
-	if camera != null:
-		camera.size = _camera_base_size*_zoom_shown*_nudge
+	_show_zoom(_zoom_shown)
 
 ## 战斗观感 B: the camera shaken — thrown `amount` units of the world along `way` (on the screen:
 ## x right, y up) and swinging back to rest over `seconds`. The picture only.
@@ -2288,9 +2379,11 @@ func _sync_glints(delta: float) -> void:
 func _marks_away() -> bool:
 	return staged or _scene_has_screen()
 
-## A scene's black bars are in (DECISIONS「过场黑边」): what leads the player somewhere — the exit
-## arrows, the ways out with their names, the quest marker — is away until they are out again.
+## Keep names, exits and quest markers out of a scene's black bars and the
+## scenic view. They follow their usual visibility rules again on return.
 func _scene_has_screen() -> bool:
+	if _scenic_mix > 0.0:
+		return true
 	var hud: SharedGameplayUI = map.hud()
 	return hud != null and hud.scene_covered()
 

@@ -780,6 +780,8 @@ func interact() -> void:
 ## Where `thing` is for the ring and the prompt (`title`) over it.
 func focus_of(thing: WorldNearbyThing, title: String) -> WorldFocus:
 	match thing.kind:
+		WorldNearbyThing.Kind.SCENIC:
+			return WorldFocus.new(title, thing, null, _map.scenic_position(thing.scenic))
 		WorldNearbyThing.Kind.OUTLOOK:
 			return WorldFocus.new(title, thing, _map.resolve_spawn_marker(thing.id))
 		WorldNearbyThing.Kind.PASSER:
@@ -828,7 +830,7 @@ func dismiss_panel(content: Control) -> bool:
 ## services whose own reach the player stands in. Empty outside open gameplay.
 func nearby() -> Array[WorldNearbyThing]:
 	var found: Array[WorldNearbyThing] = []
-	if not _map.gameplay_open() or session == null or _player == null or player_body == null:
+	if not _map.gameplay_open() or session == null or _player == null or player_body == null or _map.scenic_rest != null:
 		return found
 	var at: Vector2 = player_body.global_position
 	var location: WorldLocationState = _player.world_location()
@@ -886,6 +888,11 @@ func nearby() -> Array[WorldNearbyThing]:
 		var marker: WorldSpawnMarker2D = _map.resolve_spawn_marker(spot.point)
 		if marker != null and at.distance_to(marker.global_position) <= NEARBY_REACH:
 			found.append(WorldNearbyThing.new(WorldNearbyThing.Kind.OUTLOOK, spot.point, spot.title, at.distance_to(marker.global_position)))
+	var scenic := _map.scenic_spot()
+	if scenic != null:
+		var seat := WorldNearbyThing.new(WorldNearbyThing.Kind.SCENIC, scenic.id, scenic.title, at.distance_to(_map.scenic_position(scenic)))
+		seat.scenic = scenic
+		found.append(seat)
 	_map.traffic.nearby(found)
 	found.sort_custom(func(a: WorldNearbyThing, b: WorldNearbyThing) -> bool: return a.distance < b.distance)
 	return found

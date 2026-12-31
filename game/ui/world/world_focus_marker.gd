@@ -22,6 +22,8 @@ var _focus: WorldFocus
 var _since_refresh: float = INF
 var _prompt: PanelContainer
 var _prompt_text: Label
+var _cycle: Button
+var _seat_steps: int = -1
 ## The thing's middle on the screen (INF: nothing marked).
 var _marked_at: Vector2 = Vector2.INF
 ## Where the prompt shows: under the thing, beside it, or over it.
@@ -64,6 +66,15 @@ func _ready() -> void:
 	_prompt_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_text.add_theme_font_size_override("font_size", GameTheme.text_size(16))
 	row.add_child(_prompt_text)
+	_cycle = Button.new()
+	_cycle.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_cycle.flat = true
+	_cycle.focus_mode = Control.FOCUS_NONE
+	_cycle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_cycle.add_theme_font_size_override("font_size", GameTheme.text_size(13))
+	InputGlyphs.decorate(_cycle, &"nearby_focus")
+	_cycle.pressed.connect(_cycle_pressed)
+	row.add_child(_cycle)
 	_prompt.visible = false
 
 
@@ -106,6 +117,10 @@ func _process(delta: float) -> void:
 		_since_refresh = 0.0
 		_focus = _ui.nearby.target_focus()
 		if _focus != null:
+			_seat_steps = _ui.nearby.steps_to_scenic()
+			_cycle.visible = _seat_steps >= 0
+			var presses := "×%d  " % _seat_steps if _seat_steps > 1 else ""
+			_cycle.text = presses + tr("静坐") if _seat_steps > 0 else tr("换目标")
 			if _prompt_text.text != _focus.title:
 				_prompt_text.text = _focus.title
 				_prompt.set_meta(&"brush_words", _focus.title)
@@ -170,6 +185,12 @@ func player_rect(map: WorldMapController) -> Rect2:
 	return Rect2(Vector2(feet.x - half, minf(top.y, feet.y)), Vector2(half * 2.0, absf(feet.y - top.y) + 4.0))
 
 
+func _cycle_pressed() -> void:
+	for step: int in maxi(_seat_steps, 1):
+		_ui.nearby.cycle(1)
+	_since_refresh = INF
+
+
 func _on_prompt_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
 		accept_event()
@@ -185,7 +206,7 @@ func _hide() -> void:
 
 ## The active map while the player walks it with nothing else on the screen.
 func _shown_map() -> WorldMapController:
-	if _ui == null or not _ui.visible or _ui.menu.is_presented() or _ui.panel_open():
+	if _ui == null or not _ui.visible or _ui.menu.is_presented() or _ui.panel_open() or _ui.sitting_at_view():
 		return null
 	var session: WorldSessionController = _ui.session()
 	var map: WorldMapController = null if session == null else session.active_map() as WorldMapController

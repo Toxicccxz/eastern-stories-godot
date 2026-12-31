@@ -155,7 +155,14 @@ func _test_counters_and_chant() -> void:
 	_assert_false(plain.contains("\"maze_notes\""), "no note drawn: no maze_notes written")
 	_assert_eq(GameSaveJsonCodec.encode(decoded.snapshot).text, encoded.text, "both re-encode the same")
 	var root: Dictionary = JSON.parse_string(encoded.text)
-	root["player"]["character"]["counters"][QinggongRules.SPENT] = "1000001"
+	root["player"]["character"]["counters"] = {QinggongRules.RESERVE: "130000"}
+	var rested := _decode_root(root)
+	_assert_true(rested.succeeded() and rested.snapshot.player.character.counters[QinggongRules.RESERVE] == 130000, "partial rest reserve survives a save")
+	root["player"]["character"]["counters"][QinggongRules.SPENT] = "1"
+	_assert_false(_decode_root(root).succeeded(), "cannot retain a reserve with a depleted bar")
+	root["player"]["character"]["counters"] = {QinggongRules.RESERVE: "200001"}
+	_assert_false(_decode_root(root).succeeded(), "reserve cannot exceed the cap")
+	root["player"]["character"]["counters"] = {QinggongRules.SPENT: "1000001"}
 	_assert_false(_decode_root(root).succeeded(), "stamina cannot be overdrawn")
 	root["player"]["character"]["counters"] = {}
 	_assert_false(_decode_root(root).succeeded(), "empty counters are refused (never written)")

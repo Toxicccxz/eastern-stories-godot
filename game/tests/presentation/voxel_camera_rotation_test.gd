@@ -49,6 +49,8 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check(_yaw(view)<partial and _yaw(view)>-PI/4.0,"a repeated click turns smoothly back from the current angle")
 	view._process(0.3)
 	_check(absf(_yaw(view)+PI/4.0)<0.001,"reversal reaches the requested side")
+	_check_scenic(map, view, waiter)
+	_check(map.player_body.global_position == before and GameSaveJsonCodec.encode(Work.capture(session)).text == saved, "scenic framing changes no position, save state or gameplay RNG")
 	# A handoff during a turn inherits its destination, including on a cached return.
 	Interiors.new()._click(tree,button)
 	view._process(0.2)
@@ -91,6 +93,59 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.free()
 	await _frames(tree,2)
 	return {"assertions":assertions,"failures":failures}
+
+## TEST-ONLY: drive the view between physics ticks. The runtime tests cover
+## where a seat is offered, how the player rests there and what interrupts it.
+func _check_scenic(map: WorldMapController, view: WorldVoxelView, waiter: WorldCharacterBody2D) -> void:
+	var spot := ScenicSpot.new()
+	spot.zone_id = &"snow.inn.main_floor"
+	spot.drift = "petals"
+	spot.night_drift = "fireflies"
+	var ordinary := view.camera.size
+	var side := _yaw(view)
+	var frame := view.held_frame
+	var me := map.player_body.character_id
+	var actor: Node3D = view.actors[me]
+	var nameplate: Label3D = view.labels[waiter.character_id]
+	TestFeel.use()
+	view.set_night(false, true)
+	map.scenic_rest = spot
+	view._process(0.3)
+	var near := view.camera.size
+	_check(near < ordinary and not nameplate.visible and not view.labels[me].visible, "the push-in clears the names")
+	_check(view._seated != null and view._seated.sitting and not view.staged, "the player sits without taking the battle stage")
+	view._process(1.3)
+	var close := view.camera.size
+	_check(close < near and close >= 5.5 and view._focus_layer != null and view._focus_layer.visible, "the close view has depth and leaves room for scenery")
+	_check(view._drift != null and view._drift.position.is_equal_approx(actor.position) and view._drift_kind == "petals", "daytime petals are centred on the seat")
+	var turned := _yaw(view)
+	view._process(1.0)
+	_check(absf(turned - _yaw(view)) > 0.01 and absf(_yaw(view) - side) < 0.25 and view.left_view, "a slow arc keeps the chosen side")
+	_check_projection(map, view, waiter)
+	view.set_night(true, true)
+	view._process(1.0)
+	view._process(0.5)
+	_check(view._drift_kind == "fireflies" and view._drift_gain > 0.0, "the shown night changes the air over the seat")
+	map.scenic_rest = null
+	view._process(0.2)
+	_check(view._seated == null and view.camera.size > close and view.camera.size < ordinary, "stand at once while the camera pulls back")
+	view._process(0.4)
+	_check(is_equal_approx(view.camera.size, ordinary) and is_equal_approx(_yaw(view), side) and not view._focus_layer.visible, "the wide view and original side are restored")
+	_check(view._drift == null and nameplate.visible, "drift released and nearby names back")
+	# A battle can take the camera at any point in the orbit.
+	view.set_exploration_close(true, false)
+	map.scenic_rest = spot
+	view._process(0.6)
+	map.scenic_rest = null
+	view.stage(view.looked_at(), WorldVoxelView.VIEW_HEIGHT, 0.5, 0.0)
+	_check(view._drift == null and view._seated == null and not view._focus_layer.visible and is_equal_approx(view.camera.size, ordinary * 0.5), "a staged shot immediately owns the lens")
+	view.unstage(0.0)
+	view._process(0.1)
+	_check(view._focus_layer.visible and is_equal_approx(view.camera.size, ordinary / WorldVoxelView.CLOSE_SCALE) and is_equal_approx(_yaw(view), side), "the close exploration setting survives both shots")
+	view.set_exploration_close(false, false)
+	view.set_frame(frame, true)
+	TestFeel.restore()
+
 
 func _wheel(tree: SceneTree, direction: MouseButton) -> void:
 	var event := InputEventMouseButton.new()

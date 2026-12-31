@@ -6034,7 +6034,7 @@ msgid "歇息中……已歇{time}"
 msgstr ""
 
 #. the rest's button that stops it.
-#: core/characters/rest_lines.gd
+#: core/characters/rest_lines.gd ui/world/scenic_rest_overlay.gd
 msgid "起身"
 msgstr ""
 
@@ -10079,7 +10079,7 @@ msgstr ""
 msgid "{name}又出{count}招 {results}"
 msgstr ""
 
-#: presentation/battle/battle_presentation_controller.gd ui/common/key_bindings_page.gd
+#: presentation/battle/battle_presentation_controller.gd ui/common/key_bindings_page.gd ui/world/world_focus_marker.gd
 msgid "换目标"
 msgstr ""
 
@@ -15586,6 +15586,10 @@ msgstr ""
 #. the popup's line under a corpse: how many things it holds.
 #: ui/world/shared_ui_nearby.gd ui/world/shared_ui_selection.gd
 msgid "里面有{count}件物品。"
+msgstr ""
+
+#: ui/world/shared_ui_nearby.gd ui/world/world_focus_marker.gd
+msgid "静坐"
 msgstr ""
 
 #: ui/world/shared_ui_nearby.gd

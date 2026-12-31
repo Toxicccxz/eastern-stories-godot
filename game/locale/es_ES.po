@@ -55332,3 +55332,6 @@ msgstr "Hablaste con el mozo de las ratas de las habitaciones del piso de arriba
 
 msgid "按「详情」看看这项能怎么练。按 {ui_cancel} 回到武学谱，换一项再看。"
 msgstr "Abre «Detalles» para ver cómo entrenar. Pulsa {ui_cancel} para volver a la Tabla de artes y elegir otra opción."
+
+msgid "静坐"
+msgstr "Sentarse a meditar"
