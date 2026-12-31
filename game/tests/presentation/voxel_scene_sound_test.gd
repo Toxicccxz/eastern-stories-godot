@@ -187,6 +187,14 @@ func _check_horses(stage: Stage, sound: VoxelSceneSound) -> void:
 	stage.stopped = false
 	sound.sync(stage)
 	_check(sound._heard.is_empty(), "no belated hoof on resuming")
+	run.elapsed = 0.50
+	sound.sync(stage)
+	var horse := sound._neigh
+	_check(horse != null and _voices(sound, VoxelSceneSound.HORSE) == 1, "one whinny for the group")
+	stage.stopped = true
+	sound.sync(stage)
+	_check(horse != null and horse.stream_paused, "pausing freezes the horse with its stride")
+	stage.stopped = false
 	run.elapsed = 1.30
 	sound.sync(stage)
 	var near := (sound.get_child(-1) as AudioStreamPlayer).volume_db
@@ -194,6 +202,10 @@ func _check_horses(stage: Stage, sound: VoxelSceneSound) -> void:
 	run.elapsed = 2.65
 	sound.sync(stage)
 	_check(sound._heard.has(VoxelSceneSound.THOCK) and (sound.get_child(-1) as AudioStreamPlayer).volume_db < near, "last hoof as the riders pull up")
+	_check(horse != null and horse.volume_db < -30.0, "the horse recedes as the riders halt")
+	stage.page(&"face", 0.32)
+	sound.sync(stage)
+	_check(sound._neigh == null and horse != null and not horse.playing, "advancing one line cuts the recording before the cart passes")
 
 
 func _voices(sound: VoxelSceneSound, stream: AudioStream) -> int:

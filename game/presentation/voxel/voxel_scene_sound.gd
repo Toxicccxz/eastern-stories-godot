@@ -12,6 +12,7 @@ const IMPACT := preload("res://assets/audio/scene/stone_impact.ogg")
 const SILK := preload("res://assets/audio/scene/silk.ogg")
 const DRAW := preload("res://assets/audio/scene/draw_blade.ogg")
 const WIND := preload("res://assets/audio/scene/gorge_wind.ogg")
+const HORSE := preload("res://assets/audio/ambience/horse_cart.ogg")
 const THUD := preload("res://assets/audio/battle/thud.wav")
 const SLICE := preload("res://assets/audio/battle/slice.wav")
 const THOCK := preload("res://assets/audio/battle/thock.wav")
@@ -30,6 +31,7 @@ var _heard: Dictionary[AudioStream, bool] = {}
 var _steps: Array[AudioStream] = []
 var _paused: bool = false
 var _wind: AudioStreamPlayer
+var _neigh: AudioStreamPlayer
 var _hush: AudioEffectAmplify
 
 
@@ -54,10 +56,13 @@ func sync(stage: WorldMapStaging) -> void:
 			_last[run] = run.elapsed
 		return
 	var quiet: float = 0.0
+	var charge: WorldMapStaging.Run
 	for run: WorldMapStaging.Run in stage.takes():
 		if run.elapsed < 0.0:
 			continue
-		if run.act == &"warn":
+		if run.act == &"charge" and run.index == 0 and run.progress() < 1.0:
+			charge = run
+		elif run.act == &"warn":
 			quiet = smoothstep(0.75, 1.0, run.progress())
 		elif run.act == &"snatch":
 			quiet = 1.0 - smoothstep(0.44, 1.0, run.progress())
@@ -67,6 +72,15 @@ func sync(stage: WorldMapStaging) -> void:
 		_last[run] = run.elapsed
 	if _hush != null:
 		_hush.volume_db = -16.0 * quiet
+	# Take just the opening whinny and tack. Fade before the cart passes,
+	# and cut the recording immediately if a press ends the charge.
+	if is_instance_valid(_neigh):
+		if charge == null or charge.elapsed >= 2.74:
+			_neigh.stop()
+			_neigh.queue_free()
+			_neigh = null
+		else:
+			_neigh.volume_db = -10.0 - 34.0 * smoothstep(2.04, 2.74, charge.elapsed)
 
 
 ## A late frame still sounds the latest blow, without catching up a whole page.
@@ -174,12 +188,14 @@ func _drop(run: WorldMapStaging.Run) -> void:
 
 
 func _gallop(run: WorldMapStaging.Run) -> void:
+	if _due(run, 0.49):
+		_neigh = _play(HORSE, 1.05, -10.0)
 	# On a slow frame only the latest hoof lands, even with all six horses in shot.
 	var n := HOOVES.bsearch(run.elapsed, false) - 1
 	if n < 0 or not _due(run, HOOVES[n]):
 		return
 	var close := smoothstep(0.28, 1.30, HOOVES[n]) - smoothstep(2.0, 2.65, HOOVES[n])
-	var db := -19.0 + 11.0 * close
+	var db := -20.0 + 10.0 * close
 	if n % 3 == 0:
 		_play(THUD, 1.15 + 0.07 * (n % 5), db)
 	else:
@@ -199,10 +215,10 @@ func _pursuit(run: WorldMapStaging.Run) -> void:
 			_play(_steps[n % _steps.size()], 0.91 + n % 3 * 0.11, -9.0 - n * 0.88 - 2.3 * (n % 2))
 
 
-func _play(stream: AudioStream, pitch: float, db: float) -> void:
+func _play(stream: AudioStream, pitch: float, db: float) -> AudioStreamPlayer:
 	# A group drawing on the same frame makes one sound.
 	if _heard.has(stream):
-		return
+		return null
 	_heard[stream] = true
 	var voice := AudioStreamPlayer.new()
 	voice.bus = AudioBuses.EFFECTS
@@ -212,6 +228,7 @@ func _play(stream: AudioStream, pitch: float, db: float) -> void:
 	add_child(voice)
 	voice.finished.connect(voice.queue_free)
 	voice.play()
+	return voice
 
 
 ## The hush reaches both this wind and the map's own through the Ambience bus.
@@ -237,6 +254,7 @@ func stop() -> void:
 		voice.stop()
 		voice.queue_free()
 	_wind = null
+	_neigh = null
 	if _hush != null:
 		var bus: int = AudioServer.get_bus_index(AudioBuses.AMBIENCE)
 		if bus >= 0:
