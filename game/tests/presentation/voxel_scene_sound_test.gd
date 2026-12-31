@@ -105,6 +105,9 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	toss.elapsed = 0.31
 	sound.sync(stage)
 	_check(_voices(sound, VoxelSceneSound.SILK) == 1, "a quiet rustle at the release")
+	_check_drops(stage, sound)
+	_check_strike_and_escape(stage, sound)
+	_check_horses(stage, sound)
 	for voice: AudioStreamPlayer in sound.get_children():
 		if voice != wind:
 			_check(voice.bus == AudioBuses.EFFECTS, "each action respects the Effects setting")
@@ -119,6 +122,90 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	sound.free()
 	_check(AudioServer.get_bus_effect_count(bus) == slots, "leaving the map mid-scene also releases the gain")
 	return {"assertions": _count, "failures": _failures}
+
+
+func _check_drops(stage: Stage, sound: VoxelSceneSound) -> void:
+	for kind: StringName in [&"bowl", &"ladle", &"pestle"]:
+		var run := stage.page(&"fumble", 1.8)
+		run.action = SceneCue.Action.new()
+		run.action.look = kind
+		run.elapsed = 0.88
+		sound.sync(stage)
+		_check(sound._heard.is_empty(), "%s silent before contact" % kind)
+		run.elapsed = 0.90
+		sound.sync(stage)
+		var strike: AudioStream = VoxelSceneSound.CRACK if kind == &"bowl" else VoxelSceneSound.THOCK
+		var bounce: AudioStream = VoxelSceneSound.CLANG if kind == &"ladle" else strike
+		var volume := (sound.get_child(-1) as AudioStreamPlayer).volume_db
+		_check(sound._heard.has(strike) and sound._heard.has(VoxelSceneSound.CLANG) == (kind != &"pestle"), "%s has its own impact" % kind)
+		run.elapsed = 1.27
+		sound.sync(stage)
+		_check(sound._heard.has(bounce) and (sound.get_child(-1) as AudioStreamPlayer).volume_db < volume, "%s has a lighter second landing" % kind)
+		run.elapsed = run.seconds
+		sound.sync(stage)
+		_check(sound._heard.is_empty(), "skip the last tap of the %s" % kind)
+
+
+func _check_strike_and_escape(stage: Stage, sound: VoxelSceneSound) -> void:
+	var blade := stage.page(&"pierce", 3.28)
+	blade.elapsed = 0.96
+	sound.sync(stage)
+	_check(sound._heard.size() == 1 and sound._heard.has(VoxelSceneSound.SILK), "only a sleeve before the blade enters")
+	blade.elapsed = 0.37 * blade.seconds
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.SLICE) and sound._heard.has(VoxelSceneSound.THUD), "edge and weight coincide on contact")
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "holding on the wound never repeats the blow")
+	var steam := stage.page(&"channel", 5.0)
+	steam.elapsed = 3.0
+	sound.sync(stage)
+	_check(sound._heard.size() == 1 and sound._heard.has(VoxelSceneSound.SILK), "one breath of steam")
+	var held := stage.page(&"brandish", 1.6)
+	held.elapsed = 0.75
+	sound.sync(stage)
+	_check(sound._heard.size() == 1 and sound._heard.has(VoxelSceneSound.CLANG), "a glint of metal")
+	var leap := stage.page(&"leap_out", 2.0)
+	leap.elapsed = 0.42
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.THUD) and sound._heard.has(VoxelSceneSound.DIVE), "push and rush together at lift-off")
+
+
+func _check_horses(stage: Stage, sound: VoxelSceneSound) -> void:
+	var run := stage.page(&"charge", 2.8)
+	run.index = 1
+	run.elapsed = 0.28
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "the second rider has no separate track")
+	run = stage.page(&"charge", 2.8)
+	run.elapsed = 0.28
+	sound.sync(stage)
+	var far := (sound.get_child(-1) as AudioStreamPlayer).volume_db
+	_check(sound._heard.has(VoxelSceneSound.THUD), "first hoof in the distance")
+	stage.stopped = true
+	run.elapsed = 0.36
+	sound.sync(stage)
+	stage.stopped = false
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "no belated hoof on resuming")
+	run.elapsed = 0.50
+	sound.sync(stage)
+	var horse := sound._neigh
+	_check(horse != null and _voices(sound, VoxelSceneSound.HORSE) == 1, "one whinny for the group")
+	stage.stopped = true
+	sound.sync(stage)
+	_check(horse != null and horse.stream_paused, "pausing freezes the horse with its stride")
+	stage.stopped = false
+	run.elapsed = 1.30
+	sound.sync(stage)
+	var near := (sound.get_child(-1) as AudioStreamPlayer).volume_db
+	_check(near > far and sound._heard.size() == 1 and sound._heard.has(VoxelSceneSound.THOCK), "just the latest hoof after a slow frame")
+	run.elapsed = 2.65
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.THOCK) and (sound.get_child(-1) as AudioStreamPlayer).volume_db < near, "last hoof as the riders pull up")
+	_check(horse != null and horse.volume_db < -30.0, "the horse recedes as the riders halt")
+	stage.page(&"face", 0.32)
+	sound.sync(stage)
+	_check(sound._neigh == null and horse != null and not horse.playing, "advancing one line cuts the recording before the cart passes")
 
 
 func _voices(sound: VoxelSceneSound, stream: AudioStream) -> int:

@@ -140,6 +140,15 @@ func _interpolate(on: bool) -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON if on else Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
+## The voxel figure and its camera sample the same stride as the interpolated 2D sprite.
+## Only the last move_and_slide counts, including any slide along a wall. A placement,
+## a scripted move or a stopped walk must never replay the previous stride.
+func walk_position(fraction: float = Engine.get_physics_interpolation_fraction()) -> Vector2:
+	if not player_controlled or velocity == Vector2.ZERO or global_position != _last_position or not is_physics_interpolated_and_enabled():
+		return global_position
+	return global_position - get_position_delta() * (1.0 - fraction)
+
+
 func bind_npc(value: NpcRuntimeState) -> bool:
 	if value == null or not value.is_valid():
 		return false

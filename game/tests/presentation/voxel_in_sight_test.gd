@@ -175,6 +175,29 @@ func _test_camera_on_pixels(tree: SceneTree, session: WorldSessionController) ->
 		var at: Vector3 = view.on_pixels(wanted, lines)
 		every = every and on_grid.call(at) and at.distance_to(wanted) <= pixel * 0.75 and view.on_pixels(at, lines).is_equal_approx(at)
 	_check(every, "any place of the camera goes to the nearest pixel's (pixel %.4f)" % pixel)
+	# At steady speed a stride and the following camera cover the same fraction of
+	# a pixel. Rounding them independently would shake the name over the player.
+	var label: Label3D = view.labels[map.player_body.character_id]
+	var original := label.position
+	var correction := view._camera_snap
+	var fixed: Vector3 = Vector3.INF
+	var steady := true
+	for share: float in [0.0, 0.31, 0.54, 0.79, 1.37, 2.98]:
+		var stride := (right + up * 0.7) * pixel * share
+		var feet := view.actors[map.player_body.character_id].position + stride
+		var smooth := start + stride
+		var snapped := view.on_pixels(smooth, lines)
+		view._camera_snap = snapped - smooth
+		view._align_name(label, feet, true, lines)
+		var relative := feet + label.position - snapped
+		if not fixed.is_finite():
+			fixed = relative
+		steady = steady and relative.distance_to(fixed) < pixel * 0.01
+		view._align_name(label, feet, false, lines)
+		steady = steady and on_grid.call(feet + label.position) and label.position.distance_to(original) < pixel
+	label.position = original
+	view._camera_snap = correction
+	_check(steady, "the player's name stays still on a steady walk and a moving NPC's stays on the pixel grid")
 	map.player_body.global_position += Vector2(5.3, 2.9)
 	for i: int in 3:
 		await tree.process_frame

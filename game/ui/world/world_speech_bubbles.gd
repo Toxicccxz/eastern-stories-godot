@@ -469,7 +469,7 @@ static func _clear_show(bubble: Rect2, view: Rect2, card: Rect2, player: Rect2, 
 
 ## The map the player sees now, null while something lies over it.
 func _shown_map() -> WorldMapController:
-	if _ui == null or not _ui.visible or _ui.menu.is_presented() or _ui.panel_open():
+	if _ui == null or not _ui.visible or _ui.menu.is_presented() or _ui.panel_open() or _ui.scene_covered():
 		return null
 	var session: WorldSessionController = _ui.session()
 	if session == null or not session.is_initialized() or session.presentation_held(WorldSessionController.WORLD_BUILD_HOLD) or _ui.card_over():

@@ -130,6 +130,12 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var blade: Vector3 = Vector3.ZERO if sword_look == null else sword_look.basis*Vector3(0,VoxelItemLook.bounds(sword_look).size.y,0)
 	_check(sword_look != null and laid.size.y<0.15 and is_zero_approx(laid.position.y) and is_zero_approx(blade.y) and blade.length()>1.0,"the dropped 长剑 lies flat on the stones as its 背包 picture: %s, blade %s" % [laid,blade])
 	_check(lying != null and lying.position.is_equal_approx(VoxelMapGeometry.point(outdoor.floor_items.floor_item_view(sword).global_position)),"where the floor item lies on the 2D map")
+	var title := lying.get_node("Title") as Label3D
+	_check(title.modulate == UiPalette.LANTERN and title.get_meta(&"backing") == VoxelLabels.Backing.INK, "a floor item is named in gold on ink")
+	hud.refresh_exploration()
+	_check(hud.nearby.choose(sword), "target the dropped sword")
+	hud.focus_marker._process(0.2)
+	_check(hud.focus_marker._marked_at.distance_to(street_view.camera.unproject_position(lying.position)) < 0.01, "the pickup prompt uses the sword drawn on the ground")
 	_check(outdoor.floor_items.destroy_floor_item(sword),"take the 长剑 away")
 	await _frames(tree,2)
 	_check(not street_view.objects.has(sword),"its look goes with it")
@@ -375,7 +381,16 @@ func _check_words(tree: SceneTree, view: WorldVoxelView, id: StringName) -> void
 	_check(name.font == GameTheme.pixel_font() and name.font_size % VoxelLabels.FACE_STEP == 0,"a name over a head is in the interface's pixel face, on its grid: %s at %d" % [name.font, name.font_size])
 	await _frames(tree,2)
 	var board := name.get_node_or_null(^"Plate") as MeshInstance3D
-	_check(board != null and board.visible == not name.text.is_empty() and (board.mesh as QuadMesh).size.x > 0.0,"the name stands on its board: %s" % name.text)
+	_check(board != null and board.visible == not name.text.is_empty() and (board.mesh as QuadMesh).size.x > 0.0,"the name stands on its stroke: %s" % name.text)
+	var player := view.labels[view.map.player_body.character_id]
+	_check(player.get_meta(&"backing") == VoxelLabels.Backing.SEAL and name.get_meta(&"backing") == VoxelLabels.Backing.INK, "only the player's name carries the vermilion seal")
+	var body := view.map.runtime_body_for_character(id)
+	body.set_name_alert(true)
+	view._sync_actors(0.0)
+	_check(name.modulate == WorldCharacterBody2D.ALERT_NAME_COLOR, "a warning still turns the name red")
+	body.set_name_alert(false)
+	view._sync_actors(0.0)
+	_check(name.modulate == UiPalette.LIGHT_TEXT, "the name goes back to paper white")
 	var rest: float = name.pixel_size
 	view.set_zoom(view.rest_zoom*0.5)
 	await _frames(tree,2)
@@ -388,7 +403,9 @@ func _check_words(tree: SceneTree, view: WorldVoxelView, id: StringName) -> void
 	var words := VoxelLabels.new()
 	var holder := Node3D.new()
 	tree.root.add_child(holder)
-	var plain: Label3D = words.make(holder,"店小二",2.2)
+	var plain := words.make(holder, "店小二", 2.2, VoxelLabels.NAME_SIZE, VoxelLabels.Backing.INK)
+	var sign := words.make(holder, "店小二", 2.2)
+	var sealed := words.make(holder, "店小二", 2.2, VoxelLabels.NAME_SIZE, VoxelLabels.Backing.SEAL)
 	var mark: Label3D = words.make(holder,"!",2.7,60)
 	var small: Label3D = words.make(holder,"鼠",1.0,26)
 	words.advance(1.0,0.01,1440.0)
@@ -400,6 +417,9 @@ func _check_words(tree: SceneTree, view: WorldVoxelView, id: StringName) -> void
 	_check_name_share()
 	# The board fits the words shown: a name's text is its source, drawn translated.
 	var plate: MeshInstance3D = plain.get_node(^"Plate")
+	var sign_size: Vector2 = (sign.get_node(^"Plate").mesh as QuadMesh).size
+	var sealed_size: Vector2 = (sealed.get_node(^"Plate").mesh as QuadMesh).size
+	_check(sign.get_meta(&"backing") == VoxelLabels.Backing.BOARD and is_equal_approx((plate.mesh as QuadMesh).size.y, sign_size.y) and is_equal_approx(sealed_size.y, sign_size.y), "names with and without the seal keep the height of the old sign")
 	var wide: float = (plate.mesh as QuadMesh).size.x
 	var service := LocalizationService.new(LanguageCatalog.load_from().with_language(PseudoLocale.language()),"zh_CN")
 	service.apply(PseudoLocale.CODE)

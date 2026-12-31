@@ -105,6 +105,10 @@ func _check_projection(map: WorldMapController, view: WorldVoxelView, waiter: Wo
 	var world_at := Vector2(40,-50)
 	var projected: Vector2 = view.camera.unproject_position(VoxelMapGeometry.point(world_at))
 	_check(projected.distance_to(map.view_ground*world_at)<0.01,"ground canvas follows intermediate camera angle")
+	# A small error in a projection axis used to move a distant prompt by several pixels.
+	var far := Vector2(5000, 4300)
+	var raised := view.camera.unproject_position(VoxelMapGeometry.point(far, 2.0))
+	_check(raised.distance_to(map.screen_position(far, 2.0 * VoxelMapGeometry.UNIT)) < 0.01, "a distant object's prompt stays with the camera during a turn and zoom")
 	var basis: Transform2D = map.player_body.movement_basis
 	var right: Vector2 = map.view_ground.basis_xform(basis.x)
 	var down: Vector2 = map.view_ground.basis_xform(basis.y)

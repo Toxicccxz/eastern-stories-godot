@@ -35,6 +35,7 @@ const STOOD_ON: float = 32.0
 
 const POSE_BOW: StringName = &"bow"
 const POSE_KNEEL: StringName = &"kneel"
+const CHANNEL_STEAM: float = 0.60
 const POSE_GUARD: StringName = &"guard"
 const POSE_FALL: StringName = &"fall"
 const POSE_REACH: StringName = &"reach"
@@ -189,8 +190,8 @@ func after(cue: SceneCue, subjects: Array[NpcRuntimeState], speaker: NpcRuntimeS
 		return
 	var bound: Bound = _bind(cue, subjects, speaker, room)
 	_prepare(bound)
-	# A group called on to draw is already standing when the line describes it.
-	if summoned and cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act == &"draw" and a.who.is_empty()):
+	# A summoned group acts on the line describing its arrival.
+	if summoned and cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act in [&"draw", &"charge"] and a.who.is_empty()):
 		_with_line(bound, beat)
 	else:
 		_queue(bound, beat)
@@ -256,7 +257,7 @@ func _prepare(bound: Bound) -> void:
 			var body: WorldCharacterBody2D = _body(id)
 			if body == null:
 				continue
-			if action.act == &"emerge":
+			if action.act in [&"emerge", &"charge"]:
 				_unseen[id] = true
 			elif action.act == &"enter":
 				var from: Vector2 = _stand_near(_spot(action.place, bound.room))
@@ -618,6 +619,8 @@ func shivers(id: StringName) -> bool:
 	for run: Run in _runs:
 		if run.id == id and run.act == &"shiver":
 			return true
+		if run.other_id == id and run.act == &"channel" and run.progress() >= CHANNEL_STEAM and run.progress() < 0.73:
+			return true
 		# One hanging off its balance trembles until its feet go.
 		if run.id == id and run.act == &"stumble" and run.progress() >= SceneStage.stumble_times()[0] and run.progress() < SceneStage.stumble_times()[1]:
 			return true
@@ -816,7 +819,10 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			carried = run
 		&"vault":
 			run.from = body.global_position
-		&"chase":
+		&"chase", &"charge":
+			_unseen.erase(id)
+			if run.act == &"charge" and run.spot.is_finite():
+				body.face_toward(run.spot)
 			run.from = body.global_position
 			for earlier: Run in _takes:
 				if earlier.act == run.act:
@@ -895,7 +901,7 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			_held.erase(id)
 		&"startle":
 			_hops[id] = int(_hops.get(id, 0)) + 1
-		&"hand", &"toss", &"embrace":
+		&"hand", &"toss", &"embrace", &"pierce", &"channel":
 			run.other_id = _person(action.place, bound.room)
 			var other: WorldCharacterBody2D = _body(run.other_id)
 			if other == null:
@@ -1025,8 +1031,10 @@ func _end_run(run: Run, at_once: bool) -> void:
 			carried = null
 			suspended_item = &""
 			_unseen[run.id] = true
-		&"kneel":
-			_held[run.id] = POSE_KNEEL
+		&"leap_out":
+			_unseen[run.id] = true
+		&"kneel", &"sit_up":
+			_held[run.id] = run.act
 		&"fall":
 			_held[run.id] = POSE_FALL
 		&"draw":
@@ -1087,8 +1095,8 @@ func _pose(id: StringName) -> Array:
 			match run.act:
 				&"bow":
 					return [POSE_BOW, _bell(t)]
-				&"kneel":
-					return [POSE_KNEEL, smoothstep(0.0, 1.0, t)]
+				&"kneel", &"sit_up":
+					return [run.act, smoothstep(0.0, 1.0, t)]
 				&"fall":
 					return [POSE_FALL, t]
 				&"draw":
