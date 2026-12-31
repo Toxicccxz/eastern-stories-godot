@@ -205,13 +205,17 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	_seconds += delta
-	trail.advance(delta, departure)
+	# A little variation over several strides. The feet and the landscape
+	# still cover exactly the same distance, including across a menu cut.
+	var pace := 1.0 + 0.04 * sin(0.81 * _seconds) + 0.024 * sin(1.37 * _seconds)
+	trail.advance(delta * pace, departure)
 	_pose()
 
 
 func _pose() -> void:
 	var wind := 0.52 + 0.32 * sin(1.43 * _seconds) + 0.16 * sin(2.61 * _seconds)
 	var heading := 0.0
+	var look_ahead := 0.0
 	var x := 0.64
 	var pan := 0.0
 	var eye_y := EYE.y
@@ -219,12 +223,14 @@ func _pose() -> void:
 	match scene:
 		&"market":
 			_market.drift(_seconds, trail.distance)
+			look_ahead = -0.14
 			pan = -0.26
 			eye_y = 2.13
 			fov = 38.0
 		&"lake":
 			_lake.drift(_seconds, trail.distance)
 			heading = Lake.HEADING
+			look_ahead = -2.5 / Lake.RADIUS
 			x = Lake.FOOT_X
 			pan = 0.15 * sin(trail.distance * 0.24)
 			eye_y = 2.51
@@ -235,12 +241,13 @@ func _pose() -> void:
 			_meadow.sway(_seconds, wind, trail)
 			_air.drift(_seconds, wind)
 			heading = trail.heading(0.0)
+			look_ahead = trail.heading(2.5) - heading
 			x = trail.section(0.0).x
 			pan = 0.32 * sin(trail.progress * Trail.FREQUENCY - 0.7)
 	var walker := _heroine if _heroine.visible else _hero
 	walker.rotation.y = heading
 	walker.position = Vector3(x, 0.0, Trail.FOOT_Z)
-	walker.pose(_seconds, wind, trail.distance)
+	walker.pose(_seconds, wind, trail.distance, look_ahead, departure)
 	var lead := smoothstep(0.0, 2.8, departure)
 	var arc := 0.09 * sin(0.47 * _seconds)
 	var lift := 0.052 * sin(0.61 * _seconds)

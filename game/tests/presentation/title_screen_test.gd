@@ -6,6 +6,7 @@ extends RefCounted
 const ShellTests = preload("res://tests/application/application_shell_test.gd")
 const Terrace := preload("res://presentation/title/breeze/terrace.gd")
 const Trail := preload("res://presentation/title/breeze/trail.gd")
+const Traveler := preload("res://presentation/title/breeze/traveler.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/application/application_shell.tscn")
 
 var assertions: int = 0
@@ -34,7 +35,8 @@ func _test_road() -> void:
 	var smooth := true
 	var turned_left := false
 	var turned_right := false
-	for i: int in 2400:
+	# Cover more than three complete bends at the menu's walking pace.
+	for i: int in ceili(4.0 * Trail.LENGTH * 30.0 / Trail.SPEED):
 		var at := trail.progress
 		var centre := trail.section(0.0).x
 		var angle := trail.heading(0.0)
@@ -76,6 +78,54 @@ func _test_data() -> void:
 	var reader := ContentRecordReader.new({"choices": {"NewGameButton": {"weather": "rain", "scene": "atlas"}}, "logo_width_px": 10}, "test", errors)
 	TitleScreenDefinition.from_record(reader)
 	_check(errors.size() == 3, "an unknown weather, an unknown scene and a tiny logo are refused: %s" % [errors])
+
+
+func _test_gait(walker: Traveler) -> void:
+	# Measure the mesh pivots in the traveler's frame, not the pose inputs.
+	# The sole rolls from heel to toe, with both feet down at the exchange.
+	var planted := true
+	var both_down := false
+	var lifted: Array[bool] = [false, false]
+	var heel_start := Vector3.ZERO
+	for frame: int in 100:
+		var distance := frame * (2.0 * Traveler.STEP / 100.0)
+		walker.pose(distance / Trail.SPEED, 0.5, distance)
+		var contacts := 0
+		for i: int in 2:
+			var boot := walker.global_transform.affine_inverse() * walker._boots[i].global_transform
+			var heel := boot * Vector3(0, -Traveler.SOLE, Traveler.HEEL)
+			var toe := boot * Vector3(0, -Traveler.SOLE, Traveler.TOE)
+			var bottom := minf(heel.y, toe.y)
+			planted = planted and bottom >= -0.001
+			if bottom < 0.001:
+				contacts += 1
+			elif bottom > 0.025:
+				lifted[i] = true
+			if i == 0 and frame == 0:
+				heel_start = heel
+			if i == 0 and frame == 15:
+				_check(heel.distance_to(heel_start + Vector3.BACK * distance) < 0.001, "the planted heel travels with the paving despite the weight shift")
+		planted = planted and contacts > 0
+		both_down = both_down or contacts == 2
+	_check(planted and both_down and lifted[0] and lifted[1], "both feet take a turn, share the load and clear the ground without sinking")
+	var time := 11.5 if walker._heroine else 5.0
+	var touch := Vector3.ZERO
+	var last := Vector3.ZERO
+	var smooth := true
+	for i: int in 21:
+		var at := time + i / 60.0
+		walker.pose(at, 0.76, at * Trail.SPEED, -0.17)
+		var hand := walker._wrists[0].global_transform * Vector3(0, -0.05, 0)
+		var local := walker._head.to_local(hand)
+		if i == 0:
+			touch = local
+		else:
+			smooth = smooth and local.distance_to(last) < 0.01
+		last = local
+	if walker._heroine:
+		_check(smooth and last.x < -0.15 and last.z > touch.z + 0.045, "the hand brushes back beside the ear")
+	else:
+		_check(smooth and last.distance_to(Vector3(-0.377, 0.24, -0.055)) < 0.035 and last.distance_to(touch) < 0.025, "the hand follows the brim through a step")
 
 
 func _test_wrap(road: Terrace) -> void:
@@ -305,12 +355,15 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.create_timer(TitleScreen.MENU_UP_SECONDS - 1.6 + 0.9).timeout
 	_check(title.terrace.visible and not title.has_node("Root/TitleSand"), "the title only builds the path")
 	_check(title.terrace._hero.visible and not title.terrace._heroine.visible, "New Game follows the traveler in the hat")
-	_check(title.terrace.departure == 0.0 and title.terrace.trail.distance > start + 4.0, "the traveler advances with no menu input")
-	_check(signpost.visible and signpost.position.z > first.z + 3.0, "the first landmark approaches before any choice")
+	var walked := title.terrace.trail.distance - start
+	_check(title.terrace.departure == 0.0 and walked >= (TitleScreen.MENU_UP_SECONDS + 0.85) * Trail.SPEED, "the traveler advances with no menu input")
+	_check(signpost.visible and signpost.position.z > first.z + 0.7 * walked, "the first landmark approaches before any choice")
 	_check(shell.ambience.title_scene == &"trail" and title.terrace.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the path has wind and never intercepts menu input")
 	_check(title.paper.visible and is_zero_approx(title.logo.lit), "the menu keeps black ink on paper")
 	_check(shell.new_game_button.get_node("Seal").modulate.a > 0.9, "the first option is stamped")
 	var road := title.terrace
+	_test_gait(road._hero)
+	_test_gait(road._heroine)
 	_test_wrap(road)
 	_check(not road._camera.is_physics_interpolated() and not road._hero.is_physics_interpolated(), "camera and feet stay on the same render frame after world play")
 	var distance := road.trail.distance
@@ -325,18 +378,18 @@ func _test_shell(tree: SceneTree) -> void:
 	var pier := road._lake._ring.get_child(6) as Node3D
 	var pier_z := pier.global_position.z
 	await tree.create_timer(0.6).timeout
-	_check(pier.global_position.z > pier_z + 0.85 and shell.ambience.title_scene == &"lake", "the bridge moves past to the sound of water")
+	_check(pier.global_position.z > pier_z + 0.54 * Trail.SPEED and shell.ambience.title_scene == &"lake", "the bridge moves past to the sound of water")
 	_check(title.menu_fx.stroke_reveal(shell.menu_settings_button) < 0.01 and title.menu_fx.stroke_reveal(quit_button) > 0.99, "a quick pass over 设置 onto 退出游戏 leaves one stroke: %.2f, %.2f" % [title.menu_fx.stroke_reveal(shell.menu_settings_button), title.menu_fx.stroke_reveal(quit_button)])
 	shell.menu_settings_button.grab_focus()
 	var stall := road._market._stalls[5]
 	var z := stall.position.z
 	await tree.create_timer(0.4).timeout
-	_check(road._market.visible and stall.visible and stall.position.z > z + 0.5, "the stalls keep moving down the street")
-	_check(road.visible and shell.ambience.title_scene == &"market" and road.trail.distance > distance + 1.5, "a single stride carries across the cuts")
+	_check(road._market.visible and stall.visible and stall.position.z > z + 0.38 * Trail.SPEED, "the stalls keep moving down the street")
+	_check(road.visible and shell.ambience.title_scene == &"market" and road.trail.distance > distance + 0.96 * Trail.SPEED, "a single stride carries across the cuts")
 	_check(shell.request_settings_from_main_menu() and title.visible, "设置 opens over the title")
 	distance = road.trail.distance
 	await tree.create_timer(0.4).timeout
-	_check(road.trail.distance > distance + 0.5 and road._heroine.visible, "Settings keeps its moving background")
+	_check(road.trail.distance > distance + 0.38 * Trail.SPEED and road._heroine.visible, "Settings keeps its moving background")
 	shell.cancel_settings()
 	await tree.process_frame
 	shell.new_game_button.grab_focus()

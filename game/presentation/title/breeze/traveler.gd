@@ -4,18 +4,26 @@ extends Node3D
 ## enough to pick out the wicker, the seams of the coat and the sword fittings.
 const Shapes := preload("res://presentation/voxel/props/voxel_shapes.gd")
 const SCARF := preload("res://presentation/title/breeze/traveler_scarf.gdshader")
-const HIP := 0.833
+const HIP := 0.840
 const SHIN := 0.375
-const STEP := 0.64
+const STEP := 0.60
+const ARM := 0.246
+const SOLE := 0.10
+const TOE := -0.161
+const HEEL := 0.085
 
 var _heroine: bool
 var _hips := Node3D.new()
 var _body := Node3D.new()
 var _head := Node3D.new()
 var _hair := Node3D.new()
+var _locks := Node3D.new()
 var _coat := Node3D.new()
+var _folds: Array[Node3D] = []
 var _sword := Node3D.new()
 var _arms: Array[Node3D] = []
+var _elbows: Array[Node3D] = []
+var _wrists: Array[Node3D] = []
 var _legs: Array[Node3D] = []
 var _knees: Array[Node3D] = []
 var _boots: Array[Node3D] = []
@@ -31,6 +39,11 @@ func _init(heroine: bool = false) -> void:
 	_body.add_child(_head)
 	_body.add_child(_sword)
 	_head.add_child(_hair)
+	_hair.add_child(_locks)
+	for i: int in 7:
+		var panel := Node3D.new()
+		_coat.add_child(panel)
+		_folds.append(panel)
 	if _heroine:
 		_short_coat(s)
 	else:
@@ -71,9 +84,9 @@ func _dress(s: Shapes) -> void:
 		var z := 0.146 - a * a * 0.042 + (i % 2) * 0.008
 		var panel: String = ["233247", "29394f", "1b2638"][i % 3]
 		var hem := 0.06 * a + 0.013 * (i % 2)
-		s.tilted_box(_coat, Vector3(edge * 0.185, -0.23, z), Vector3(0.088, 0.57 - hem, 0.07), "376765" if i % 2 else "427777", fold)
-		s.tilted_box(_coat, Vector3(edge * 0.18, -0.159, z + 0.031), Vector3(0.077, 0.45 - hem, 0.049), panel, fold)
-		s.tilted_box(_coat, Vector3(edge * 0.202, -0.377 + hem * 0.5, z + 0.058), Vector3(0.076, 0.025, 0.024), "172433", fold)
+		s.tilted_box(_folds[i], Vector3(edge * 0.185, -0.23, z), Vector3(0.088, 0.57 - hem, 0.07), "376765" if i % 2 else "427777", fold)
+		s.tilted_box(_folds[i], Vector3(edge * 0.18, -0.159, z + 0.031), Vector3(0.077, 0.45 - hem, 0.049), panel, fold)
+		s.tilted_box(_folds[i], Vector3(edge * 0.202, -0.377 + hem * 0.5, z + 0.058), Vector3(0.076, 0.025, 0.024), "172433", fold)
 	s.tilted_box(_coat, Vector3(0.234, -0.208, 0.068), Vector3(0.068, 0.554, 0.118), "1e3145", Vector3(-0.16, 0.18, 0.38))
 	# Wrap with a darker return and a knot just off the right shoulder.
 	s.box(_body, Vector3(0, 0.434, 0), Vector3(0.313, 0.112, 0.311), "8e241d")
@@ -96,8 +109,8 @@ func _short_coat(s: Shapes) -> void:
 		var fold := Vector3(-0.1, edge * 0.49, edge * 0.17)
 		var panel: String = ["dcebf1", "e7f8fe", "c6d7e9"][i % 3]
 		var at := Vector3(edge * 0.177, -0.06, 0.142 - edge * edge * 0.032)
-		s.tilted_box(_coat, at, Vector3(0.074, 0.258, 0.067), panel, fold)
-		s.tilted_box(_coat, at + Vector3(0.02 * edge, -0.11, 0.045), Vector3(0.073, 0.014, 0.014), "849ab8", fold)
+		s.tilted_box(_folds[i], at, Vector3(0.074, 0.258, 0.067), panel, fold)
+		s.tilted_box(_folds[i], at + Vector3(0.02 * edge, -0.11, 0.045), Vector3(0.073, 0.014, 0.014), "849ab8", fold)
 	s.box(_body, Vector3(0, 0.108, 0), Vector3(0.34, 0.097, 0.284), "252738")
 	s.tilted_box(_body, Vector3(0, 0.112, 0), Vector3(0.351, 0.05, 0.294), "434567", Vector3(0, 0, 0.087))
 	s.tilted_box(_body, Vector3(-0.117, 0.105, 0.156), Vector3(0.061, 0.066, 0.036), "272a43", Vector3(0, 0, -0.52))
@@ -175,6 +188,7 @@ func _ponytail(s: Shapes) -> void:
 	s.tilted_box(_head, _hair.position, Vector3(0.163, 0.061, 0.134), "aa2120", Vector3(-0.31, 0, 0.07))
 	s.box(_head, _hair.position + Vector3(0.082, 0, 0.021), Vector3(0.053, 0.061, 0.07), "e34a2e")
 	s.tilted_box(_hair, Vector3(0, 0.064, 0.05), Vector3(0.148, 0.112, 0.165), "201e27", Vector3(-0.23, 0, 0))
+	_locks.position = Vector3(0, 0.014, 0.202)
 	# Stagger the locks both in depth and length so they fan out below the tie.
 	for i: int in 5:
 		var edge := float(i - 2) * 0.5
@@ -182,7 +196,7 @@ func _ponytail(s: Shapes) -> void:
 		var length := 0.44 - edge * edge * 0.11 + (i % 2) * 0.041
 		var x := edge * 0.035
 		s.tilted_box(_hair, Vector3(x, 0.019, 0.125), Vector3(0.039, 0.122, 0.15), tint, Vector3(0.63, 0, 0))
-		s.tilted_box(_hair, Vector3(x, 0.014 - length * 0.5, 0.202 - edge * edge * 0.029), Vector3(0.041, length, 0.071), tint, Vector3(-0.19, 0, edge * 0.078))
+		s.tilted_box(_locks, Vector3(x, -length * 0.5, -edge * edge * 0.029), Vector3(0.041, length, 0.071), tint, Vector3(-0.19, 0, edge * 0.078))
 
 
 func _draw_sword(s: Shapes) -> void:
@@ -201,29 +215,38 @@ func _draw_sword(s: Shapes) -> void:
 
 func _draw_arm(s: Shapes, side: float) -> void:
 	var arm := Node3D.new()
+	var elbow := Node3D.new()
+	var wrist := Node3D.new()
 	_arms.append(arm)
+	_elbows.append(elbow)
+	_wrists.append(wrist)
 	_body.add_child(arm)
-	arm.position = Vector3(side * 0.183, 0.342, 0)
+	arm.position = Vector3(side * (0.167 if _heroine else 0.182), 0.342, 0)
+	arm.add_child(elbow)
+	elbow.position.y = -ARM
+	elbow.add_child(wrist)
+	wrist.position.y = -ARM + 0.05
+	var skin := "efbd9f" if _heroine else "c87954"
+	s.box(wrist, Vector3(0, -0.043, 0), Vector3(0.071, 0.106, 0.092), skin)
+	s.box(wrist, Vector3(-0.034 * side, -0.035, -0.039), Vector3(0.031, 0.052, 0.04), "f5d4c0" if _heroine else "eba771")
 	if _heroine:
-		s.box(arm, Vector3(0, -0.243, 0), Vector3(0.081, 0.447, 0.112), "efbd9f")
-		s.box(arm, Vector3(-0.037 * side, -0.407, -0.044), Vector3(0.03, 0.051, 0.04), "f5d4c0")
+		s.box(arm, Vector3(0, -0.155, 0), Vector3(0.081, 0.222, 0.112), skin)
 		s.box(arm, Vector3(0, -0.07, 0), Vector3(0.113, 0.218, 0.165), "e7f8fe")
 		s.box(arm, Vector3(0, -0.159, 0), Vector3(0.131, 0.045, 0.179), "b0c4d4")
-		s.box(arm, Vector3(0, -0.309, 0), Vector3(0.097, 0.155, 0.137), "2b2735")
+		s.box(elbow, Vector3(0, -0.085, 0), Vector3(0.097, 0.202, 0.13), "2b2735")
 		for i: int in 3:
-			s.tilted_box(arm, Vector3(0, -0.255 - 0.053 * i, 0), Vector3(0.106, 0.021, 0.143), "48465c", Vector3(0, 0, side * 0.14))
+			s.tilted_box(elbow, Vector3(0, -0.02 - 0.07 * i, 0), Vector3(0.106, 0.021, 0.138), "48465c", Vector3(0, 0, side * 0.14))
+		s.box(elbow, Vector3(0, -0.19, 0), Vector3(0.092, 0.03, 0.116), skin)
 		return
 	s.box(arm, Vector3(0, -0.113, 0), Vector3(0.119, 0.282, 0.171), "2d4c60")
 	s.tilted_box(arm, Vector3(0.016 * side, -0.003, 0), Vector3(0.109, 0.064, 0.181), "35536a", Vector3(0.0, 0, -side * 0.25))
 	if side < 0:
 		s.box(arm, Vector3(-0.058, -0.089, 0.066), Vector3(0.015, 0.159, 0.041), "85a8ab")
 	s.box(arm, Vector3(0, -0.181, 0.069), Vector3(0.117, 0.137, 0.053), "243e52")
-	s.box(arm, Vector3(0, -0.229, 0), Vector3(0.142, 0.074, 0.201), "172739")
-	s.box(arm, Vector3(0, -0.251, 0), Vector3(0.14, 0.037, 0.203), "30505a")
-	s.box(arm, Vector3(0, -0.322, 0), Vector3(0.093, 0.123, 0.127), "d0cfb1" if side < 0 else "233b47")
-	s.box(arm, Vector3(0, -0.369, 0), Vector3(0.1, 0.022, 0.132), "413128")
-	s.box(arm, Vector3(0, -0.425, -0.012), Vector3(0.07, 0.094, 0.103), "c87954")
-	s.box(arm, Vector3(-0.034 * side, -0.413, -0.051), Vector3(0.035, 0.05, 0.041), "eba771")
+	s.box(arm, Vector3(0, -0.221, 0), Vector3(0.142, 0.074, 0.201), "172739")
+	s.box(arm, Vector3(0, -0.243, 0), Vector3(0.14, 0.037, 0.203), "30505a")
+	s.box(elbow, Vector3(0, -0.086, 0), Vector3(0.098, 0.203, 0.128), "d0cfb1" if side < 0 else "233b47")
+	s.box(elbow, Vector3(0, -0.178, 0), Vector3(0.104, 0.028, 0.133), "413128")
 
 
 func _draw_leg(s: Shapes, side: float) -> void:
@@ -234,14 +257,11 @@ func _draw_leg(s: Shapes, side: float) -> void:
 	_knees.append(knee)
 	_boots.append(boot)
 	_hips.add_child(thigh)
-	thigh.position.x = side * 0.125
+	thigh.position.x = side * 0.097
 	thigh.add_child(knee)
 	knee.position.y = -SHIN
 	knee.add_child(boot)
 	boot.position.y = -SHIN
-	# Turn the toes out about the sole's normal, after cancelling the shin's pitch.
-	boot.rotation_order = EULER_ORDER_XYZ
-	boot.rotation.y = -side * 0.09
 	s.box(thigh, Vector3(0, -0.194, 0), Vector3(0.139, 0.417, 0.18), "3f4063" if _heroine else "172339")
 	s.box(knee, Vector3(0, -0.084, 0), Vector3(0.158, 0.205, 0.176), "373958" if _heroine else "202c40")
 	s.tilted_box(knee, Vector3(0, -0.124, 0.006), Vector3(0.174, 0.069, 0.198), "192233", Vector3(0.08, 0.06, -side * 0.139))
@@ -253,44 +273,112 @@ func _draw_leg(s: Shapes, side: float) -> void:
 	s.box(boot, Vector3(0, -0.084, -0.038), Vector3(0.138, 0.032, 0.246), "1b181a")
 
 
-## The trail and the feet share a distance in metres. One full gait cycle
-## takes two steps, regardless of the camera or the speed of travel.
-func pose(seconds: float, gust: float, stride: float) -> void:
+## Distance sets the phase, including across a cut to the other traveler.
+## Breathing, looking around and reaching up follow their own slower clocks.
+func pose(seconds: float, gust: float, stride: float, look_ahead: float = 0.0, departure: float = 0.0) -> void:
+	var phase := fposmod(stride, 2.0 * STEP) * PI / STEP
+	var breath := sin(1.47 * seconds) + 0.22 * sin(2.21 * seconds)
+	var weight := cos(phase - 0.18)
+	var drop := sin(phase - 0.235)
+	var rising := -sin(2.0 * (phase - 0.235))
+	# Load the supporting hip after heel strike. The shoulders turn the
+	# other way while the supporting boot stays fixed to the road.
+	_hips.position = Vector3(-0.032 * weight, HIP - 0.041 * drop * drop, 0)
+	_hips.rotation = Vector3(0, 0.114 * sin(phase - 0.08), -0.043 * weight)
+	var leaving := smoothstep(0.0, 0.92, departure)
+	var time := fposmod(seconds - (6.5 if _heroine else 0.0), 29.0)
+	var reach := smoothstep(3.62, 4.68, time) * (1.0 - smoothstep(5.58, 6.75, time)) * (1.0 - leaving)
+	var brush := smoothstep(4.55, 5.78, time)
+	var glance := smoothstep(3.25, 4.69, time) * (1.0 - smoothstep(6.1, 7.68, time)) * (1.0 - leaving)
+	var gaze := look_ahead * 0.68 + sin(0.61 * seconds) * 0.062
+	gaze += (-0.35 if _heroine else 0.21) * glance
+	_body.position.y = 0.006 * breath
+	_body.rotation = Vector3(
+		-0.049 + 0.013 * breath - 0.048 * leaving + 0.012 * rising,
+		-0.207 * sin(phase - 0.21) + 0.30 * gaze,
+		0.064 * weight - 0.043 * reach)
+	# Stabilize the gaze independently of the shoulders and dip the
+	# brim into the wind. The left hand follows the actual head pose.
+	var tilt := (0.096 if _heroine else -0.108) * glance
+	var chest := _hips.basis * _body.basis
+	_head.basis = chest.transposed() * Basis.from_euler(Vector3(
+		tilt + 0.016 * breath - 0.012 * drop, gaze, 0.016 * weight - 0.09 * glance))
+	for i: int in 2:
+		_stride(i, fposmod(phase / TAU + 0.25 + 0.5 * i, 1.0))
+		_sleeve(i, phase, breath, reach, brush)
+	_follow_through(seconds, phase, gust, rising)
+
+
+## Roll over the heel and then the toe. During the planted part of the
+## step the pivot travels at exactly the speed of the ground. Solve the
+## knee in pelvis space, compensating for the sideways shift and twist.
+func _stride(i: int, t: float) -> void:
+	var side := 2.0 * i - 1.0
+	var airborne := clampf((t - 0.58) / 0.42, 0.0, 1.0)
+	var arc := sin(PI * airborne)
+	var pitch := 0.16 * (1.0 - smoothstep(0.0, 0.115, t)) - 0.57 * smoothstep(0.438, 0.667, t)
+	pitch += 0.73 * smoothstep(0.647, 0.97, t)
+	var toe_out := Basis(Vector3.UP, -side * 0.085)
+	var sole := toe_out * Basis(Vector3.RIGHT, pitch)
+	var pivot := lerpf(HEEL, TOE, smoothstep(0.14, 0.36, t) - smoothstep(0.71, 0.90, t))
+	var z := STEP * (2.0 * t - 0.5 - 2.0 * smoothstep(0.0, 1.0, airborne))
+	var ankle := Vector3(side * (0.084 + 0.022 * arc * arc), 0.057 * arc * arc, z)
+	ankle += toe_out * Vector3(0, 0, pivot) - sole * Vector3(0, -SOLE, pivot)
+	var leg := _legs[i]
+	var to_hip := leg.position - _hips.transform.affine_inverse() * ankle
+	var up := to_hip.normalized()
+	var axis := Vector3(side * 0.085, 0, -1).cross(up).normalized()
+	var bend := acos(clampf(to_hip.length() / (2.0 * SHIN), 0.0, 1.0))
+	leg.basis = Basis(axis, up, axis.cross(up)) * Basis(Vector3.RIGHT, bend)
+	_knees[i].rotation.x = -2.0 * bend
+	_boots[i].basis = (_hips.basis * leg.basis * _knees[i].basis).transposed() * sole
+
+
+func _sleeve(i: int, phase: float, breath: float, reach: float, brush: float) -> void:
+	var side := 2.0 * i - 1.0
+	var follow := -side * sin(phase - 0.18)
+	var swing := 0.28 if _heroine else 0.34
+	var arm := _arms[i]
+	var elbow := _elbows[i]
+	var wrist := _wrists[i]
+	arm.basis = Basis.from_euler(Vector3(-0.145 + swing * follow, 0, side * (0.266 + 0.018 * breath - 0.045 * follow)))
+	elbow.basis = Basis.from_euler(Vector3(0.33 - 0.088 * side * sin(phase - 0.56), 0, -side * 0.138))
+	wrist.rotation = Vector3(-0.08 * side * sin(phase - 0.81), side * 0.18, 0.04 * side)
+	if i != 0 or reach <= 0.0:
+		return
+	# Settle the hand against the brim or brush the hair by the ear.
+	# The elbow leads on the way up and unfolds on the way down.
+	var touch := Vector3(-0.373, 0.231, -0.081 + 0.05 * brush)
+	if _heroine:
+		touch = Vector3(-0.183, 0.151 - 0.051 * brush, -0.037 + 0.185 * brush)
+	var target := _head.transform * touch - arm.position
+	var up := -target.normalized()
+	var axis := up.cross(Vector3.BACK).normalized()
+	var bend := acos(clampf(target.length() / (2.0 * ARM), 0.0, 1.0))
+	var swivel := 0.84 if _heroine else 0.36
+	var raised := Basis(axis, up, axis.cross(up)) * Basis(Vector3.UP, swivel) * Basis(Vector3.BACK, bend)
+	var passing := sin(PI * reach)
+	arm.basis = Basis(Vector3.UP, -0.62 * passing) * arm.basis.slerp(raised, reach)
+	elbow.basis = elbow.basis.slerp(Basis(Vector3.BACK, -2.0 * bend), reach)
+	elbow.rotate_object_local(Vector3.BACK, -0.94 * passing)
+	wrist.rotation = wrist.rotation.lerp(Vector3(0.16 * passing, -0.4, 0.25 * passing), reach)
+
+
+func _follow_through(seconds: float, phase: float, gust: float, rising: float) -> void:
+	var wind := 0.64 * gust + 0.36 * (0.5 + 0.5 * sin(0.79 * seconds - 1.58))
+	var sway := sin(phase - 0.81)
 	for mat: ShaderMaterial in _tails:
 		mat.set_shader_parameter("seconds", seconds)
-		mat.set_shader_parameter("gust", gust)
-	var breath := sin(seconds * 1.94)
-	var steps := fposmod(stride, STEP * 2.0) / STEP
-	var phase := steps * PI
-	var swing := sin(phase)
-	var weight := cos(phase)
-	var follow := sin(phase - 0.48)
-	# Settle onto each foot and carry the shoulders over the planted leg.
-	_hips.position.y = HIP - 0.064 * swing * swing
-	_body.position = Vector3(-0.017 * weight, breath * 0.006, 0)
-	_body.rotation = Vector3(-0.104 + 0.016 * sin(phase * 2.0), -0.118 * swing, 0.032 * weight)
-	_head.rotation = Vector3(0.078 + 0.018 * breath, 0.08 * swing + 0.09 * sin(0.56 * seconds), -0.022 * weight)
-	_hair.rotation.z = 0.05 + gust * 0.15 + 0.05 * follow
+		mat.set_shader_parameter("gust", wind)
+		mat.set_shader_parameter("motion", rising)
+	_hair.rotation.z = 0.04 + 0.14 * wind + 0.047 * sway
 	if _heroine:
-		_hair.rotation.x = -0.07 + 0.064 * sin(phase * 2.0 - 0.68)
-		_hair.rotation.z += 0.14 * gust + 0.11 * follow
-	_coat.rotation = Vector3(-0.18 - 0.094 * follow * follow, 0.10 * follow, 0.035 * gust + 0.038 * swing)
-	_sword.rotation.z = 0.752 + 0.057 * follow + 0.009 * breath
-	for i: int in 2:
-		var side := 2.0 * i - 1.0
-		var cycle := fposmod(steps + 0.5 + i, 2.0)
-		# Through stance, follow the ground exactly. Recover over the second
-		# half with matching velocity at both ends and the heel lifting first.
-		var recovery := maxf(0.0, cycle - 1.0)
-		var foot_z := STEP * (cycle - 0.5 - 2.0 * smoothstep(0.0, 1.0, recovery))
-		var arc := sin(PI * recovery)
-		var roll := cos(PI * recovery)
-		var lift := 0.168 * arc * (1.0 + 0.45 * roll)
-		var pitch := arc * (-0.23 - 0.59 * roll)
-		var down := _hips.position.y - 0.1 - lift
-		var bend := acos(clampf(Vector2(foot_z, down).length() / (2.0 * SHIN), 0.0, 1.0))
-		var reach := atan2(-foot_z, down)
-		_legs[i].rotation.x = reach + bend
-		_knees[i].rotation.x = -2.0 * bend
-		_boots[i].rotation.x = bend - reach + pitch
-		_arms[i].rotation = Vector3(-side * swing * 0.53 + 0.16, 0, side * (0.21 + breath * 0.014))
+		_hair.rotation.x = -0.068 + 0.052 * sin(2.0 * phase - 1.18)
+		_locks.rotation = Vector3(-0.08 * wind + 0.083 * sin(2.0 * phase - 1.91), 0, 0.16 * wind + 0.15 * sin(phase - 1.32))
+	_coat.rotation = Vector3(-0.155 - 0.08 * wind - 0.037 * sway * sway, -0.06 * sin(phase - 0.5), 0.08 * wind + 0.04 * sway)
+	for i: int in _folds.size():
+		var side := (i - 3.0) / 3.0
+		var ripple := sin(3.17 * seconds - 1.32 * side)
+		_folds[i].rotation.x = 0.085 * side * sway + 0.045 * ripple * wind
+		_folds[i].rotation.z = 0.035 * ripple * wind
+	_sword.rotation = Vector3(0.027 * sway, 0.06 * sin(phase - 0.68), 0.752 + 0.061 * sin(phase - 0.88) + 0.015 * rising)

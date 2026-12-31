@@ -3,7 +3,7 @@ extends RefCounted
 ## Keep the camera close to the origin. Each post, plant and stone has a
 ## permanent address along the trail. Only the stretch in view needs drawing.
 const LENGTH := 32.0
-const SPEED := 1.63
+const SPEED := 1.08
 const FOOT_Z := -8.25
 const START := -6.0
 const SPACING := 0.375
