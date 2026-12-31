@@ -1839,6 +1839,8 @@ func _check_cue(cue: SceneCue, at: String, teller: NpcDefinition, room_map: Stri
 			_errors.append("%s.do.who: unknown NPC '%s'" % [at, action.who])
 		if not action.item.is_empty() and not _items.has(action.item):
 			_errors.append("%s.do.item: unknown item '%s'" % [at, action.item])
+		if not action.counterpart.is_empty() and not _items.has(action.counterpart):
+			_errors.append("%s.do.copy: unknown item '%s'" % [at, action.counterpart])
 		if not action.look.is_empty() and not SceneStage.looks_of(String(action.act)).has(String(action.look)):
 			_errors.append("%s.do.as: '%s' is no %s look of scene_stage.json (%s)" % [at, action.look, action.act, ", ".join(SceneStage.looks_of(String(action.act)))])
 	var maps: Dictionary[StringName, bool] = {}

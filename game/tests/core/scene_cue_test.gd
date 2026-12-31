@@ -28,6 +28,8 @@ func _check_words() -> void:
 			record[rule["place"]] = "player"
 		if bool(rule.get("item", false)):
 			record["item"] = "t:thing"
+		if SceneCue.WORDS[word].has("copy"):
+			record["copy"] = "t:copy"
 		if bool(rule.get("prop", false)):
 			record["as"] = "bowl"
 		var kind: String = String((rule["on"] as Array)[0]) if rule.has("on") else "line"
@@ -36,7 +38,7 @@ func _check_words() -> void:
 		_check(errors.is_empty() and cue != null and cue.actions.size() == 1 and cue.actions[0].act == word, "'%s' reads: %s" % [word, errors])
 		if cue != null and rule.has("place"):
 			_check(cue.actions[0].place == &"player" and cue.places().size() == 1, "'%s' keeps its place under %s" % [word, rule["place"]])
-	_check(SceneCue.WORDS.size() == 37, "the list of words: %d" % SceneCue.WORDS.size())
+	_check(SceneCue.WORDS.size() == 43, "the list of words: %d" % SceneCue.WORDS.size())
 	# Alone, as a list, with who.
 	var errors: Array[String] = []
 	var alone: SceneCue = _read({"do": "kneel"}, "line", errors)
@@ -58,6 +60,8 @@ func _check_wrong() -> void:
 	_check(_problems({"do": {"act": "charge", "from": "door"}}, "line")[0].contains("summon"), "only a summoned group rides in")
 	_check(_problems({"do": {"act": "face"}}, "line")[0].contains("toward: is required"), "face needs its place: %s" % [_problems({"do": {"act": "face"}}, "line")])
 	_check(_problems({"do": {"act": "toss", "to": "player"}}, "line")[0].contains("item: is required"), "a toss needs its thing")
+	_check(_problems({"do": {"act": "unroll", "item": "a", "to": "player"}}, "line")[0].contains("copy: is required"), "a comparison requires both documents")
+	_check(_problems({"do": {"act": "unroll", "item": "a", "copy": "a", "to": "player"}}, "line")[0].contains("must differ"), "a document cannot stand for both versions")
 	_check(_problems({"do": {"act": "kneel", "toward": "player"}}, "line")[0].contains("toward: unknown field"), "kneel takes no place")
 	_check(_problems({"do": {"act": "face", "toward": "player", "stay": true}}, "line")[0].contains("stay: unknown field"), "only a walk stays")
 	_check(_problems({"do": {"who": "player", "act": "fall"}}, "line")[0].contains("the player's figure does not 'fall'"), "the player's figure does only its own words")
@@ -67,6 +71,8 @@ func _check_wrong() -> void:
 			record[SceneCue.WORDS[word]["place"]] = "t.point"
 		if SceneCue.WORDS[word].has("item"):
 			record["item"] = "t:thing"
+		if SceneCue.WORDS[word].has("copy"):
+			record["copy"] = "t:copy"
 		_check(_problems({"do": record}, "line").is_empty(), "the player may '%s'" % word)
 	_check(_problems({"do": []}, "line")[0].contains("names at least one action"), "an empty list is no cue")
 	_check(_problems({"fx": ""}, "line")[0].contains("names a scene"), "an empty fx is none")
@@ -134,6 +140,8 @@ func _check_names() -> void:
 	_check(builder.cue_problems("t", _read({"do": {"act": "face", "toward": "native.npc.nobody"}}, "line", errors), teller) == ["t.do.toward: 'native.npc.nobody' is not the player, an NPC, a door, a spawn point or a landmark"], "a place that is nothing: %s" % [builder.cue_problems("t", _read({"do": {"act": "face", "toward": "native.npc.nobody"}}, "line", errors), teller)])
 	_check(builder.cue_problems("t", _read({"do": {"who": "native.npc.nobody", "act": "bow"}}, "line", errors), teller) == ["t.do.who: unknown NPC 'native.npc.nobody'"], "someone who is nobody")
 	_check(builder.cue_problems("t", _read({"do": {"act": "hand", "item": "t:nothing", "to": "player"}}, "line", errors), teller) == ["t.do.item: unknown item 't:nothing'"], "a thing that is nothing")
+	var compare := _read({"do": {"act": "unroll", "item": "native:imperial/original_decree", "copy": "t:missing", "to": "player"}}, "line", errors)
+	_check(builder.cue_problems("t", compare, teller) == ["t.do.copy: unknown item 't:missing'"], "both documents must exist")
 	_check(builder.cue_problems("t", _read({"do": {"act": "toss", "item": "native:niling/cell_key", "to": "niling.master.door"}}, "line", errors), teller) == ["t.do.to: 'niling.master.door' is a door, not someone"], "a thing is handed to someone, not to a door")
 	_check(builder.cue_problems("t", _read({"shot": {"two": "niling.altar.shade.1"}}, "line", errors), teller) == ["t.shot.two: 'niling.altar.shade.1' is a spawn point, not someone"], "two frames two people")
 	_check(builder.cue_problems("t", _read({"fx": "no_such_scene"}, "line", errors), teller) == ["t.fx: 'no_such_scene' is no scene of story_fx.json"], "a 主线场面 that is none")

@@ -24,6 +24,9 @@ extends RefCounted
 ## - sit_up: one lying on a mat sits up for the rest of the scene.
 ## - embrace {to, as?}: gather someone close, optionally touch a cheek, then let go.
 ## - fumble {as}: lose one's grip on a small prop. brandish {item}: raise an item before a toss.
+## - cart_in / cart_out {toward, as?}: lead a cart with a second escort.
+## - stay_block: hold the block back. seal_letter {as?}: write, fold, press the seal.
+## - set_table: set up for a presentation. unroll {item, copy, to, as?}: open two documents side by side before someone.
 ## - leap_out {to}: spring out of sight above a place. charge {from}: rush in as a group.
 ## - pierce {toward}: run a sword through a person from behind. channel {toward}: tend a wound.
 ## - hand / toss {item, to}: a small thing goes from its hand to another's — straight, or in an arc.
@@ -82,6 +85,12 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"channel": {"place": "toward", "needs": true, "person": true},
 	&"fumble": {"prop": true},
 	&"brandish": {"item": true},
+	&"cart_in": {"place": "toward", "needs": true, "person": true, "as": true},
+	&"cart_out": {"place": "toward", "needs": true, "person": true},
+	&"stay_block": {},
+	&"seal_letter": {"as": true},
+	&"set_table": {},
+	&"unroll": {"place": "to", "needs": true, "person": true, "item": true, "copy": true, "as": true},
 	&"leap_out": {"place": "to", "needs": true},
 	&"charge": {"place": "from", "needs": true, "on": ["summon"]},
 	&"conceal": {},
@@ -104,7 +113,7 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"emerge": {"on": ["summon", "comes"], "as": true},
 }
 ## What the player's own figure may be told to do.
-const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push", &"slash", &"thrust", &"pierce", &"hand"]
+const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push", &"slash", &"thrust", &"pierce", &"hand", &"unroll"]
 ## The words after which the one who leaves is gone (a `leave` step waits for them).
 const LEAVING: Array[StringName] = [&"exit", &"dissolve", &"chase"]
 const FRAMES: Array[StringName] = [&"near", &"wide", &"two", &"look"]
@@ -129,6 +138,7 @@ class Action:
 	var place: StringName = &""
 	## hand / toss: the thing.
 	var item: StringName = &""
+	var counterpart: StringName = &""
 	var stay: bool = false
 	var hold: bool = false
 	## Which of the word's `looks` in scene_stage.json (&"": the plain one).
@@ -254,6 +264,10 @@ static func _action(reader: ContentRecordReader, kind: String) -> Action:
 		action.place = StringName(reader.required_text(key) if bool(rule.get("needs", false)) else reader.text(key))
 	if bool(rule.get("item", false)):
 		action.item = StringName(reader.required_text("item"))
+	if bool(rule.get("copy", false)):
+		action.counterpart = StringName(reader.required_text("copy"))
+		if not action.counterpart.is_empty() and action.counterpart == action.item:
+			reader.fail("copy", "must differ from item")
 	if bool(rule.get("stay", false)):
 		action.stay = reader.boolean("stay", false)
 	if bool(rule.get("hold", false)):

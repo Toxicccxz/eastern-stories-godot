@@ -13,11 +13,16 @@ const CORD := "d4a467"
 const BED := Vector3(-1.03, 0, 0.11)
 var s: Shapes
 var frame: Node3D
+var team: Livestock
+var wheels: Array[Node3D] = []
+var folds: Array[Node3D] = []
+var _travelling: bool = false
 
 
-func build(shapes: Shapes, root: Node3D, data: Dictionary, w: float, d: float, air: VoxelAmbience) -> void:
+func build(shapes: Shapes, root: Node3D, data: Dictionary, w: float, d: float, air: VoxelAmbience, travelling: bool = false) -> void:
 	s = shapes
 	frame = root
+	_travelling = travelling
 	frame.scale *= minf(w / 4.0, d / 2.5)
 	_chassis()
 	_cover(Color(String(data.get("cloth", "50484a"))))
@@ -56,17 +61,26 @@ func _chassis() -> void:
 
 
 func _wheel(hub: Vector3, side: int) -> void:
+	var part := frame
+	if _travelling:
+		part = Node3D.new()
+		part.name = "Wheel%d" % wheels.size()
+		frame.add_child(part)
+		wheels.append(part)
+		s.compact[part] = true
+		part.position = hub
+		hub = Vector3.ZERO
 	for i: int in 16:
 		var a := TAU * i / 16
 		var axis := Vector3(cos(a), sin(a), 0)
 		var angle := Vector3(0, 0, a)
-		s.tilted_box(frame, hub + axis * 0.482, Vector3(0.116, 0.21, 0.101), "9a4f2e", angle)
-		s.tilted_box(frame, hub + axis * 0.541, Vector3(0.036, 0.222, 0.116), IRON, angle)
+		s.tilted_box(part, hub + axis * 0.482, Vector3(0.116, 0.21, 0.101), "9a4f2e", angle)
+		s.tilted_box(part, hub + axis * 0.541, Vector3(0.036, 0.222, 0.116), IRON, angle)
 		if i % 2 == 0:
-			s.tilted_box(frame, hub + axis * 0.235, Vector3(0.437, 0.051, 0.061), "693321", angle)
-			s.box(frame, hub + axis * 0.482, Vector3(0.042, 0.042, 0.124), BRASS)
-	s.box(frame, hub, Vector3(0.186, 0.186, 0.258), IRON)
-	s.box(frame, hub + Vector3(0, 0, side * 0.141), Vector3(0.115, 0.115, 0.086), BRASS)
+			s.tilted_box(part, hub + axis * 0.235, Vector3(0.437, 0.051, 0.061), "693321", angle)
+			s.box(part, hub + axis * 0.482, Vector3(0.042, 0.042, 0.124), BRASS)
+	s.box(part, hub, Vector3(0.186, 0.186, 0.258), IRON)
+	s.box(part, hub + Vector3(0, 0, side * 0.141), Vector3(0.115, 0.115, 0.086), BRASS)
 
 
 ## The oilcloth spans three hoops and sags between them. A pair of ropes
@@ -79,6 +93,13 @@ func _cover(cloth: Color) -> void:
 		var x := (strip - 5) * 0.168
 		var fold: float = FOLDS[strip]
 		var tied := strip == 2 or strip == 8
+		var part := frame
+		if _travelling and strip > 2 and strip < 8:
+			part = Node3D.new()
+			part.name = "Fold%d" % strip
+			frame.add_child(part)
+			folds.append(part)
+			s.compact[part] = true
 		var hem := 1.012 + 0.062 * sin(strip * 2.34)
 		var bottom := hem
 		for j: int in WIDTHS.size():
@@ -86,7 +107,7 @@ func _cover(cloth: Color) -> void:
 			var width: float = WIDTHS[j] + (fold * 0.41 if j < 3 else 0.0)
 			var centre := BED + Vector3(x, (bottom + top) * 0.5, 0)
 			var tint := cloth.lightened(maxf(0, fold + j * 0.013)).darkened(maxf(0, -fold * 1.6))
-			s.box(frame, centre, Vector3(0.168, top - bottom, width * 2), tint.to_html(false))
+			s.box(part, centre, Vector3(0.168, top - bottom, width * 2), tint.to_html(false))
 			if tied:
 				for side: int in [-1, 1]:
 					var at := centre + Vector3(0, 0.018, side * (width + 0.012))
@@ -99,9 +120,9 @@ func _cover(cloth: Color) -> void:
 		# The patch follows the dip between the two lashings.
 		if strip >= 4 and strip <= 6:
 			var patch := BED + Vector3(x, bottom + 0.022, -0.026)
-			s.box(frame, patch - Vector3.UP * 0.06, Vector3(0.168, 0.12, 0.319), "506777" if strip == 5 else "465967")
+			s.box(part, patch - Vector3.UP * 0.06, Vector3(0.168, 0.12, 0.319), "506777" if strip == 5 else "465967")
 			for side: int in [-1, 1]:
-				s.box(frame, patch + Vector3(0, 0.008, side * 0.127), Vector3(0.081, 0.019, 0.029), "baa279")
+				s.box(part, patch + Vector3(0, 0.008, side * 0.127), Vector3(0.081, 0.019, 0.029), "baa279")
 		if tied:
 			s.box(frame, BED + Vector3(x, bottom + 0.017, 0), Vector3(0.061, 0.038, 0.487), CORD)
 			for side: int in [-1, 1]:
@@ -125,6 +146,8 @@ func _team(air: VoxelAmbience) -> void:
 	# Setting the hitch position before build keeps the animated neck and
 	# observer in the same frame, including when the whole team is turned.
 	var mule := Livestock.new()
+	team = mule
+	mule.walking = _travelling
 	mule.position = Vector3(0.866, 0, -0.244)
 	mule.scale.y = 0.96
 	mule.build(s, frame, {
@@ -141,6 +164,8 @@ func _team(air: VoxelAmbience) -> void:
 		s.box(mule, strap, Vector3(0.095, 0.327, 0.056), BRASS)
 		s.box(mule, strap - Vector3.UP * 0.142, Vector3(0.244, 0.13, 0.144), IRON)
 	# Loose wisps where the nose reaches at the bottom of its grazing arc.
+	if _travelling:
+		return
 	for i: int in 17:
 		var at := Vector3(1.63 + 0.157 * cos(i * 2.36), 0.032 + 0.017 * (i % 3), -0.23 + 0.261 * sin(i * 3.87))
 		s.tilted_box(frame, at, Vector3(0.341, 0.041, 0.046), "eec15c" if i % 3 else "b7752d", Vector3(0, i * 0.49, 0.16))

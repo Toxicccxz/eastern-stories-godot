@@ -110,6 +110,10 @@ var _runs: Array[Run] = []
 var _takes: Array[Run] = []
 ## A lifted prop stays in hand between lines, until taken or carried away.
 var carried: Run
+## A line can be read without a render frame. Keep what it left in the
+## picture until the next action removes it, even on consecutive presses.
+var parked: Run
+var table: Run
 ## The real dropped item waits unseen for the line that shows it falling.
 var suspended_item: StringName = &""
 ## Who waits to leave by a cue not yet shown: {character_id: true}.
@@ -471,6 +475,8 @@ func _let_go(at_once: bool) -> void:
 	_held.clear()
 	_takes.clear()
 	carried = null
+	parked = null
+	table = null
 	suspended_item = &""
 	_directed.clear()
 	_hops.clear()
@@ -543,14 +549,20 @@ static func mood_pose(npc: NpcRuntimeState) -> StringName:
 
 ## Hide a waiting entrant before even the first line is due. Only unconditional
 ## directions on the opening line can be known without settling the act early.
-func prepare_opening(act: ScriptedAct, room: StringName) -> void:
+func prepare_opening(act: ScriptedAct, room: StringName, teller: StringName) -> void:
 	if not SceneStage.on() or not GameContent.catalog().pacing().feel.shows_dialogue_box() or act.steps.is_empty():
 		return
 	var first: ScriptedAct.Step = act.steps.front()
 	if first.cue == null or first.only_when != null or not first.only_present.is_empty():
 		return
 	for action: SceneCue.Action in first.cue.actions:
-		if action.act == &"conceal":
+		if action.act == &"cart_in":
+			var lead := teller if action.who.is_empty() else _person(action.who, room)
+			var escort := _person(action.place, room, lead)
+			if not lead.is_empty() and not escort.is_empty():
+				_unseen[lead] = true
+				_unseen[escort] = true
+		elif action.act == &"conceal":
 			var id := _person(action.who, room)
 			if not id.is_empty():
 				_unseen[id] = true
@@ -884,6 +896,9 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 					body.placed()
 				return null
 		&"exit":
+			# A departure already shown on the preceding line needs no second walk.
+			if _unseen.has(id):
+				return null
 			if not _walk(run, body, place, false):
 				# No way there: it is gone where it stands.
 				_leaving.erase(id)
@@ -901,7 +916,15 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			_held.erase(id)
 		&"startle":
 			_hops[id] = int(_hops.get(id, 0)) + 1
-		&"hand", &"toss", &"embrace", &"pierce", &"channel":
+		&"cart_in", &"cart_out":
+			# Two escorts can share a definition. Bind the other instance.
+			run.other_id = _person(action.place, bound.room, id)
+			if run.other_id.is_empty():
+				return null
+			_unseen.erase(id)
+			_unseen.erase(run.other_id)
+			_directed[run.other_id] = true
+		&"hand", &"toss", &"embrace", &"pierce", &"channel", &"unroll":
 			run.other_id = _person(action.place, bound.room)
 			var other: WorldCharacterBody2D = _body(run.other_id)
 			if other == null:
@@ -925,6 +948,11 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			if away.is_finite():
 				body.face_toward(away)
 			body.facing_held = true
+	match run.act:
+		&"cart_in":
+			parked = run
+		&"set_table", &"unroll":
+			table = run
 	_takes.append(run)
 	if run.seconds <= 0.0 and not run.walks:
 		_runs.append(run)
@@ -1030,6 +1058,10 @@ func _end_run(run: Run, at_once: bool) -> void:
 		&"vault":
 			carried = null
 			suspended_item = &""
+			_unseen[run.id] = true
+		&"cart_out":
+			parked = null
+			_unseen[run.other_id] = true
 			_unseen[run.id] = true
 		&"leap_out":
 			_unseen[run.id] = true
@@ -1170,10 +1202,10 @@ func _zone_of(id: StringName) -> StringName:
 
 
 ## The character a place names (the player, or the first of an NPC definition in `room`); &"".
-func _person(place: StringName, room: StringName) -> StringName:
+func _person(place: StringName, room: StringName, except_id: StringName = &"") -> StringName:
 	if place == SceneCue.PLAYER:
 		return _player_id()
-	var npc: NpcRuntimeState = null if place.is_empty() else _map.npcs.first_npc_in_zone(place, room, false, &"", true)
+	var npc: NpcRuntimeState = null if place.is_empty() else _map.npcs.first_npc_in_zone(place, room, false, &"", true, except_id)
 	return &"" if npc == null else npc.character_id
 
 

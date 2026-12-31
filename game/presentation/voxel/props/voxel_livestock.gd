@@ -10,6 +10,10 @@ const SOCK := "f2dcb6"
 var neck := Node3D.new()
 var head := Node3D.new()
 var jaw := Node3D.new()
+## Only a draught animal in motion needs separately posed legs.
+var walking: bool = false
+var hips: Array[Node3D] = []
+var knees: Array[Node3D] = []
 var _ears: Array[Node3D] = []
 var _tail: Node3D
 var _rope: Array[Node3D] = []
@@ -94,12 +98,24 @@ func _pony(data: Dictionary, detail: Dictionary) -> void:
 		_s.box(self, leg + Vector3(side * 0.103, 0.97, -0.066), Vector3(0.045, 0.259, 0.11), _dark)
 		_s.box(self, leg + Vector3.UP * 0.66, Vector3(0.167, 0.24, 0.235), _dark)
 		var step_z := (0.035 if front else -0.104) + side * 0.041
-		_s.tilted_box(self, leg + Vector3(0, 0.52, step_z * 0.47), Vector3(0.136, 0.32, 0.14), _dark, Vector3(-step_z * 3.5, 0, 0))
+		var part: Node3D = self
+		if walking:
+			part = Node3D.new()
+			_joint(self, part, leg + Vector3.UP * 0.68)
+			hips.append(part)
+			leg = Vector3.DOWN * 0.68
+			step_z = 0.0
+		_s.tilted_box(part, leg + Vector3(0, 0.52, step_z * 0.47), Vector3(0.136, 0.32, 0.14), _dark, Vector3(-step_z * 3.5, 0, 0))
 		leg.z += step_z
-		_s.box(self, leg + Vector3.UP * 0.403, Vector3(0.144, 0.142, 0.157), _hair)
-		_s.box(self, leg + Vector3.UP * 0.25, Vector3(0.11, 0.28, 0.123), SOCK if i < int(detail.get("socks", 0)) else _hair)
-		_s.box(self, leg + Vector3(0, 0.115, 0.017), Vector3(0.136, 0.091, 0.139), _tip)
-		_s.box(self, leg + Vector3(0, 0.06, 0.044), Vector3(0.156, 0.12, 0.188), "312729")
+		if walking:
+			part = Node3D.new()
+			_joint(hips[i], part, leg + Vector3.UP * 0.403)
+			knees.append(part)
+			leg = Vector3.DOWN * 0.403
+		_s.box(part, leg + Vector3.UP * 0.403, Vector3(0.144, 0.142, 0.157), _hair)
+		_s.box(part, leg + Vector3.UP * 0.25, Vector3(0.11, 0.28, 0.123), SOCK if i < int(detail.get("socks", 0)) else _hair)
+		_s.box(part, leg + Vector3(0, 0.115, 0.017), Vector3(0.136, 0.091, 0.139), _tip)
+		_s.box(part, leg + Vector3(0, 0.06, 0.044), Vector3(0.156, 0.12, 0.188), "312729")
 	_s.box(self, Vector3(0, 1.047, -0.632), Vector3(0.5, 0.347, 0.205), _coat)
 	_s.box(self, Vector3(0, 0.98, 0.335), Vector3(0.374, 0.47, 0.245), _coat)
 	if detail.has("spots"):

@@ -108,6 +108,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check_drops(stage, sound)
 	_check_strike_and_escape(stage, sound)
 	_check_horses(stage, sound)
+	_check_props(stage, sound)
 	for voice: AudioStreamPlayer in sound.get_children():
 		if voice != wind:
 			_check(voice.bus == AudioBuses.EFFECTS, "each action respects the Effects setting")
@@ -206,6 +207,39 @@ func _check_horses(stage: Stage, sound: VoxelSceneSound) -> void:
 	stage.page(&"face", 0.32)
 	sound.sync(stage)
 	_check(sound._neigh == null and horse != null and not horse.playing, "advancing one line cuts the recording before the cart passes")
+
+
+func _check_props(stage: Stage, sound: VoxelSceneSound) -> void:
+	var cart := stage.page(&"cart_in", 5.6)
+	cart.elapsed = 0.2
+	sound.sync(stage)
+	var wheels := sound._wheels
+	_check(is_instance_valid(wheels) and wheels.playing, "the cart rolls in")
+	cart.elapsed = 4.2
+	sound.sync(stage)
+	_check(wheels != null and not wheels.playing and sound._heard.has(VoxelSceneSound.SILK), "the wheels fall silent before the cloth stirs")
+	cart = stage.page(&"cart_out", 4.2)
+	cart.elapsed = 0.21
+	sound.sync(stage)
+	wheels = sound._wheels
+	var block := stage.page(&"stay_block", 3.9)
+	block.elapsed = 1.8
+	sound.sync(stage)
+	_check(wheels != null and not wheels.playing and sound._heard.is_empty(), "a cut stops the cart and the raised block never strikes")
+	block.elapsed = 0.86 * block.seconds
+	sound.sync(stage)
+	_check(sound._heard.size() == 1 and sound._heard.has(VoxelSceneSound.THOCK), "only wood settling on the desk")
+	var letter := stage.page(&"seal_letter", 4.8)
+	letter.elapsed = 0.82 * letter.seconds
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.SEAL) and sound._heard.has(VoxelSceneSound.THUD), "the impression and the blow coincide")
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "a held seal cannot strike twice")
+	var papers := stage.page(&"unroll", 5.8)
+	for t: float in [1.24, 2.78]:
+		papers.elapsed = t
+		sound.sync(stage)
+		_check(sound._heard.size() == 1 and sound._heard.has(VoxelSceneSound.SILK), "only one scroll moves at a time")
 
 
 func _voices(sound: VoxelSceneSound, stream: AudioStream) -> int:

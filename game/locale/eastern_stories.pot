@@ -97229,6 +97229,22 @@ msgid ""
 "土场子晒得发白，旗绳一下一下敲着杆子。台板间钻出几茎细草，台下散着几粒瓜子壳。平日里，只有个老卒看场。\n"
 msgstr ""
 
+#: data/common/scene_stage.json
+msgid "寻剑不得扰民一户"
+msgstr ""
+
+#: data/common/scene_stage.json
+msgid "征民夫"
+msgstr ""
+
+#: data/common/scene_stage.json
+msgid "设关卡"
+msgstr ""
+
+#: data/common/scene_stage.json
+msgid "拿人"
+msgstr ""
+
 #: data/common/outlooks.json
 msgid "酒楼回廊"
 msgstr ""
