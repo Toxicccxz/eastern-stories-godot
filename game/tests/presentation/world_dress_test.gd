@@ -196,6 +196,25 @@ func _test_world(tree: SceneTree) -> void:
 	var prompt_rect := Rect2(prompt.position, prompt.size)
 	var player_rect: Rect2 = hud.focus_marker.player_rect(map)
 	check(prompt.visible and (prompt.get_theme_stylebox("panel") as BrushBox).tint == UiPalette.STROKE_INK and prompt_rect.end.y > feet.y and not prompt_rect.grow(-1.0).intersects(player_rect), "the E prompt at his feet (not over his name), clear of the player south of him, on a stroke of ink: %s, feet %s, player %s" % [prompt_rect, feet, player_rect])
+	# The session walks the waiter after the voxel view but before the HUD in the same frame.
+	var view := map.get_node("MapView") as WorldVoxelView
+	var stood := body.global_position
+	var player_at := map.player_body.global_position
+	body.global_position += Vector2(4.0, -3.0)
+	map.player_body.global_position += Vector2(4.0, -3.0)
+	hud.focus_marker._process(0.001)
+	check(hud.focus_marker._marked_at.distance_to(feet) < 0.01 and prompt.position == prompt_rect.position, "the prompt waits for the displayed waiter")
+	check(hud.focus_marker.player_rect(map) == player_rect, "the prompt avoids the displayed player even when led between updates")
+	view._sync_actors(0.016)
+	hud.focus_marker._process(0.001)
+	var shown := map.screen_position(body.global_position)
+	check(shown.distance_to(feet) > 1.0 and hud.focus_marker._marked_at.distance_to(shown) < 0.01, "the prompt follows the next displayed stride without waiting for a target refresh")
+	var pixels: Vector2 = tree.root.get_final_transform() * prompt.position
+	check(pixels.distance_to(pixels.round()) < 0.001, "the prompt aligns to screen pixels at the current UI scale")
+	body.global_position = stood
+	map.player_body.global_position = player_at
+	view._sync_actors(0.016)
+	hud.focus_marker._process(0.001)
 	hud.speech_bubbles.say(waiter, ["店小二说道：客官里边请。"])
 	var bubble: PanelContainer = hud.speech_bubbles.panel_of(waiter.character_id)
 	check(bubble != null and bubble.theme_type_variation == &"PaperPanel" and hud.speech_bubbles.text_of(waiter.character_id) == "客官里边请。", "what he says is on paper")

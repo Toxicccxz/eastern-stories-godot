@@ -114,6 +114,9 @@ func _process(delta: float) -> void:
 	if not at.is_finite():
 		_hide()
 		return
+	var voxel := map.get_node_or_null("MapView") as WorldVoxelView
+	if map.projected_view and voxel != null:
+		at = voxel.shown_ground(_focus.thing.id, at)
 	var screen: Vector2 = map.screen_position(at)
 	_prompt.visible = true
 	_prompt.reset_size()
@@ -125,7 +128,6 @@ func _process(delta: float) -> void:
 		Place.ABOVE: screen + Vector2(-_prompt.size.x / 2.0, -PROMPT_LIFT - _prompt.size.y),
 	}
 	var avoid: Array[Rect2] = [_ui.card_rect(), player_rect(map)]
-	var voxel := map.get_node_or_null("MapView") as WorldVoxelView
 	# When the player rules out both lower positions, clear the writing
 	# on a tall sign even when the camera is close.
 	if voxel != null and voxel.layout.has("prompt_height"):
@@ -138,7 +140,9 @@ func _process(delta: float) -> void:
 	var place: Vector2 = spots[_place]
 	place.x = clampf(place.x, view.position.x, maxf(view.position.x, view.end.x - _prompt.size.x))
 	place.y = clampf(place.y, view.position.y, maxf(view.position.y, view.end.y - _prompt.size.y))
-	_prompt.position = place.round()
+	# A whole UI unit can span several display pixels. Snap only at the final scale.
+	var pixels: Transform2D = get_viewport().get_final_transform()
+	_prompt.position = place if is_zero_approx(pixels.determinant()) else pixels.affine_inverse() * (pixels * place).round()
 	_marked_at = screen
 
 
@@ -159,11 +163,15 @@ static func _choose_place(spots: Dictionary[Place, Vector2], extent: Vector2, vi
 
 ## The player's figure on the screen (feet to name), which the prompt keeps clear of.
 func player_rect(map: WorldMapController) -> Rect2:
-	var body: Node2D = map.runtime_player_body()
+	var body: WorldCharacterBody2D = map.runtime_player_body()
 	if body == null:
 		return Rect2()
-	var feet: Vector2 = map.screen_position(body.global_position)
-	var top: Vector2 = map.screen_position(body.global_position, PLAYER_HEIGHT)
+	var voxel := map.get_node_or_null("MapView") as WorldVoxelView
+	var at: Vector2 = body.global_position
+	if map.projected_view and voxel != null:
+		at = voxel.shown_ground(body.character_id, at)
+	var feet: Vector2 = map.screen_position(at)
+	var top: Vector2 = map.screen_position(at, PLAYER_HEIGHT)
 	var half: float = PLAYER_HALF_WIDTH * map.screen_scale().x
 	return Rect2(Vector2(feet.x - half, minf(top.y, feet.y)), Vector2(half * 2.0, absf(feet.y - top.y) + 4.0))
 
