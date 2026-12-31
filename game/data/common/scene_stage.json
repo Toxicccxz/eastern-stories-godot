@@ -35,6 +35,11 @@
 			"pestle": {"body": "b27b43", "rim": "e9d5ac", "height": 0.09, "bounce": 0.10}
 		}
 	},
+	"dragon_sweep": {
+		"taoist": "native.npc.niling_taoist_lake", "crown": "native:niling/black_crown",
+		"count": 4, "watch": false,
+		"looks": {"full": {}, "pair": {"count": 2}, "watch": {"watch": true}}
+	},
 	"seconds": {
 		"_comment": "face: the turn; bow: down, held, up; kneel / rise / draw / sheathe / fall: into (or out of) the pose, which then stays; startle: the hop; shiver / reach: how long it lasts (with `hold`: until that person's next action); hand / toss: the reach, the flight and the catch together; step_back: the step; punch: the blow out (and back, without `hold`); push: the hand out and back; stumble: the lurch and the standing again; emerge: rising out of the ground; dissolve: thinning away.",
 		"face": 0.8,
@@ -47,6 +52,11 @@
 		"brandish": 4.0,
 		"leap_out": 5.0,
 		"charge": 7.0,
+		"grip_hilt": 6.0,
+		"surround": 6.75,
+		"dragon_sweep": 14.0,
+		"ward_flame": 8.5,
+		"burn_mantle": 15.75,
 		"cart_in": 14.0,
 		"cart_out": 10.5,
 		"stay_block": 9.75,

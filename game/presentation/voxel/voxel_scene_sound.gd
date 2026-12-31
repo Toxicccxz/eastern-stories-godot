@@ -9,6 +9,10 @@ const Escape := preload("res://presentation/voxel/voxel_scene_escape.gd")
 const Bench := preload("res://presentation/voxel/voxel_scene_bench.gd")
 const Cart := preload("res://presentation/voxel/voxel_scene_cart.gd")
 const Papers := preload("res://presentation/voxel/voxel_scene_papers.gd")
+const Ambush := preload("res://presentation/voxel/voxel_scene_ambush.gd")
+const Dragons := preload("res://presentation/voxel/voxel_scene_dragons.gd")
+const Mantle := preload("res://presentation/voxel/voxel_scene_mantle.gd")
+const FIRE := preload("res://assets/audio/ambience/stove.ogg")
 const BRUSH := preload("res://assets/audio/battle/brush.wav")
 const SEAL := preload("res://assets/audio/battle/seal.wav")
 const CHIME := preload("res://assets/audio/scene/wind_chime.ogg")
@@ -38,6 +42,7 @@ var _paused: bool = false
 var _wind: AudioStreamPlayer
 var _neigh: AudioStreamPlayer
 var _wheels: AudioStreamPlayer
+var _fire: AudioStreamPlayer
 var _hush: AudioEffectAmplify
 
 
@@ -64,6 +69,7 @@ func sync(stage: WorldMapStaging) -> void:
 	var quiet: float = 0.0
 	var charge: WorldMapStaging.Run
 	var cart: WorldMapStaging.Run
+	var burning: WorldMapStaging.Run
 	for run: WorldMapStaging.Run in stage.takes():
 		if run.elapsed < 0.0:
 			continue
@@ -71,6 +77,8 @@ func sync(stage: WorldMapStaging) -> void:
 			charge = run
 		elif run.act in [&"cart_in", &"cart_out"] and run.progress() < 1.0:
 			cart = run
+		elif run.act == &"burn_mantle" and run.progress() < 1.0:
+			burning = run
 		elif run.act == &"warn":
 			quiet = smoothstep(0.75, 1.0, run.progress())
 		elif run.act == &"snatch":
@@ -81,6 +89,14 @@ func sync(stage: WorldMapStaging) -> void:
 		_last[run] = run.elapsed
 	if _hush != null:
 		_hush.volume_db = -16.0 * quiet
+	# Burn out with the last fold. Leave a beat of silence under the falling ash.
+	if is_instance_valid(_fire):
+		if burning == null or burning.elapsed >= Mantle.ASH:
+			_fire.stop()
+			_fire.queue_free()
+			_fire = null
+		else:
+			_fire.volume_db = -17.0 - 14.0 * (1.0 - smoothstep(Mantle.IGNITE, 1.3, burning.elapsed)) - 39.0 * smoothstep(3.3, Mantle.ASH, burning.elapsed)
 	if is_instance_valid(_wheels):
 		if cart == null or (cart.act == &"cart_in" and cart.elapsed >= Cart.STOP):
 			_wheels.stop()
@@ -143,6 +159,36 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 				_wheels = _play(HORSE, 1.0, -26.0, 1.82)
 			if run.act == &"cart_in" and _due(run, Cart.COUGH):
 				_play(SILK, 0.79, -12.0)
+		&"grip_hilt":
+			if _due(run, Ambush.GRIP):
+				_play(SILK, 0.82, -18.0)
+		&"surround":
+			if _due(run, Ambush.DRAW + Ambush.STAGGER * run.index):
+				_play(DRAW, 0.90 + 0.11 * run.index, -12.0 - 2.0 * run.index)
+			if run.index == 0 and _due(run, Ambush.PLANT):
+				_play(THUD, 0.91, -11.0)
+		&"dragon_sweep":
+			if _due(run, Dragons.RISE * run.seconds):
+				_play(SILK, 0.58, -15.0)
+			if bool(SceneStage.look_of("dragon_sweep", run.action.look)["watch"]):
+				return
+			if _due(run, Dragons.DIVE * run.seconds):
+				_play(DIVE, 0.76, -5.5)
+			if _due(run, Dragons.HIT * run.seconds):
+				_play(CRACK, 0.78, -6.0)
+				_play(IMPACT, 0.81, -5.0)
+			if _due(run, Dragons.LAND * run.seconds):
+				_play(THOCK, 1.28, -18.0)
+		&"ward_flame":
+			if _due(run, Mantle.OPEN):
+				_play(SILK, 0.85, -9.0)
+			if _due(run, Mantle.HIT):
+				_play(THUD, 0.76, -10.0)
+				_play(SILK, 0.54, -10.0)
+		&"burn_mantle":
+			# A late frame can join a sustained sound partway through.
+			if _last.get(run, -1.0) < Mantle.IGNITE and run.elapsed >= Mantle.IGNITE and run.elapsed < Mantle.ASH:
+				_fire = _play(FIRE, 0.86, -31.0, (run.elapsed - Mantle.IGNITE) * 0.86)
 		&"stay_block":
 			if _due(run, Bench.BLOCK_LIFT * run.seconds):
 				_play(SILK, 1.18, -20.0)
@@ -299,6 +345,7 @@ func stop() -> void:
 	_wind = null
 	_neigh = null
 	_wheels = null
+	_fire = null
 	if _hush != null:
 		var bus: int = AudioServer.get_bus_index(AudioBuses.AMBIENCE)
 		if bus >= 0:

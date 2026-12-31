@@ -219,6 +219,8 @@ const LIE_LIFT: float = 0.2
 ## The body (torso, legs, a seat) under the figure's own node, which the view and the fight's
 ## show turn and move: lying down turns this.
 var frame: Node3D
+## Where the palm meets a sheathed weapon at the left hip, in the torso's space.
+var hilt := Vector3.INF
 ## The weapon drawn in its hand ("" none) and the node that holds it.
 var armed: String = ""
 var _weapon: Node3D
@@ -1028,7 +1030,10 @@ func _at_hip(x: float, long: float, wide: float, metal: String, wood: String, ta
 	var along := Vector3(0, cos(0.5), sin(0.5))
 	_tilted(torso, centre, Vector3(wide, long, 0.07), sheath, Vector3(0.5, 0, 0))
 	_tilted(torso, centre + along*(long/2.0 + 0.02), Vector3(0.14, 0.04, 0.08), metal, Vector3(0.5, 0, 0))
-	_tilted(torso, centre + along*(long/2.0 + 0.14), Vector3(0.05, 0.18, 0.05), wood, Vector3(0.5, 0, 0))
+	var handle := centre + along*(long/2.0 + 0.14)
+	_tilted(torso, handle, Vector3(0.05, 0.18, 0.05), wood, Vector3(0.5, 0, 0))
+	if x > 0.0:
+		hilt = _at(handle)
 	if not tassel.is_empty():
 		_box(torso, centre + along*(long/2.0 + 0.19) + Vector3(0, -0.1, 0.03), Vector3(0.04, 0.14, 0.04), tassel)
 

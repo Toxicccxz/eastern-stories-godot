@@ -75,6 +75,17 @@ func dragon_head() -> Vector3:
 	return _dragon.head_position() if _dragon != null else global_position
 
 
+## A scene supplies the clock and the path in world space. Neither the
+## character's footing nor its combat pose changes hands.
+func guide_dragon(line: PackedVector3Array, face: Vector3, weight: float) -> void:
+	if _dragon == null or fallen or fight != null:
+		return
+	_dragon.pose(clock, false, 0.0, false)
+	if weight > 0.0:
+		var local := global_transform.affine_inverse()
+		_dragon.follow(local * line, (local.basis * face).normalized(), weight)
+
+
 ## A dragon folds down over its coils. Wake at the same phase of the stroke.
 func set_downed(value: bool) -> void:
 	if _dragon == null or fallen == value:

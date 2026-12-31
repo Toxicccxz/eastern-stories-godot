@@ -15,6 +15,8 @@ const CLEAR_RADIUS: float = 26.0
 const PROMPT_LIFT: float = 50.0
 ## The prompt's top this far below CLEAR_RADIUS (screen units).
 const PROMPT_DROP: float = 6.0
+## Draw the key, lettering and stroke together at the equivalent of 16 instead of 18.
+const PROMPT_SCALE: float = 16.0 / GameTheme.BODY_SIZE
 const REFRESH_SECONDS: float = 0.1
 
 var _ui: SharedGameplayUI
@@ -43,7 +45,7 @@ func _ready() -> void:
 	theme = GameTheme.shared()
 	_prompt = PanelContainer.new()
 	_prompt.name = "FocusPrompt"
-	# A short stroke at the feet. Keep the keycap and pixel lettering at their native size.
+	_prompt.scale = Vector2.ONE * PROMPT_SCALE
 	_prompt.add_theme_stylebox_override("panel", BrushLook.worn(BrushLook.Role.TAB, true, true, Vector4(8, 3, 12, 4)))
 	_prompt.mouse_filter = Control.MOUSE_FILTER_STOP
 	_prompt.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -73,14 +75,14 @@ func lift_over(node: Node2D) -> float:
 	# The thing itself, or a service it offers from where it stands.
 	if not _prompt.visible or _place != Place.ABOVE or _focus == null or (_focus.node != node and _focus.at().distance_to(node.global_position) > CLEAR_RADIUS):
 		return 0.0
-	return PROMPT_LIFT + _prompt.size.y
+	return PROMPT_LIFT + prompt_rect().size.y
 
 
 ## How far under its middle the marked thing's prompt reaches when it shows below it (0: not).
 func drop_under(node: Node2D) -> float:
 	if not _prompt.visible or _place != Place.BELOW or _focus == null or (_focus.node != node and _focus.at().distance_to(node.global_position) > CLEAR_RADIUS):
 		return 0.0
-	return _prompt.position.y + _prompt.size.y - _marked_at.y
+	return prompt_rect().end.y - _marked_at.y
 
 
 ## Where the prompt is on the screen (empty when nothing is marked; TipTargets).
@@ -121,26 +123,28 @@ func _process(delta: float) -> void:
 	var screen: Vector2 = map.screen_position(at)
 	_prompt.visible = true
 	_prompt.reset_size()
+	# Placement and speech bubbles use the same scaled bounds as a click on the prompt.
+	var extent := prompt_rect().size
 	var view: Rect2 = get_viewport().get_visible_rect().grow(-4.0)
 	var scale: Vector2 = map.screen_scale()
 	var spots: Dictionary[Place, Vector2] = {
-		Place.BELOW: screen + Vector2(-_prompt.size.x / 2.0, CLEAR_RADIUS * scale.y + PROMPT_DROP),
-		Place.SIDE: screen + Vector2(CLEAR_RADIUS * scale.x + PROMPT_DROP, -_prompt.size.y / 2.0),
-		Place.ABOVE: screen + Vector2(-_prompt.size.x / 2.0, -PROMPT_LIFT - _prompt.size.y),
+		Place.BELOW: screen + Vector2(-extent.x / 2.0, CLEAR_RADIUS * scale.y + PROMPT_DROP),
+		Place.SIDE: screen + Vector2(CLEAR_RADIUS * scale.x + PROMPT_DROP, -extent.y / 2.0),
+		Place.ABOVE: screen + Vector2(-extent.x / 2.0, -PROMPT_LIFT - extent.y),
 	}
 	var avoid: Array[Rect2] = [_ui.card_rect(), player_rect(map)]
 	# When the player rules out both lower positions, clear the writing
 	# on a tall sign even when the camera is close.
 	if voxel != null and voxel.layout.has("prompt_height"):
 		var top := map.screen_position(at, float(voxel.layout["prompt_height"]) * VoxelMapGeometry.UNIT)
-		spots[Place.ABOVE].y = minf(spots[Place.ABOVE].y, top.y - PROMPT_DROP - _prompt.size.y)
+		spots[Place.ABOVE].y = minf(spots[Place.ABOVE].y, top.y - PROMPT_DROP - extent.y)
 	var act: Rect2 = voxel.performance_rect() if voxel != null else Rect2()
 	if act.has_area():
-		spots[Place.LEFT] = screen + Vector2(-CLEAR_RADIUS * scale.x - PROMPT_DROP - _prompt.size.x, _prompt.size.y * 0.55)
-	_place = _choose_place(spots, _prompt.size, view, avoid, act)
+		spots[Place.LEFT] = screen + Vector2(-CLEAR_RADIUS * scale.x - PROMPT_DROP - extent.x, extent.y * 0.55)
+	_place = _choose_place(spots, extent, view, avoid, act)
 	var place: Vector2 = spots[_place]
-	place.x = clampf(place.x, view.position.x, maxf(view.position.x, view.end.x - _prompt.size.x))
-	place.y = clampf(place.y, view.position.y, maxf(view.position.y, view.end.y - _prompt.size.y))
+	place.x = clampf(place.x, view.position.x, maxf(view.position.x, view.end.x - extent.x))
+	place.y = clampf(place.y, view.position.y, maxf(view.position.y, view.end.y - extent.y))
 	# A whole UI unit can span several display pixels. Snap only at the final scale.
 	var pixels: Transform2D = get_viewport().get_final_transform()
 	_prompt.position = place if is_zero_approx(pixels.determinant()) else pixels.affine_inverse() * (pixels * place).round()
@@ -192,7 +196,7 @@ func _hide() -> void:
 
 ## The active map while the player walks it with nothing else on the screen.
 func _shown_map() -> WorldMapController:
-	if _ui == null or not _ui.visible or _ui.menu.is_presented() or _ui.panel_open():
+	if _ui == null or not _ui.visible or _ui.scene_covered() or _ui.menu.is_presented() or _ui.panel_open():
 		return null
 	var session: WorldSessionController = _ui.session()
 	var map: WorldMapController = null if session == null else session.active_map() as WorldMapController

@@ -17,6 +17,7 @@ var _view: WorldVoxelView
 var _right: Vector3
 var _front: Vector3
 var _posed: Dictionary[StringName, Person] = {}
+var _weapons: Dictionary[StringName, String] = {}
 var _seen: Dictionary[StringName, bool] = {}
 var _aside: Dictionary[StringName, Vector3] = {}
 var _palm: Palm
@@ -29,6 +30,9 @@ var charge := preload("res://presentation/voxel/voxel_scene_charge.gd").new()
 var cart := preload("res://presentation/voxel/voxel_scene_cart.gd").new()
 var bench := preload("res://presentation/voxel/voxel_scene_bench.gd").new()
 var papers := preload("res://presentation/voxel/voxel_scene_papers.gd").new()
+var ambush := preload("res://presentation/voxel/voxel_scene_ambush.gd").new()
+var dragons := preload("res://presentation/voxel/voxel_scene_dragons.gd").new()
+var mantle := preload("res://presentation/voxel/voxel_scene_mantle.gd").new()
 
 
 func _init() -> void:
@@ -43,6 +47,12 @@ func _init() -> void:
 	add_child(cart)
 	add_child(bench)
 	add_child(papers)
+	ambush.pose = _pose
+	add_child(ambush)
+	dragons.pose = _pose
+	add_child(dragons)
+	mantle.pose = _pose
+	add_child(mantle)
 
 
 func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
@@ -61,6 +71,9 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	cart.sync(view, stage, live)
 	bench.sync(view, stage, live)
 	papers.sync(view, stage, live)
+	ambush.sync(view, stage, live)
+	dragons.sync(view, stage, live)
+	mantle.sync(view, stage, live)
 	if drops.focus.is_finite():
 		focus = drops.focus
 		size = drops.size
@@ -80,6 +93,18 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	elif papers.focus.is_finite():
 		focus = papers.focus
 		size = papers.size
+	elif ambush.focus.is_finite():
+		focus = ambush.focus
+		size = ambush.size
+		impact = ambush.impact
+	elif dragons.focus.is_finite():
+		focus = dragons.focus
+		size = dragons.size
+		impact = dragons.impact
+	elif mantle.focus.is_finite():
+		focus = mantle.focus
+		size = mantle.size
+		impact = mantle.impact
 	var healing: bool = false
 	if live:
 		var escape: WorldMapStaging.Run
@@ -133,6 +158,7 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 			else:
 				person.stand_down()
 		_posed.erase(id)
+		_weapons.erase(id)
 
 
 ## A battle takes only its participants. Other witnesses must still release their poses.
@@ -153,9 +179,10 @@ func _pose(id: StringName, at: Vector3, face: Vector3, pose: Pose, weapon: Strin
 	var person := actor.get_child(0) as Person
 	if person == null or not person.stone.is_empty() or person.limp > 0.0:
 		return
-	if _posed.get(id) != person or not person.fighting:
+	if _posed.get(id) != person or not person.fighting or _weapons.get(id) != weapon:
 		person.take_guard(weapon)
 		_posed[id] = person
+		_weapons[id] = weapon
 	_seen[id] = true
 	actor.position = at
 	person.walking = false

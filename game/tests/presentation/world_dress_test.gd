@@ -193,8 +193,14 @@ func _test_world(tree: SceneTree) -> void:
 	hud.focus_marker._process(0.2)
 	var prompt: Control = hud.focus_marker.get_node("FocusPrompt") as Control
 	var feet: Vector2 = map.screen_position(hud.focus_marker.focus().at())
-	var prompt_rect := Rect2(prompt.position, prompt.size)
-	check(prompt.size.x <= 96.0 and prompt.size.y <= 35.0 and hud.focus_marker._prompt_text.get_theme_font_size("font_size") == GameTheme.BODY_SIZE, "compact interaction stroke keeps the full pixel face: %s" % prompt.size)
+	var prompt_rect := hud.focus_marker.prompt_rect()
+	var key := prompt.find_children("*", "TextureRect", true, false)[0] as TextureRect
+	var words := hud.focus_marker._prompt_text
+	var text_height := words.get_theme_font_size("font_size") * words.get_global_transform().get_scale().y
+	check(is_equal_approx(key.get_global_rect().size.y, 24.0) and is_equal_approx(text_height, 16.0), "the key and words shrink together on the world prompt")
+	check(prompt_rect.size.x <= 84.0 and prompt_rect.size.y <= 31.0 and prompt_rect.encloses(key.get_global_rect()) and prompt_rect.encloses(words.get_global_rect()), "the smaller stroke fits the key and words: %s" % prompt_rect)
+	var offset := (prompt_rect.get_center() - feet).abs()
+	check(minf(offset.x, offset.y) < 0.5, "the visible stroke stays centred under or beside the waiter: %s" % offset)
 	var player_rect: Rect2 = hud.focus_marker.player_rect(map)
 	check(prompt.visible and (prompt.get_theme_stylebox("panel") as BrushBox).tint == UiPalette.STROKE_INK and prompt_rect.end.y > feet.y and not prompt_rect.grow(-1.0).intersects(player_rect), "the E prompt at his feet (not over his name), clear of the player south of him, on a stroke of ink: %s, feet %s, player %s" % [prompt_rect, feet, player_rect])
 	# The session walks the waiter after the voxel view but before the HUD in the same frame.
