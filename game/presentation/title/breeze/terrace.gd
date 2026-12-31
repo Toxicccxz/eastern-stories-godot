@@ -1,8 +1,8 @@
 extends TextureRect
 
-## A single viewport, one shared stride and three ready-to-show landscapes.
+## A single viewport for the traveling shots and close-ups from the world.
 ## Menu focus cuts directly between them without restarting the walk.
-const Market := preload("res://presentation/title/breeze/market.gd")
+const CloseUp := preload("res://presentation/title/breeze/close_up.gd")
 const Lake := preload("res://presentation/title/breeze/lake.gd")
 const Trail := preload("res://presentation/title/breeze/trail.gd")
 const Wayside := preload("res://presentation/title/breeze/wayside.gd")
@@ -14,8 +14,10 @@ const LIGHT := preload("res://presentation/title/breeze/sunlight.gdshader")
 const EYE := Meadow.EYE
 const ASPECT := 16.0 / 9.0
 
+var _definition: TitleScreenDefinition
 var _day := Node3D.new()
-var _market := Market.new()
+var _close_ups: Dictionary[StringName, CloseUp] = {}
+var _outdoor := Environment.new()
 var _lake := Lake.new()
 var _sun := DirectionalLight3D.new()
 var scene: StringName = &"trail"
@@ -36,7 +38,8 @@ var _seconds := 0.0
 var departure := 0.0
 
 
-func _init() -> void:
+func _init(definition: TitleScreenDefinition) -> void:
+	_definition = definition
 	name = "Terrace"
 	set_anchors_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -52,7 +55,7 @@ func _init() -> void:
 	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(_view)
 	texture = _view.get_texture()
-	_camera.environment = Environment.new()
+	_camera.environment = _outdoor
 	_camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_camera.far = 130.0
 	_view.add_child(_camera)
@@ -63,7 +66,6 @@ func _init() -> void:
 	_sun.shadow_bias = 0.025
 	_view.add_child(_sun)
 	_view.add_child(_day)
-	_view.add_child(_market)
 	_view.add_child(_lake)
 	_landscape()
 	_day.add_child(_meadow)
@@ -78,16 +80,22 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	visibility_changed.connect(_sync_market)
+	for place: StringName in _definition.close_ups:
+		var detail := CloseUp.new()
+		detail.hide()
+		_view.add_child(detail)
+		detail.build(_definition.close_ups[place])
+		_close_ups[place] = detail
+	visibility_changed.connect(_sync_cast)
 	resized.connect(_fit)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
-	_sync_market()
+	_sync_cast()
 
 
-func _sync_market() -> void:
-	# Vendors in the separate 3D viewport must also stop idling in play.
-	_market.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() and _market.visible else Node.PROCESS_MODE_DISABLED
+func _sync_cast() -> void:
+	for detail: CloseUp in _close_ups.values():
+		detail.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() and detail.visible else Node.PROCESS_MODE_DISABLED
 
 
 func _fit() -> void:
@@ -95,7 +103,6 @@ func _fit() -> void:
 	_crop_height = minf(1.0, ASPECT / maxf(aspect, 0.1))
 	_passage.set_shader_parameter("crop", Vector2(minf(1.0, aspect / ASPECT), _crop_height))
 	_sky_width = minf(2.0, 1.0 / _crop_height)
-	_market.frame_sky(_sky_width)
 	_lake.frame_sky(_sky_width)
 	var screen := Vector2(get_tree().root.size)
 	var height := clampi(roundi(maxf(screen.y, screen.x / ASPECT)), 360, 1080)
@@ -176,14 +183,20 @@ func cut_to(place: StringName, heroine: bool) -> void:
 	scene = place
 	_day.visible = place == &"trail"
 	_passage.set_shader_parameter("anchor_y", 0.91 if _day.visible else 0.5)
-	_market.visible = place == &"market"
-	_sync_market()
 	_lake.visible = place == &"lake"
-	_heroine.visible = heroine
-	_hero.visible = not heroine
+	var traveling := _day.visible or _lake.visible
+	_sun.visible = traveling
+	_heroine.visible = traveling and heroine
+	_hero.visible = traveling and not heroine
+	for key: StringName in _close_ups:
+		_close_ups[key].visible = key == place
+	_sync_cast()
+	if not traveling:
+		_pose()
+		return
+	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	_camera.environment = _outdoor
 	match place:
-		&"market":
-			_light("9ab3df", 0.49, "aac9ff", 1.36, Vector3(-0.51, -0.87, 0.55))
 		&"lake":
 			_light("ffe3e5", 0.77, "ffca92", 2.22, Vector3(-0.47, -0.59, 0.94))
 		_:
@@ -209,10 +222,15 @@ func _process(delta: float) -> void:
 	# still cover exactly the same distance, including across a menu cut.
 	var pace := 1.0 + 0.04 * sin(0.81 * _seconds) + 0.024 * sin(1.37 * _seconds)
 	trail.advance(delta * pace, departure)
-	_pose()
+	_pose(delta)
 
 
-func _pose() -> void:
+func _pose(delta: float = 0.0) -> void:
+	if _close_ups.has(scene):
+		var detail: CloseUp = _close_ups[scene]
+		detail.frame(_camera, _sky_width)
+		detail.advance(delta, _camera)
+		return
 	var wind := 0.52 + 0.32 * sin(1.43 * _seconds) + 0.16 * sin(2.61 * _seconds)
 	var heading := 0.0
 	var look_ahead := 0.0
@@ -221,12 +239,6 @@ func _pose() -> void:
 	var eye_y := EYE.y
 	var fov := 39.0
 	match scene:
-		&"market":
-			_market.drift(_seconds, trail.distance)
-			look_ahead = -0.14
-			pan = -0.26
-			eye_y = 2.13
-			fov = 38.0
 		&"lake":
 			_lake.drift(_seconds, trail.distance)
 			heading = Lake.HEADING

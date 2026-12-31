@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Main menu scenery, travelers and weather, plus the logo's baked ink masks per language.
 ## The choice of traveler here only dresses the menu. The player picks a character in setup.
-const SCENES: Array[StringName] = [&"trail", &"market", &"lake"]
+const SCENES: Array[StringName] = [&"trail", &"lake", &"market", &"maples", &"falls", &"inn"]
 const WEATHERS: Array[StringName] = [&"snow", &"petal", &"mote", &"needle", &"dust"]
 
 
@@ -13,6 +13,21 @@ class Choice:
 	var weather: StringName = &"snow"
 
 
+## Camera coordinates and the patch seen around them, in the map's pixels.
+class CloseUp:
+	var map_id: StringName
+	var cast_zone: StringName
+	var audience: Array[String]
+	var frame: String
+	var focus: Vector2
+	var height: int
+	var span: int
+	var pitch: int
+	var yaw: int
+	var radius: int
+
+
+var close_ups: Dictionary[StringName, CloseUp] = {}
 ## By the menu button's name (NewGameButton, ContinueButton, …).
 var choices: Dictionary[StringName, Choice] = {}
 ## Lettering masks (white = ink) by language code; "default" for any other language.
@@ -66,6 +81,11 @@ static func from_record(reader: ContentRecordReader) -> TitleScreenDefinition:
 	definition.logos = reader.text_map("logos")
 	definition.seals = reader.text_map("seals")
 	definition.lines = reader.text_map("lines")
+	if reader.has("close_ups"):
+		var shots := reader.child("close_ups")
+		if shots != null:
+			definition._read_close_ups(shots)
+			shots.finish()
 	var choices: ContentRecordReader = reader.child("choices")
 	if choices != null:
 		for name: String in choices.keys():
@@ -75,6 +95,8 @@ static func from_record(reader: ContentRecordReader) -> TitleScreenDefinition:
 			choice.heroine = entry.boolean("heroine", false)
 			if choice.scene not in SCENES:
 				entry.fail("scene", "expected one of %s" % [SCENES])
+			elif choice.scene not in [&"trail", &"lake"] and not definition.close_ups.has(choice.scene):
+				entry.fail("scene", "missing close-up")
 			choice.weather = StringName(entry.text("weather", "snow"))
 			if choice.weather not in WEATHERS:
 				entry.fail("weather", "expected one of %s" % [WEATHERS])
@@ -85,3 +107,31 @@ static func from_record(reader: ContentRecordReader) -> TitleScreenDefinition:
 		reader.fail("logo_width_px", "must be at least 64")
 	reader.finish()
 	return definition
+
+
+func _read_close_ups(shots: ContentRecordReader) -> void:
+	for name: String in shots.keys():
+		var shot := shots.child(name)
+		if shot == null:
+			continue
+		var view := CloseUp.new()
+		view.map_id = StringName(shot.required_text("map"))
+		view.cast_zone = StringName(shot.text("cast_zone"))
+		view.audience = shot.text_list("audience")
+		view.frame = shot.required_text("frame")
+		var focus := shot.integer_list("focus")
+		if focus.size() == 2:
+			view.focus = Vector2(focus[0], focus[1])
+		else:
+			shot.fail("focus", "expected map [x, y]")
+		view.height = shot.required_integer("height")
+		view.span = shot.required_integer("span")
+		view.pitch = shot.required_integer("pitch")
+		view.yaw = shot.required_integer("yaw")
+		view.radius = shot.integer("radius")
+		if view.span <= 0 or view.radius < 0 or view.pitch <= 0 or view.pitch >= 90:
+			shot.fail("", "expected a positive span, nonnegative radius and a pitch between 0 and 90")
+		if StringName(name) not in SCENES or name in ["trail", "lake"]:
+			shot.fail("", "unknown close-up")
+		shot.finish()
+		close_ups[StringName(name)] = view

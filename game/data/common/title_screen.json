@@ -28,13 +28,23 @@
 			"es": "res://assets/textures/title/seal_zh_CN.png",
 			"es_ES": "res://assets/textures/title/seal_zh_CN.png"
 		},
+		"close_ups": {
+			"market": {
+				"map": "city.main", "cast_zone": "city.bridge", "frame": "night",
+				"focus": [1248, 3588], "height": 39, "span": 272, "yaw": 40, "pitch": 33, "radius": 548,
+				"audience": ["city.npc.walker.female", "city.npc.walker.male", "native.npc.city_scholar", "city.npc.trader2"]
+			},
+			"maples": {"map": "waterfog.terrace", "frame": "dusk", "focus": [449, 289], "height": 81, "span": 235, "yaw": 31, "pitch": 17, "radius": 268},
+			"falls": {"map": "oldpine.gorge", "frame": "day", "focus": [1166, 716], "height": 54, "span": 184, "yaw": 17, "pitch": 20, "radius": 393},
+			"inn": {"map": "snow.inn", "cast_zone": "snow.inn.main_floor", "frame": "day", "focus": [-241, -102], "height": 52, "span": 169, "yaw": 24, "pitch": 15}
+		},
 		"choices": {
 			"NewGameButton": {"scene": "trail", "heroine": false, "weather": "petal"},
-			"ContinueButton": {"scene": "market", "heroine": false, "weather": "mote"},
-			"LoadButton": {"scene": "lake", "heroine": true, "weather": "petal"},
-			"RecoveryButton": {"scene": "trail", "heroine": true, "weather": "needle"},
-			"MenuSettingsButton": {"scene": "market", "heroine": true, "weather": "mote"},
-			"QuitButton": {"scene": "lake", "heroine": false, "weather": "petal"}
+			"ContinueButton": {"scene": "maples", "weather": "needle"},
+			"LoadButton": {"scene": "falls", "weather": "snow"},
+			"RecoveryButton": {"scene": "inn", "weather": "dust"},
+			"MenuSettingsButton": {"scene": "market", "weather": "mote"},
+			"QuitButton": {"scene": "lake", "heroine": true, "weather": "petal"}
 		}
 	}
 }

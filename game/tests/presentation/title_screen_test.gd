@@ -64,7 +64,7 @@ func _test_data() -> void:
 		var choice: TitleScreenDefinition.Choice = definition.choice(button)
 		if not _check(choice != null, "%s has a landscape" % button):
 			continue
-		_check(choice.scene in TitleScreenDefinition.SCENES, "%s frames the traveler" % button)
+		_check(choice.scene in TitleScreenDefinition.SCENES, "%s selects a known shot" % button)
 		_check(choice.weather in TitleScreenDefinition.WEATHERS, "%s drifts a known weather" % button)
 	for language: String in ["zh_CN", "zh_Hant", "en", "ko", "ja", "ru", "pt_BR", "es", "fr"]:
 		_check(ResourceLoader.exists(definition.logo_for(language)), "a logo mask for %s" % language)
@@ -129,25 +129,9 @@ func _test_gait(walker: Traveler) -> void:
 
 
 func _test_wrap(road: Terrace) -> void:
-	# Cross both origins during a continuous walk. The bridge's adjacent
-	# planks must still meet at both rails and the foot of the next lantern
-	# must advance with the near paving.
-	var market := road._market
+	# Both rails and the flowers stay on the same curve across the join.
 	var lake := road._lake
-	var lantern := market._stalls[4]
-	var stall := market._stalls[5]
 	var step := 0.02
-	# Follow a single pair out of the distance, through the old pop-in
-	# zone and past the walker. They never change size or slide on the road.
-	for depth: float in [59.0, 32.0, 22.0, 16.0, 8.0, 2.0]:
-		var travel := Terrace.Market.LENGTH + market._addresses[4] - depth
-		market.drift(0.0, travel)
-		_check(lantern.visible and stall.visible and lantern.scale.is_equal_approx(Vector3.ONE) and stall.scale.is_equal_approx(Vector3.ONE), "full-sized lantern and stall from the horizon at %s m" % depth)
-		_check(absf(lantern.position.z + depth) < 0.001 and absf(lantern.position.z - stall.position.z - Terrace.Market.STALL.y) < 0.001, "the same lantern and stall stay on their paving stones")
-	market.drift(0.0, Terrace.Market.LENGTH - step)
-	var before := lantern.position.z
-	market.drift(0.0, Terrace.Market.LENGTH + step)
-	_check(lantern.visible and absf(lantern.position.z - before - step * 2.0) < 0.001, "lanterns keep moving across the street wrap")
 	var first := lake._ring.get_child(Terrace.Lake.COUNT - 1) as Node3D
 	var next := lake._ring.get_child(0) as Node3D
 	var lily := lake._lilies._beds[1]
@@ -157,8 +141,15 @@ func _test_wrap(road: Terrace) -> void:
 	var gap := original.distance_to(lily.global_position)
 	var opposite := lake._ring.get_child(10) as Node3D
 	var diagonal := original.distance_to(opposite.global_position)
-	for at: float in [4.0, 15.0, 23.0, 47.0, 123.0]:
+	var landing: Vector2 = lake.floor_material.get_shader_parameter("landing")
+	var target := Vector3(landing.x, 0.0, landing.y)
+	for at: float in [4.0, 15.0, 23.0, 47.0, 123.0, length - step, length + step]:
 		lake.drift(0.0, at)
+		var angle := Terrace.Lake.HEADING + at / Terrace.Lake.RADIUS + Terrace.Lake.SHORE
+		var index := roundi(angle / Terrace.Lake.TURN) % Terrace.Lake.COUNT
+		var bay := lake._spans[index]
+		_check(bay.visible and bay.global_position.distance_to(target) <= Terrace.Lake.SPAN * 0.5, "the moving deck reaches the fixed stairs")
+		_check(not lake._spans[(index + 4) % Terrace.Lake.COUNT].visible, "no rails continue through the far bank")
 		_check(absf(next.global_position.distance_to(opposite.global_position) - diagonal) < 0.001, "distant bridge bays stay rigid as the camera rounds the bend")
 		_check(absf(next.global_position.distance_to(lily.global_position) - gap) < 0.001, "lilies do not surface as the camera approaches")
 	for at: float in [length - step, length + step]:
@@ -310,16 +301,16 @@ func _test_wide_screens(tree: SceneTree) -> void:
 	# At the same instant, the top and bottom of each vista should be
 	# identical on 16:9 and 32:9 after the viewport crop.
 	var road := title.terrace
-	for place: StringName in [&"market", &"lake"]:
+	for place: StringName in [&"market", &"lake", &"maples", &"falls", &"inn"]:
 		road.size = Vector2(1280, 720)
 		road.cut_to(place, false)
-		var half_height := tan(deg_to_rad(road._camera.fov * 0.5))
+		var half_height := tan(deg_to_rad(road._camera.fov * 0.5)) if place == &"lake" else road._camera.size * 0.5
 		road.size = Vector2(2560, 720)
 		road.cut_to(place, false)
 		var crop: Vector2 = road._passage.get_shader_parameter("crop")
 		var middle: float = road._passage.get_shader_parameter("anchor_y")
-		var wide_height := tan(deg_to_rad(road._camera.fov * 0.5)) * crop.y
-		_check(crop.y == 0.5 and middle == 0.5 and is_equal_approx(half_height, wide_height), "%s keeps its sky and feet on an ultrawide screen" % place)
+		var wide_height := (tan(deg_to_rad(road._camera.fov * 0.5)) if place == &"lake" else road._camera.size * 0.5) * crop.y
+		_check(crop.y == 0.5 and middle == 0.5 and is_equal_approx(half_height, wide_height), "%s keeps its vertical composition on an ultrawide screen" % place)
 	presenter.set_capability(GodotSafeAreaCapability.new())
 	shell.queue_free()
 	await tree.process_frame
@@ -353,7 +344,7 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.create_timer(1.6).timeout
 	_check(title.menu_fx.menu_alpha < 0.01, "the menu waits while the clouds part")
 	await tree.create_timer(TitleScreen.MENU_UP_SECONDS - 1.6 + 0.9).timeout
-	_check(title.terrace.visible and not title.has_node("Root/TitleSand"), "the title only builds the path")
+	_check(title.terrace.visible and not title.has_node("Root/TitleSand"), "the title opens on the path without the atlas")
 	_check(title.terrace._hero.visible and not title.terrace._heroine.visible, "New Game follows the traveler in the hat")
 	var walked := title.terrace.trail.distance - start
 	_check(title.terrace.departure == 0.0 and walked >= (TitleScreen.MENU_UP_SECONDS + 0.85) * Trail.SPEED, "the traveler advances with no menu input")
@@ -366,30 +357,43 @@ func _test_shell(tree: SceneTree) -> void:
 	_test_gait(road._heroine)
 	_test_wrap(road)
 	_check(not road._camera.is_physics_interpolated() and not road._hero.is_physics_interpolated(), "camera and feet stay on the same render frame after world play")
-	var distance := road.trail.distance
 	var children := road._view.get_child_count()
+	var focus := tree.root.gui_get_focus_owner()
+	for button: Button in [shell.continue_button, shell.load_button, shell.recovery_button]:
+		button.mouse_entered.emit()
+		var place := title.definition.choice(button.name).scene
+		var detail := road._close_ups[place]
+		_check(detail.visible and detail.can_process() and shell.ambience.title_scene == place, "%s can be previewed without a save" % place)
+		_check(button.disabled and tree.root.gui_get_focus_owner() == focus and not road._hero.visible and not road._heroine.visible, "%s has no traveler and the command stays disabled" % place)
+		button.mouse_exited.emit()
+		await tree.create_timer(0.13).timeout
+		_check(not detail.can_process() and road._day.visible and shell.ambience.title_scene == &"trail", "%s sleeps once the pointer leaves" % place)
+	var distance := road.trail.distance
 	# A quick pass over one choice onto the next leaves one stroke (two once stayed out).
 	shell.menu_settings_button.grab_focus()
-	_check(road._market.visible and not road._day.visible and not road._lake.visible, "the night market appears on focus, with no tween")
-	_check(road._heroine.visible and not road._hero.visible and road.trail.distance == distance, "the heroine takes over the same stride")
+	var market := road._close_ups[&"market"]
+	_check(market.visible and not road._day.visible and not road._lake.visible, "the night market appears on focus, with no tween")
+	_check(not road._heroine.visible and not road._hero.visible and road.trail.distance == distance, "neither protagonist stands in front of the troupe")
+	_check(market.fair.visible and market.fair.act.balls.size() == 3, "the real three-ball act plays on the menu")
 	await tree.process_frame
 	quit_button.grab_focus()
-	_check(road._lake.visible and not road._day.visible and not road._market.visible, "the lake replaces the market on the next focus")
+	_check(road._lake.visible and not road._day.visible and not market.visible, "the lake replaces the market on the next focus")
+	_check(road._heroine.visible and not road._hero.visible and road._camera.projection == Camera3D.PROJECTION_PERSPECTIVE, "the heroine walks onto the bridge")
 	var pier := road._lake._ring.get_child(6) as Node3D
 	var pier_z := pier.global_position.z
 	await tree.create_timer(0.6).timeout
 	_check(pier.global_position.z > pier_z + 0.54 * Trail.SPEED and shell.ambience.title_scene == &"lake", "the bridge moves past to the sound of water")
 	_check(title.menu_fx.stroke_reveal(shell.menu_settings_button) < 0.01 and title.menu_fx.stroke_reveal(quit_button) > 0.99, "a quick pass over 设置 onto 退出游戏 leaves one stroke: %.2f, %.2f" % [title.menu_fx.stroke_reveal(shell.menu_settings_button), title.menu_fx.stroke_reveal(quit_button)])
 	shell.menu_settings_button.grab_focus()
-	var stall := road._market._stalls[5]
-	var z := stall.position.z
+	var beat := market.fair.act.beat
+	var eye := road._camera.position
 	await tree.create_timer(0.4).timeout
-	_check(road._market.visible and stall.visible and stall.position.z > z + 0.38 * Trail.SPEED, "the stalls keep moving down the street")
+	_check(market.visible and market.fair.act.beat > beat and eye.distance_to(road._camera.position) > 0.015, "the juggler and camera keep moving")
 	_check(road.visible and shell.ambience.title_scene == &"market" and road.trail.distance > distance + 0.96 * Trail.SPEED, "a single stride carries across the cuts")
 	_check(shell.request_settings_from_main_menu() and title.visible, "设置 opens over the title")
 	distance = road.trail.distance
 	await tree.create_timer(0.4).timeout
-	_check(road.trail.distance > distance + 0.38 * Trail.SPEED and road._heroine.visible, "Settings keeps its moving background")
+	_check(road.trail.distance > distance + 0.38 * Trail.SPEED and market.visible and not road._heroine.visible, "Settings keeps its moving background")
 	shell.cancel_settings()
 	await tree.process_frame
 	shell.new_game_button.grab_focus()

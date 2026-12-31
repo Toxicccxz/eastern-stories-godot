@@ -1,8 +1,8 @@
 class_name TitleScreen
 extends CanvasLayer
 
-## The title (DECISIONS「风起雪亭」) follows a traveler behind the main menu
-## and its dialogs. Each choice cuts to a landscape without breaking stride. Starting a
+## The title (DECISIONS「风起雪亭」) alternates between a traveler and close-ups
+## from the maps. Each choice cuts to a landscape without breaking stride. Starting a
 ## journey lifts the lettering off as smoke and lets the traveler pull ahead.
 ## It only shows things: the shell's state decides, and a start goes ahead at once whatever
 ## the title is still playing (it plays over the world as it is built, then fades).
@@ -25,7 +25,7 @@ const DUST_FROM: float = 0.8
 const WHITE_FROM: float = DUST_FROM + 0.95
 
 var definition: TitleScreenDefinition
-var terrace := Terrace.new()
+var terrace: Terrace
 var sky: TitleSky
 var logo: TitleLogo
 var menu_fx: TitleMenuFx
@@ -44,6 +44,8 @@ var _glint: Tween
 var _weather_wait: Tween
 var _entering: bool = false
 var _shown_once: bool = false
+var _preview: Button
+var _leave: Tween
 ## Seconds until the opening brings the menu up (0 once it has).
 var _menu_up_in: float = 0.0
 
@@ -61,6 +63,7 @@ func _init() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.theme = GameTheme.shared()
 	add_child(_root)
+	terrace = Terrace.new(definition)
 	_root.add_child(terrace)
 	sky = TitleSky.new()
 	sky.sun = Vector2(definition.sun_percent[0], definition.sun_percent[1]) / 100.0
@@ -120,6 +123,8 @@ func bind(shell: ApplicationShellController, buttons: Array[Button]) -> void:
 	_shell = shell
 	for button: Button in buttons:
 		menu_fx.decorate(button)
+		button.mouse_entered.connect(_preview_disabled.bind(button))
+		button.mouse_exited.connect(_leave_preview.bind(button))
 	menu_fx.fit_letters()
 	_build_logo()
 	shell.state_changed.connect(_on_state)
@@ -168,6 +173,8 @@ func _draw_motes() -> void:
 
 func _on_state(state: ApplicationShellState) -> void:
 	var mode: int = state.mode()
+	if _preview != null and mode != ApplicationShellState.Mode.MAIN_MENU:
+		_end_preview(_preview)
 	# The moon window keeps the moving landscape, with its own heading and portrait.
 	var lettering: bool = mode != ApplicationShellState.Mode.NEW_GAME_SETUP
 	paper.visible = lettering
@@ -260,10 +267,34 @@ func _reset() -> void:
 	menu_fx.modulate.a = 0.31
 
 
-func _on_chosen(button: Button) -> void:
-	if _entering or not visible:
+## Even on the first run the pointer can see the views behind the grey
+## save choices. Never focus, stamp or enable a disabled command.
+func _preview_disabled(button: Button) -> void:
+	if button.disabled and visible and not _entering and _shell.shell_state().mode() == ApplicationShellState.Mode.MAIN_MENU:
+		if _leave != null:
+			_leave.kill()
+		_preview = button
+		_show_choice(button)
+
+
+## Cross the small gap between buttons without flashing back to the path.
+func _leave_preview(button: Button) -> void:
+	if _preview == button:
+		_leave = create_tween()
+		_leave.tween_interval(0.09)
+		_leave.tween_callback(_end_preview.bind(button))
+
+
+func _end_preview(button: Button) -> void:
+	if button != _preview:
 		return
-	var choice: TitleScreenDefinition.Choice = definition.choice(StringName(button.name))
+	_preview = null
+	var focused := get_viewport().gui_get_focus_owner() as Button
+	_show_choice(focused if menu_fx.buttons().has(focused) else _shell.new_game_button)
+
+
+func _show_choice(button: Button, selected: bool = false) -> void:
+	var choice := definition.choice(button.name)
 	if choice == null:
 		return
 	terrace.cut_to(choice.scene, choice.heroine)
@@ -273,7 +304,14 @@ func _on_chosen(button: Button) -> void:
 		_weather_wait.kill()
 	_weather_wait = create_tween()
 	_weather_wait.tween_interval(_menu_up_in)
-	_weather_wait.tween_callback(menu_fx.weather.bind(choice.weather, button))
+	_weather_wait.tween_callback(menu_fx.weather.bind(choice.weather, button if selected else null))
+
+
+func _on_chosen(button: Button) -> void:
+	if _entering or not visible:
+		return
+	_preview = null
+	_show_choice(button, true)
 	if _glint != null:
 		_glint.kill()
 	logo.glint = logo.glint_at(-0.1)

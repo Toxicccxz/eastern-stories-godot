@@ -3,6 +3,8 @@ render_mode unshaded;
 #include "res://presentation/title/breeze/panorama.gdshaderinc"
 
 uniform vec2 centre;
+uniform vec2 landing;
+uniform vec3 lamp;
 uniform vec2 turn;
 uniform float radius;
 uniform float span;
@@ -33,13 +35,28 @@ void fragment() {
 	vec2 drift = offset * 6.0;
 	vec2 ray = (pos.xz - CAMERA_POSITION_WORLD.xz) / (CAMERA_POSITION_WORLD.y - pos.y);
 	float deck = abs(length(lake_space(pos.xz + ray * (-pos.y - 0.17) + drift)) - radius);
-	vec2 rail = lake_space(pos.xz + ray * (-pos.y + 0.56) + drift);
+	vec2 top = pos.xz + ray * (-pos.y + 0.56) + drift;
+	vec2 rail = lake_space(top);
 	float arc = atan(rail.y, -rail.x) * radius;
 	float posts = 1.0 - smoothstep(0.09, 0.20, abs(mod(arc + span * 0.5, span) - span * 0.5));
 	float red = 1.0 - smoothstep(0.05, 0.19 + 0.22 * posts, abs(abs(length(rail) - radius) - 1.48));
-	float fade = 1.0 - smoothstep(32.0, 48.0, -pos.z);
+	vec2 across = normalize(centre - landing);
+	mat2 quay = mat2(across, vec2(-across.y, across.x));
+	// The reflections end with the bridge, even at the edge of an ultrawide frame.
+	float fade = smoothstep(-1.0, 4.0, dot(top - landing, quay[1]));
 	lake = mix(lake, vec3(0.33, 0.093, 0.044), red * fade * 0.46);
 	lake = mix(lake, vec3(0.082, 0.051, 0.075), (1.0 - smoothstep(1.51, 1.77, deck)) * fade * 0.57);
 	lake *= mix(1.0, 0.60 + 0.40 * smoothstep(1.38, 2.83, abs(length(p + drift) - radius)), fade);
+	// Follow the two edges of the landing, oriented along the same
+	// tangent as the end of the bridge. Reflection breaks into ripples.
+	vec2 local = (pos.xz + ray * (0.28 - pos.y) + drift * 3.0 - landing) * quay;
+	float base = (1.0 - smoothstep(7.0, 8.8, abs(local.x))) * smoothstep(-13.0, -10.0, local.y) * (1.0 - smoothstep(1.1, 2.2, local.y));
+	lake = mix(lake, vec3(0.10, 0.091, 0.096), base * 0.65);
+	vec2 crown = (pos.xz + ray * (lamp.y - pos.y) + drift * 6.0 - landing) * quay;
+	float trees = (1.0 - smoothstep(6.1, 8.5, abs(crown.x))) * smoothstep(1.2, 3.6, abs(crown.x));
+	trees *= smoothstep(-13.5, -8.5, crown.y) * (1.0 - smoothstep(-1.6, 1.5, crown.y));
+	lake = mix(lake, vec3(0.12, 0.19, 0.112), trees * 0.4);
+	float light = length((vec2(abs(crown.x), crown.y) - lamp.xz) * vec2(1.0, 0.56));
+	lake += vec3(0.37, 0.146, 0.022) * (1.0 - smoothstep(0.09, 0.76, light));
 	ALBEDO = lake;
 }

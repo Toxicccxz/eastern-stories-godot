@@ -1,11 +1,11 @@
 extends Node3D
 
 ## The lilies and red koi around the bridge piers on 翠柳湖 (d/choyin/bridge3.c).
-## The whole ring turns with the bridge. Each quadrant shares the same
+## The whole ring turns with the bridge. Each sector shares the same
 ## seven meshes of pads, buds and duckweed, all anchored at water level.
 const Shapes := preload("res://presentation/voxel/props/voxel_shapes.gd")
 const WATER := -0.62
-const QUADRANTS := 4
+const SECTORS := 9
 const BED_VARIANTS := 7
 const LEAVES: Array[String] = ["397857", "608744", "467f51", "81a859", "417d63"]
 const SHOALS: Array[Vector2] = [Vector2(4.84, 10.5), Vector2(4.41, 11.3), Vector2(-3.6, 17.0), Vector2(5.6, 29.0)]
@@ -31,11 +31,11 @@ func _init(radius: float) -> void:
 			var at := Vector3(bank * x, 0.0, rng.randf_range(-1.64, 1.64))
 			_cluster(s, bed, at, rng)
 		s.frame = Transform3D.IDENTITY
-	for i: int in SHOALS.size() * QUADRANTS:
+	for i: int in SHOALS.size() * SECTORS:
 		_koi(s, i % 2 == 0)
 	s.pool_plain_colours()
 	s.flush()
-	for i: int in range(BED_VARIANTS, BED_VARIANTS * QUADRANTS):
+	for i: int in range(BED_VARIANTS, BED_VARIANTS * SECTORS):
 		var copy := _beds[i % BED_VARIANTS].duplicate() as Node3D
 		add_child(copy)
 		_beds.append(copy)
@@ -117,8 +117,8 @@ func drift(seconds: float) -> void:
 		_beds[i].position.y = 0.005 * sin(seconds * 1.71 + i * 1.36)
 	for i: int in _fish.size():
 		var pool := SHOALS[i % SHOALS.size()]
-		var quadrant := floorf(float(i) / SHOALS.size())
-		var yaw := -TAU * quadrant / QUADRANTS - pool.y / _radius
+		var sector := floorf(float(i) / SHOALS.size())
+		var yaw := -TAU * sector / SECTORS - pool.y / _radius
 		var a := seconds * (0.54 + 0.04 * i) + i * 1.64
 		var beat := sin(7.3 * seconds + i * 1.33)
 		var body := _fish[i]
