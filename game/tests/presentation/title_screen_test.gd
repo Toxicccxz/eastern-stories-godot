@@ -375,6 +375,9 @@ func _test_shell(tree: SceneTree) -> void:
 	_check(market.visible and not road._day.visible and not road._lake.visible, "the night market appears on focus, with no tween")
 	_check(not road._heroine.visible and not road._hero.visible and road.trail.distance == distance, "neither protagonist stands in front of the troupe")
 	_check(market.fair.visible and market.fair.act.balls.size() == 3, "the real three-ball act plays on the menu")
+	_check(market._spectators.size() == 4, "four anonymous passersby watch the fair")
+	for person: Terrace.CloseUp.Person in market._spectators:
+		_check(person.get_parent() == market.fair.act and not person.look.is_empty(), "a spectator wears a local passerby's clothes")
 	await tree.process_frame
 	quit_button.grab_focus()
 	_check(road._lake.visible and not road._day.visible and not market.visible, "the lake replaces the market on the next focus")

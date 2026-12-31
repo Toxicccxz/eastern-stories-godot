@@ -24,7 +24,8 @@ var _quality := -1
 func build(spec: TitleScreenDefinition.CloseUp) -> void:
 	shot = spec
 	_focus = VoxelMapGeometry.point(shot.focus, shot.height / UNIT)
-	var scene := load(GameContent.catalog().map(shot.map_id).scene_path) as PackedScene
+	var definition := GameContent.catalog().map(shot.map_id)
+	var scene := load(definition.scene_path) as PackedScene
 	var map := scene.instantiate() as WorldMapController
 	var view := map.get_node("MapView") as WorldVoxelView
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(view.layout_path))
@@ -41,7 +42,8 @@ func build(spec: TitleScreenDefinition.CloseUp) -> void:
 		add_child(fair)
 		fair.build(layout["street_life"])
 		fair.show()
-		_gather()
+		if not shot.audience.is_empty():
+			_gather(definition.region_id)
 	if not shot.cast_zone.is_empty():
 		_locals(map, layout.get("actors", {}))
 	map.free()
@@ -138,12 +140,16 @@ func _locals(map: WorldMapController, looks: Dictionary) -> void:
 			person.set_detail(true)
 
 
-## The fair's audience belongs to the shot. They watch the turn of the
-## balls from beyond the rug, then applaud the bow in the actual routine.
-func _gather() -> void:
+## Like street traffic, spectators borrow the appearance of a passerby.
+## They have no roster entry, clock or save state of their own.
+func _gather(region: StringName) -> void:
+	var path := "res://data/%s/passersby.json" % region
+	var street: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var roles: Dictionary = street["roles"]
 	for i: int in shot.audience.size():
+		var role: Dictionary = roles[shot.audience[i]]
 		var person := Person.new()
-		person.configure(PersonLooks.card(shot.audience[i]))
+		person.configure(PersonLooks.card(role["card"]))
 		fair.act.add_child(person)
 		person.set_detail(true)
 		person.set_process(false)

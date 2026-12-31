@@ -32,7 +32,7 @@
 			"market": {
 				"map": "city.main", "cast_zone": "city.bridge", "frame": "night",
 				"focus": [1248, 3588], "height": 39, "span": 272, "yaw": 40, "pitch": 33, "radius": 548,
-				"audience": ["city.npc.walker.female", "city.npc.walker.male", "native.npc.city_scholar", "city.npc.trader2"]
+				"audience": ["woman", "man", "student", "client"]
 			},
 			"maples": {"map": "waterfog.terrace", "frame": "dusk", "focus": [449, 289], "height": 81, "span": 235, "yaw": 31, "pitch": 17, "radius": 268},
 			"falls": {"map": "oldpine.gorge", "frame": "day", "focus": [1166, 716], "height": 54, "span": 184, "yaw": 17, "pitch": 20, "radius": 393},
