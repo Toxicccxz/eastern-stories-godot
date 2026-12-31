@@ -348,11 +348,19 @@ func _scene(tree: SceneTree, session: WorldSessionController) -> Array[String]:
 	session.advance_npc_heartbeat(0.5)
 	await _settle(tree)
 	_check(session.scene_held() and hall.scene_running() and session.player_runtime().state.marks.get("大厅说起了庄规", 0) == 1, "the scene holds the player as they come in, and is marked seen")
+	var apart := false
 	for second: int in 60:
 		if not hall.scene_running():
 			break
 		session.advance_npc_heartbeat(1.0)
 		await _settle(tree)
+		var mother: NpcRuntimeState = _first(session, HALL, OLD)
+		var daughter: NpcRuntimeState = _first(session, HALL, KILLER)
+		if mother != null and daughter != null:
+			var one := hall.runtime_body_for_character(mother.character_id)
+			var other := hall.runtime_body_for_character(daughter.character_id)
+			apart = one.global_position.distance_to(other.global_position) >= MapPlacementValidator.CHARACTER_FOOTPRINT.x
+	_check(apart, "the 老妇 and her daughter stand separately when they come to the hall")
 	_check(not hall.scene_running() and not session.scene_held(), "the scene is over")
 	return _recent(ui, 30)
 

@@ -12,6 +12,13 @@ const Papers := preload("res://presentation/voxel/voxel_scene_papers.gd")
 const Ambush := preload("res://presentation/voxel/voxel_scene_ambush.gd")
 const Dragons := preload("res://presentation/voxel/voxel_scene_dragons.gd")
 const Mantle := preload("res://presentation/voxel/voxel_scene_mantle.gd")
+const Barrow := preload("res://presentation/voxel/voxel_scene_barrow.gd")
+const Surrender := preload("res://presentation/voxel/voxel_scene_surrender.gd")
+const Procession := preload("res://presentation/voxel/voxel_scene_procession.gd")
+const SOFT := preload("res://assets/audio/footsteps/step_soft_003.ogg")
+const STONE := preload("res://assets/audio/footsteps/step_stone_001.ogg")
+const WOOD := preload("res://assets/audio/footsteps/step_wood_002.ogg")
+const CLAPPER := preload("res://assets/audio/battle/clapper.wav")
 const FIRE := preload("res://assets/audio/ambience/stove.ogg")
 const BRUSH := preload("res://assets/audio/battle/brush.wav")
 const SEAL := preload("res://assets/audio/battle/seal.wav")
@@ -75,7 +82,7 @@ func sync(stage: WorldMapStaging) -> void:
 			continue
 		if run.act == &"charge" and run.index == 0 and run.progress() < 1.0:
 			charge = run
-		elif run.act in [&"cart_in", &"cart_out"] and run.progress() < 1.0:
+		elif run.act in [&"cart_in", &"cart_out", &"shove_barrow"] and run.progress() < 1.0:
 			cart = run
 		elif run.act == &"burn_mantle" and run.progress() < 1.0:
 			burning = run
@@ -98,10 +105,12 @@ func sync(stage: WorldMapStaging) -> void:
 		else:
 			_fire.volume_db = -17.0 - 14.0 * (1.0 - smoothstep(Mantle.IGNITE, 1.3, burning.elapsed)) - 39.0 * smoothstep(3.3, Mantle.ASH, burning.elapsed)
 	if is_instance_valid(_wheels):
-		if cart == null or (cart.act == &"cart_in" and cart.elapsed >= Cart.STOP):
+		if cart == null or (cart.act == &"cart_in" and cart.elapsed >= Cart.STOP) or (cart.act == &"shove_barrow" and cart.elapsed >= Barrow.STOP):
 			_wheels.stop()
 			_wheels.queue_free()
 			_wheels = null
+		elif cart.act == &"shove_barrow":
+			_wheels.volume_db = -16.0 - 35.0 * smoothstep(Barrow.STOP - 0.31, Barrow.STOP, cart.elapsed)
 		elif cart.act == &"cart_in":
 			_wheels.volume_db = -9.0 - 19.0 * (1.0 - smoothstep(0.0, 2.2, cart.elapsed)) - 40.0 * smoothstep(3.0, Cart.STOP, cart.elapsed)
 		else:
@@ -159,6 +168,55 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 				_wheels = _play(HORSE, 1.0, -26.0, 1.82)
 			if run.act == &"cart_in" and _due(run, Cart.COUGH):
 				_play(SILK, 0.79, -12.0)
+		&"bar_road":
+			if _due(run, Barrow.BAR - 0.15):
+				_play(SLICE, 0.78, -13.0)
+		&"shove_barrow":
+			if _due(run, Barrow.PUSH):
+				_wheels = _play(HORSE, 1.21, -16.0, 2.1)
+			if _due(run, Barrow.STOP):
+				_play(THOCK, 0.83, -13.0)
+			if _due(run, Barrow.DRAW):
+				_play(DRAW, 0.94, -8.0)
+		&"spring_out":
+			var delay := Barrow.STAGGER * run.index
+			if _due(run, Barrow.LEAP + delay):
+				_play(SILK, 0.91 + 0.15 * run.index, -14.0)
+			if _due(run, Barrow.LAND + delay):
+				_play(STONE, 0.88 + 0.11 * run.index, -7.0)
+		&"lay_sword":
+			if _due(run, Surrender.LIFT * run.seconds):
+				_play(SILK, 0.81, -18.0)
+			if _due(run, Surrender.LAND * run.seconds):
+				_play(THOCK, 1.18, -9.0)
+		&"escort_out":
+			if _due(run, Surrender.GRIP * run.seconds):
+				_play(SILK, 0.85, -14.0)
+			for step: int in 5:
+				if _due(run, Surrender.MARCH * run.seconds + step * 0.37):
+					_play(SOFT, 0.8 + 0.08 * (step % 2), -8.0 - 2.0 * step)
+		&"cloak_out":
+			if _due(run, 0.18 * run.seconds):
+				_play(SILK, 0.66, -10.0)
+		&"unpack_book":
+			if _due(run, Procession.UNWRAP * run.seconds):
+				_play(SILK, 0.83, -16.0)
+			if _due(run, Procession.TURN * run.seconds):
+				_play(BRUSH, 1.12, -17.0)
+		&"chant":
+			if _due(run, Procession.FLIP * run.seconds):
+				_play(BRUSH, 1.15, -18.0)
+			for beat: int in 5:
+				if _due(run, (Procession.LAST_KNOCK - beat * 0.21) * run.seconds):
+					_play(CLAPPER, 0.42, -18.0)
+		&"part_gate":
+			if _due(run, Procession.HINGE * run.seconds):
+				_play(WOOD, 0.54, -8.0)
+				_play(BRUSH, 0.55, -24.0)
+		&"file_out":
+			for crossing: float in Procession.CROSS:
+				if _due(run, crossing * run.seconds):
+					_play(STONE, 1.19 - 0.48 * crossing, -15.0)
 		&"grip_hilt":
 			if _due(run, Ambush.GRIP):
 				_play(SILK, 0.82, -18.0)

@@ -1528,8 +1528,8 @@ func looked_at() -> Vector3:
 
 
 ## The camera is on what the map looks at now, at once (a shot that cuts).
-func cut_to_anchor() -> void:
-	_target = VoxelMapGeometry.point(map.view_anchor(), 0.7)
+func cut_to_anchor(target: Vector3 = Vector3.INF) -> void:
+	_target = target if target.is_finite() else VoxelMapGeometry.point(map.view_anchor(), 0.7)
 
 
 ## The view's 主线场面 player, made on first use; null while the feel shows none of it.
@@ -2721,7 +2721,7 @@ func _stand_aside() -> Dictionary[Node3D, bool]:
 	if not occlusion.lending():
 		return aside
 	# Street traffic resumes during the alert, before the cut to battle.
-	if is_instance_valid(staging_show) and staging_show.motion.ambush.focus.is_finite():
+	if is_instance_valid(staging_show) and (staging_show.motion.ambush.focus.is_finite() or staging_show.motion.barrow.focus.is_finite()):
 		for passer: Node3D in _traffic.models.values():
 			occlusion.lend_figure(passer)
 	var to_eye: Vector3 = camera.global_basis.z
