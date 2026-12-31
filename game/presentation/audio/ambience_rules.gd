@@ -155,7 +155,14 @@ func setting_for(place: Dictionary, category: String) -> String:
 func mix(context: AmbienceContext, category: String) -> AmbienceMix:
 	var out := AmbienceMix.new()
 	out.fade_seconds = fade_seconds
-	if context.screen != MusicContext.Screen.WORLD or context.epilogue:
+	if context.epilogue:
+		return out
+	if context.screen != MusicContext.Screen.WORLD:
+		if context.screen == MusicContext.Screen.TITLE and context.title_breeze:
+			# The daylight hills, softer under the title theme. Leave the atlas quiet.
+			out.fade_seconds = 1.25
+			var hills: Dictionary = _settings.get(setting_for({}, "open"), {})
+			_add_layers(out, hills.get("day", []), -10.0, false, "day")
 		return out
 	var place: Dictionary = place_for(context.region_id, context.map_id)
 	var night: bool = _night_frames.has(context.frame)

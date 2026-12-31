@@ -14,6 +14,8 @@ const POLL_SECONDS: float = 0.25
 const SILENT_DB: float = -60.0
 
 var rules: AmbienceRules
+## Set by TitleScreen while the traveler overlooks the town.
+var title_breeze: bool = false
 ## The mix playing now (tests read it).
 var mix: AmbienceMix = AmbienceMix.new()
 ## The kind of place the sounds follow now, and the one the ground has said lately.
@@ -68,6 +70,7 @@ func _process(delta: float) -> void:
 	var waited: float = _since_poll
 	_since_poll = 0.0
 	var context := AmbienceContext.new()
+	context.title_breeze = title_breeze
 	var session: WorldSessionController = MusicDirector.read_shell(_shell, context)
 	var body: WorldCharacterBody2D = null
 	if session != null:

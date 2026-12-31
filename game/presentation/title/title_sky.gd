@@ -39,6 +39,8 @@ var _cloud_mat: ShaderMaterial
 var _ray_mat: ShaderMaterial
 var _wisp_mat: ShaderMaterial
 var _front: ColorRect
+var _weight := 1.0
+var _clouds: TextureRect
 
 
 func _init() -> void:
@@ -52,9 +54,9 @@ func _init() -> void:
 	_cloud_view = _viewport("CloudView", true)
 	_cloud_mat = _material(CLOUDS)
 	_cloud_view.add_child(_paint(_cloud_mat))
-	var clouds := _shown("Clouds", _cloud_view, CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA)
-	clouds.modulate = Color(0.84, 0.79, 0.74, 0.72)
-	add_child(clouds)
+	_clouds = _shown("Clouds", _cloud_view, CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA)
+	_clouds.modulate = Color(0.84, 0.79, 0.74, 0.72)
+	add_child(_clouds)
 	_ray_view = _viewport("RayView", false)
 	_ray_mat = _material(RAYS)
 	_ray_mat.set_shader_parameter("cloud_tex", _cloud_view.get_texture())
@@ -80,6 +82,21 @@ func front() -> Control:
 	return _front
 
 
+## The terrace brings its own sky. Fade the premultiplied clouds in RGB as
+## well as alpha, and stop the two offscreen passes once the mist clears.
+func set_weight(amount: float) -> void:
+	if amount == _weight:
+		return
+	_weight = amount
+	visible = amount > 0.0
+	_front.visible = visible
+	modulate.a = amount
+	_clouds.modulate = Color(0.84 * amount, 0.79 * amount, 0.74 * amount, 0.72)
+	_veil_mat.set_shader_parameter("opacity", amount)
+	for view: SubViewport in [_cloud_view, _ray_view]:
+		view.render_target_update_mode = SubViewport.UPDATE_WHEN_PARENT_VISIBLE if visible else SubViewport.UPDATE_DISABLED
+
+
 ## The logo's view: its strokes cut the light into shafts.
 func set_logo_texture(texture: Texture2D) -> void:
 	_ray_mat.set_shader_parameter("logo_tex", texture)
@@ -97,6 +114,8 @@ func set_bank(amount: float, where: Vector2 = Vector2(0.28, 0.325)) -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
+	if not visible:
+		return
 	var aspect: float = size.x / maxf(size.y, 1.0)
 	for mat: ShaderMaterial in [_cloud_mat, _ray_mat, _wisp_mat]:
 		mat.set_shader_parameter("time", clock)
@@ -114,7 +133,7 @@ func _process(delta: float) -> void:
 	_ray_mat.set_shader_parameter("flare", flare)
 	_wisp_mat.set_shader_parameter("residual", residual * 0.32)
 	_wisp_mat.set_shader_parameter("cover", cover * wisp_close)
-	_wisp_mat.set_shader_parameter("opacity", 0.45 + wisp_close * 0.55)
+	_wisp_mat.set_shader_parameter("opacity", (0.45 + wisp_close * 0.55) * _weight)
 	_wisp_mat.set_shader_parameter("warm", flare * 0.5)
 
 

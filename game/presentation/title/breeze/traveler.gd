@@ -1,0 +1,221 @@
+extends Node3D
+
+## The figure on the title's trail. Designed to be seen from behind and close
+## enough to pick out the wicker, the seams of the coat and the sword fittings.
+const Shapes := preload("res://presentation/voxel/props/voxel_shapes.gd")
+const SCARF := preload("res://presentation/title/breeze/traveler_scarf.gdshader")
+const HIP := 0.85
+const SHIN := 0.375
+const STEP := 0.52
+
+var _hips := Node3D.new()
+var _body := Node3D.new()
+var _head := Node3D.new()
+var _hair := Node3D.new()
+var _coat := Node3D.new()
+var _sword := Node3D.new()
+var _arms: Array[Node3D] = []
+var _legs: Array[Node3D] = []
+var _knees: Array[Node3D] = []
+var _boots: Array[Node3D] = []
+var _tails: Array[ShaderMaterial] = []
+
+
+func _init() -> void:
+	var s := Shapes.new()
+	add_child(_hips)
+	_hips.add_child(_body)
+	_hips.add_child(_coat)
+	_body.add_child(_head)
+	_body.add_child(_sword)
+	_head.add_child(_hair)
+	_dress(s)
+	_draw_sword(s)
+	_draw_head(s)
+	for side: float in [-1.0, 1.0]:
+		_draw_arm(s, side)
+		_draw_leg(s, side)
+	s.pool_plain_colours()
+	s.flush()
+	_scarf_end(0.0)
+	_scarf_end(1.0)
+	pose(0.0, 0.5, 0.0)
+
+
+func _dress(s: Shapes) -> void:
+	# Belt at 0.96 m. The back of the coat opens over a longer sea-green lining.
+	s.box(_body, Vector3(0, 0.24, 0), Vector3(0.315, 0.32, 0.224), "233751")
+	s.box(_body, Vector3(0, 0.34, 0), Vector3(0.372, 0.13, 0.217), "304762")
+	s.box(_body, Vector3(0, 0.23, 0.085), Vector3(0.23, 0.21, 0.084), "28435a")
+	s.tilted_box(_body, Vector3(-0.028, 0.183, 0.125), Vector3(0.175, 0.023, 0.012), "1e344b", Vector3(0, 0, 0.134))
+	s.tilted_box(_body, Vector3(-0.037, 0.302, 0.125), Vector3(0.043, 0.089, 0.014), "31536a", Vector3(0, 0, 0.18))
+	for side: float in [-1.0, 1.0]:
+		s.tilted_box(_body, Vector3(0.122 * side, 0.266, 0.105), Vector3(0.023, 0.256, 0.04), "182637", Vector3(0, 0, -0.18 * side))
+		s.box(_body, Vector3(0.165 * side, 0.35, 0.09), Vector3(0.046, 0.116, 0.08), "28232a")
+		s.box(_body, Vector3(0.165 * side, 0.37, 0.136), Vector3(0.024, 0.021, 0.01), "c19149")
+	s.box(_body, Vector3(0, 0.106, 0), Vector3(0.341, 0.099, 0.269), "231c23")
+	s.box(_body, Vector3(0, 0.106, 0), Vector3(0.349, 0.061, 0.28), "653921")
+	s.box(_body, Vector3(-0.108, 0.103, 0.145), Vector3(0.023, 0.081, 0.017), "d4a558")
+	s.box(_body, Vector3(-0.016, 0.098, 0.149), Vector3(0.062, 0.042, 0.026), "37211a")
+	s.box(_body, Vector3(-0.064, 0.103, 0.141), Vector3(0.015, 0.014, 0.01), "c1864d")
+	s.box(_coat, Vector3(0, -0.19, 0), Vector3(0.36, 0.52, 0.251), "192e39")
+	for i: int in 7:
+		var edge := float(i - 3) / 3.0
+		var a := absf(edge)
+		var fold := Vector3(-0.096, edge * 0.53, edge * 0.125)
+		var z := 0.146 - a * a * 0.042 + (i % 2) * 0.008
+		var panel: String = ["233247", "29394f", "1b2638"][i % 3]
+		var hem := 0.06 * a + 0.013 * (i % 2)
+		s.tilted_box(_coat, Vector3(edge * 0.185, -0.23, z), Vector3(0.088, 0.57 - hem, 0.07), "376765" if i % 2 else "427777", fold)
+		s.tilted_box(_coat, Vector3(edge * 0.18, -0.159, z + 0.031), Vector3(0.077, 0.45 - hem, 0.049), panel, fold)
+		s.tilted_box(_coat, Vector3(edge * 0.202, -0.377 + hem * 0.5, z + 0.058), Vector3(0.076, 0.025, 0.024), "172433", fold)
+	s.tilted_box(_coat, Vector3(0.234, -0.208, 0.068), Vector3(0.068, 0.554, 0.118), "1e3145", Vector3(-0.16, 0.18, 0.38))
+	# Wrap with a darker return and a knot just off the right shoulder.
+	s.box(_body, Vector3(0, 0.434, 0), Vector3(0.313, 0.112, 0.311), "8e241d")
+	s.tilted_box(_body, Vector3(0.005, 0.457, 0.04), Vector3(0.346, 0.061, 0.274), "bd3020", Vector3(0.03, 0, 0.106))
+	s.tilted_box(_body, Vector3(0.151, 0.44, 0.101), Vector3(0.117, 0.089, 0.101), "ab2a1d", Vector3(0, 0.13, -0.19))
+
+
+func _scarf_end(tail: float) -> void:
+	var mesh := PlaneMesh.new()
+	mesh.orientation = PlaneMesh.FACE_Z
+	mesh.subdivide_width = 41
+	mesh.subdivide_depth = 6
+	var mat := ShaderMaterial.new()
+	mat.shader = SCARF
+	mat.set_shader_parameter("tail", tail)
+	_tails.append(mat)
+	var end := MeshInstance3D.new()
+	end.mesh = mesh
+	end.material_override = mat
+	end.position = Vector3(0.154, 0.444 - tail * 0.035, 0.117 + tail * 0.055)
+	_body.add_child(end)
+
+
+func _draw_head(s: Shapes) -> void:
+	_head.position.y = 0.48
+	s.box(_head, Vector3(0, 0.092, 0), Vector3(0.291, 0.212, 0.263), "c0754e")
+	s.box(_head, Vector3(0, 0.121, 0.019), Vector3(0.319, 0.19, 0.291), "1b1619")
+	for i: int in 9:
+		var x := float(i - 4) * 0.037
+		var z := 0.16 - absf(x) * 0.17
+		s.tilted_box(_head, Vector3(x, 0.104 + sin(i * 4.3) * 0.018, z), Vector3(0.038, 0.138, 0.052), "201c1e" if i % 2 else "14151b", Vector3(-0.18, 0, x * 1.7))
+	_hair.position = Vector3(-0.028, 0.112, 0.179)
+	s.box(_hair, Vector3.ZERO, Vector3(0.064, 0.048, 0.062), "684125")
+	s.box(_hair, Vector3(0, -0.112, 0.021), Vector3(0.072, 0.202, 0.072), "191921")
+	s.tilted_box(_hair, Vector3(0.023, -0.141, 0.049), Vector3(0.037, 0.241, 0.034), "23242c", Vector3(-0.04, 0, 0.12))
+	s.tilted_box(_hair, Vector3(-0.026, -0.144, 0.048), Vector3(0.039, 0.174, 0.03), "12161c", Vector3(-0.12, 0, -0.16))
+	# Graduated wicker rings, bound at the brim and laced across the crown.
+	var straw: Array[String] = ["b37b42", "cc9147", "ab692e", "b6773d", "d5984c"]
+	for i: int in 8:
+		var radius := 0.398 - 0.05 * i
+		var h := 0.273 + 0.031 * i
+		var count := 32 if i < 5 else 16
+		for j: int in count:
+			var angle := TAU * j / count
+			var radial := Vector3(sin(angle), 0, cos(angle))
+			var pos := radial * radius + Vector3.UP * h
+			var width := (radius + 0.031) * tan(PI / count) * 2.0
+			# Dry straw catches the light on the shoulder of the hat.
+			var reed := Color(straw[(j * 3 + i) % 5])
+			var lit := smoothstep(0.05, 0.99, -radial.x)
+			reed = reed.darkened(0.19 * maxf(0.0, radial.x)).lerp(Color("ffe6a1"), lit * 0.87)
+			s.tilted_box(_head, pos, Vector3(width, 0.036, 0.062), reed.to_html(false), Vector3(0.25, angle, 0))
+			if i == 0:
+				s.tilted_box(_head, pos + Vector3.DOWN * 0.018, Vector3(width, 0.022, 0.064), "895025", Vector3(0, angle, 0))
+	for i: int in 16:
+		var angle := TAU * i / 16.0
+		var radial := Vector3(sin(angle), 0, cos(angle))
+		s.tilted_box(_head, radial * 0.239 + Vector3.UP * 0.395, Vector3(0.012, 0.014, 0.455), "fff2b7" if radial.x < -0.97 else "764218", Vector3(0.55, angle, 0))
+	s.box(_head, Vector3(0, 0.496, 0), Vector3(0.087, 0.044, 0.087), "c08b43")
+	s.box(_head, Vector3(-0.036, 0.512, 0), Vector3(0.022, 0.021, 0.088), "fff0ac")
+
+
+func _draw_sword(s: Shapes) -> void:
+	_sword.position = Vector3(0.055, 0.012, 0.232)
+	s.box(_sword, Vector3(-0.304, 0, 0), Vector3(0.61, 0.064, 0.047), "442921")
+	s.box(_sword, Vector3(-0.304, 0.023, 0.024), Vector3(0.594, 0.008, 0.005), "b57d54")
+	s.box(_sword, Vector3(0.124, 0, 0), Vector3(0.235, 0.037, 0.035), "6a4126")
+	for i: int in 7:
+		s.tilted_box(_sword, Vector3(0.052 + i * 0.024, 0, 0), Vector3(0.009, 0.047, 0.044), "2d2321", Vector3(0, 0, -0.23))
+	for x: float in [-0.609, -0.052, 0.221]:
+		s.box(_sword, Vector3(x, 0, 0), Vector3(0.042, 0.07, 0.055), "df9a35")
+		s.box(_sword, Vector3(x + 0.009, 0, 0), Vector3(0.008, 0.075, 0.059), "ffdc7c")
+	s.box(_sword, Vector3.ZERO, Vector3(0.034, 0.137, 0.069), "efb450")
+	s.box(_sword, Vector3(0, 0, 0.037), Vector3(0.015, 0.106, 0.01), "976023")
+
+
+func _draw_arm(s: Shapes, side: float) -> void:
+	var arm := Node3D.new()
+	_arms.append(arm)
+	_body.add_child(arm)
+	arm.position = Vector3(side * 0.183, 0.342, 0)
+	s.box(arm, Vector3(0, -0.113, 0), Vector3(0.119, 0.282, 0.171), "2d4c60")
+	s.tilted_box(arm, Vector3(0.016 * side, -0.003, 0), Vector3(0.109, 0.064, 0.181), "35536a", Vector3(0.0, 0, -side * 0.25))
+	if side < 0:
+		s.box(arm, Vector3(-0.058, -0.089, 0.066), Vector3(0.015, 0.159, 0.041), "85a8ab")
+	s.box(arm, Vector3(0, -0.181, 0.069), Vector3(0.117, 0.137, 0.053), "243e52")
+	s.box(arm, Vector3(0, -0.229, 0), Vector3(0.142, 0.074, 0.201), "172739")
+	s.box(arm, Vector3(0, -0.251, 0), Vector3(0.14, 0.037, 0.203), "30505a")
+	s.box(arm, Vector3(0, -0.322, 0), Vector3(0.093, 0.123, 0.127), "d0cfb1" if side < 0 else "233b47")
+	s.box(arm, Vector3(0, -0.369, 0), Vector3(0.1, 0.022, 0.132), "413128")
+	s.box(arm, Vector3(0, -0.425, -0.012), Vector3(0.07, 0.094, 0.103), "c87954")
+	s.box(arm, Vector3(-0.034 * side, -0.413, -0.051), Vector3(0.035, 0.05, 0.041), "eba771")
+
+
+func _draw_leg(s: Shapes, side: float) -> void:
+	var thigh := Node3D.new()
+	var knee := Node3D.new()
+	var boot := Node3D.new()
+	_legs.append(thigh)
+	_knees.append(knee)
+	_boots.append(boot)
+	_hips.add_child(thigh)
+	thigh.position.x = side * 0.125
+	thigh.add_child(knee)
+	knee.position.y = -SHIN
+	knee.add_child(boot)
+	boot.position.y = -SHIN
+	s.box(thigh, Vector3(0, -0.194, 0), Vector3(0.139, 0.417, 0.18), "172339")
+	s.box(knee, Vector3(0, -0.084, 0), Vector3(0.158, 0.205, 0.176), "202c40")
+	s.tilted_box(knee, Vector3(0, -0.124, 0.006), Vector3(0.174, 0.069, 0.198), "192233", Vector3(0.08, 0.06, -side * 0.139))
+	s.box(knee, Vector3(0, -0.205, 0), Vector3(0.123, 0.084, 0.144), "bdb8ab")
+	s.box(knee, Vector3(0, -0.294, 0), Vector3(0.114, 0.168, 0.139), "52382b")
+	for i: int in 3:
+		s.tilted_box(knee, Vector3(0, -0.238 - 0.055 * i, 0), Vector3(0.122, 0.026, 0.149), "32211c", Vector3(0, 0, side * (0.072 - 0.085 * i)))
+	s.box(boot, Vector3(0, -0.037, -0.038), Vector3(0.131, 0.096, 0.241), "473029")
+	s.box(boot, Vector3(0, -0.084, -0.038), Vector3(0.138, 0.032, 0.246), "1b181a")
+
+
+## Stride is the distance the parent has moved forward, in metres. The stance
+## foot moves backwards by exactly that distance while the other foot swings.
+func pose(seconds: float, gust: float, stride: float) -> void:
+	for mat: ShaderMaterial in _tails:
+		mat.set_shader_parameter("seconds", seconds)
+		mat.set_shader_parameter("gust", gust)
+	var breath := sin(seconds * 1.94)
+	var walking := smoothstep(0.0, 0.17, stride)
+	var phase := stride * PI / STEP
+	var swing := walking * sin(phase)
+	var backward := fposmod(stride + STEP * 0.5, STEP) - STEP * 0.5
+	_hips.position.y = HIP - SHIN * 2.0 + sqrt(4.0 * SHIN * SHIN - backward * backward)
+	_body.position.y = breath * 0.006
+	_body.rotation = Vector3(-0.039 * walking, -swing * 0.087 + breath * 0.012, 0.022 * swing)
+	_head.rotation = Vector3(-0.018 + 0.021 * breath, 0.11 * sin(0.56 * seconds), 0.026 + 0.016 * sin(1.12 * seconds))
+	_hair.rotation.z = 0.05 + gust * 0.15 + 0.044 * sin(4.8 * seconds)
+	_coat.rotation = Vector3(-0.034 - 0.11 * absf(swing), 0.084 * swing, 0.035 * gust + 0.018 * sin(3.74 * seconds))
+	_sword.rotation.z = 0.752 + 0.039 * swing + 0.009 * breath
+	for i: int in 2:
+		var side := 2.0 * i - 1.0
+		var cycle := fposmod(stride / STEP + 0.5 + i, 2.0)
+		var lift := maxf(0.0, -sin(cycle * PI)) * walking
+		var foot_z := STEP * (cycle - 0.5) if cycle <= 1.0 else STEP * 0.5 * cos((cycle - 1.0) * PI)
+		if i == 1:
+			foot_z -= 0.083 * (1.0 - walking)
+		var down := _hips.position.y - 0.1 - 0.108 * lift
+		var bend := acos(clampf(Vector2(foot_z, down).length() / (2.0 * SHIN), 0.0, 1.0))
+		_legs[i].rotation.x = atan2(-foot_z, down) + bend
+		_knees[i].rotation.x = -2.0 * bend
+		var turn := lerpf(0.289 - side * 0.073, 0.09, walking)
+		_boots[i].rotation = Vector3(bend - atan2(-foot_z, down), -side * turn, 0)
+		_arms[i].rotation = Vector3(-side * swing * 0.384 + 0.045 + breath * 0.02, 0, side * (0.19 + breath * 0.014))

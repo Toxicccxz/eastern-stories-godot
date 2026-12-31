@@ -6,6 +6,7 @@ uniform float width_ratio = 1.0;
 uniform float opening = 0.0;
 uniform float age = 0.0;
 uniform float margin = 0.30;
+uniform float hillside = 0.0;
 
 void fragment() {
 	vec2 p = UV * vec2(width_ratio, 1.0);
@@ -22,7 +23,12 @@ void fragment() {
 	float curve = 0.413 - p.y * 0.148 + 0.112 * exp(-pow(abs(p.y - 0.2) * 4.0, 2.0)) + 0.09 * smoothstep(0.74, 1.0, p.y);
 	float support = mix(margin, 0.465, smoothstep(0.77, 0.92, p.y));
 	float edge = max(curve + warp, support + 0.24 * warp);
+	// Let the pine and the trail meet the paper, keeping long captions backed.
+	float path = 0.278 + 0.148 * (1.0 - smoothstep(0.24, 0.48, p.y));
+	float hillside_support = mix(margin - 0.01, 0.48, smoothstep(0.78, 0.90, p.y));
+	edge = mix(edge, max(path + warp * 0.34, hillside_support + warp * 0.12), hillside);
 	float d = edge - p.x - 0.82 * (1.0 - opening);
+	d *= 1.0 + 0.62 * hillside;
 
 	float flecks = hash(floor(px));
 	float tooth = hash(floor(px / vec2(2.0, 1.0)));

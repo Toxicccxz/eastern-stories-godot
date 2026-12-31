@@ -65,7 +65,11 @@ The facts on file (no conclusion about what they permit is drawn here):
 
 ## Other current assets
 
-Besides the fonts, portraits and baked pictures listed below, tracked image files under `game/`
+The title landscape (`game/assets/textures/title/snow_terrace.png`) was generated with OpenAI
+ImageGen from the project's own Snow Town title concept. The traveler, foreground plants, birds,
+flag and smoke are built in Godot. No frames from the video reference are included.
+
+Besides this landscape and the fonts, portraits and baked pictures listed below, tracked image files under `game/`
 outside `addons/` are two:
 
 - `game/icon.svg`, the project icon: Godot's default new-project icon (the Godot logo), **not**

@@ -213,12 +213,12 @@ func _test_shell(tree: SceneTree) -> void:
 	_check(shell.new_game_button.get_node_or_null("Letters") != null and shell.new_game_button.get_node_or_null("Swash") != null, "with pixel letters and a stroke")
 	var quit_button: Button = shell.get_node("%QuitButton") as Button
 	_check(quit_button != null, "退出游戏 is on the menu")
-	# The first choice's place name waits for the clouds to part (it once rose over them alone),
-	# with a dark title on the unfurled sheet.
+	# The path to town takes the place of the atlas pin on New Game.
 	await tree.create_timer(1.6).timeout
 	_check(title.menu_fx.menu_alpha < 0.01 and title.caption.modulate.a < 0.01, "the place's name waits while the clouds part: name %.2f, menu %.2f" % [title.caption.modulate.a, title.menu_fx.menu_alpha])
 	await tree.create_timer(TitleScreen.MENU_UP_SECONDS - 1.6 + 0.9).timeout
-	_check(title.caption.modulate.a > 0.9 and not title.caption.text.is_empty(), "and rises with the menu: %.2f" % title.caption.modulate.a)
+	_check(title.terrace.visible and not title.sand.visible and not title.caption.visible, "New Game opens on the path, without the atlas or pin")
+	_check(shell.ambience.title_breeze and title.terrace.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the path has wind and never intercepts menu input")
 	_check(title.paper.visible and is_zero_approx(title.logo.lit), "the menu keeps black ink on paper")
 	_check(shell.new_game_button.get_node("Seal").modulate.a > 0.9, "the first option is stamped")
 	# A quick pass over one choice onto the next leaves one stroke (two once stayed out).
@@ -231,6 +231,7 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.process_frame
 	var settings: TitleScreenDefinition.Choice = title.definition.choice(&"MenuSettingsButton")
 	await tree.create_timer(2.0).timeout
+	_check(not title.terrace.visible and title.sand.visible and title.caption.visible and not shell.ambience.title_breeze, "the atlas replaces the path and its wind")
 	_check(title.sand.centre.distance_to(title.sand.place_of(settings.place)) < 1.0, "choosing 设置 flies the camera to its place")
 	_check(title.caption.text == TitleSand.place_name(settings.place) and not title.caption.text.is_empty(), "and names it: %s" % title.caption.text)
 	_check(shell.request_settings_from_main_menu() and title.visible, "设置 opens over the title")
@@ -260,7 +261,10 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.create_timer(0.1).timeout
 	_check(setup._signature.text == shell.player_name_edit.text and not setup._note.visible, "all 24 characters fit after correction")
 	_check(setup._count.get_theme_color("font_color") != UiPalette.INK_WORSE, "correcting the name clears the count warning")
-	_check(shell.cancel_new_game_setup() and title.paper.visible and title.logo.visible and title.caption.visible and title.sand.marker.visible, "cancel restores the title")
+	_check(shell.cancel_new_game_setup() and title.paper.visible and title.logo.visible and not title.caption.visible, "cancel restores the title without a pin on the path")
+	await tree.create_timer(0.9).timeout
+	_check(title.terrace.visible and not title.sand.visible and shell.ambience.title_breeze, "the path returns when setup closes")
+	_check(not title.sky.visible and not title.sky.front().visible, "the atlas sky rests once the path is clear")
 	_check(shell.request_new_game_from_menu(), "open again while the seal was arriving")
 	await tree.create_timer(0.65).timeout
 	_check(setup._pair.visible and setup._pair.position == Vector2.ZERO and setup._pair.modulate.a == 1.0 and not setup._stroke.visible and not setup._seal.visible, "reopening restores both faces without the previous name or seal")
@@ -282,11 +286,13 @@ func _test_shell(tree: SceneTree) -> void:
 			started = true
 			break
 	_check(started, "the world comes up under the title")
+	_check(title.terrace.departure > 0.0 and not shell.ambience.title_breeze, "the traveler walks as the world opens and the title ambience passes to the world")
 	for i: int in 600:
 		await tree.process_frame
 		if not title.visible:
 			break
 	_check(not title.visible and not title.entering(), "then the title is gone")
+	_check(not title.terrace.visible and not title.sky.visible, "none of the scenic passes remain on screen in play")
 	shell.queue_free()
 	await tree.process_frame
 

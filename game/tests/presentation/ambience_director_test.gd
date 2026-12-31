@@ -127,7 +127,19 @@ func _test_rules() -> void:
 	var paused := _context(&"snow", &"snow.outdoor")
 	paused.paused = true
 	_check(rules.mix(paused, "town").layers[&"birds_river"] < town.layers[&"birds_river"], "under the 系统 page: quieter")
-	_check(rules.mix(AmbienceContext.new(), "town").layers.is_empty(), "the title: no world, no sounds")
+	var title := AmbienceContext.new()
+	_check(rules.mix(title, "town").layers.is_empty(), "the title atlas stays quiet")
+	title.title_breeze = true
+	var breeze: AmbienceMix = rules.mix(title, "town")
+	var hills: AmbienceMix = rules.mix(_context(&"snow", &"snow.outdoor"), "open")
+	hills.shift(-10.0)
+	_check(breeze.layers == hills.layers and breeze.layers.has(&"dawn_chorus") and breeze.layers.has(&"wind_forest"), "the title hillside borrows the daytime birds and wind, 10 dB softer")
+	_check(breeze.sprinkles.is_empty() and is_equal_approx(breeze.fade_seconds, 1.25), "the title eases in without incidental sounds")
+	title.screen = MusicContext.Screen.LOADING
+	_check(rules.mix(title, "town").layers.is_empty(), "loading leaves the hillside behind")
+	var arrival := _context(&"snow", &"snow.outdoor")
+	arrival.title_breeze = true
+	_check(rules.mix(arrival, "town").layers == town.layers, "the world takes over even if the title is still fading")
 	var ending := _context(&"snow", &"snow.outdoor")
 	ending.epilogue = true
 	_check(rules.mix(ending, "town").layers.is_empty(), "the ending: none")

@@ -2,7 +2,7 @@ class_name TitleScreen
 extends CanvasLayer
 
 ## The title (界面重做, DECISIONS「标题画面」), behind the main menu and the dialogs opened from
-## it while no journey runs: the living 沙盘 (TitleSand), the sky that parts from the sun
+## it while no journey runs: a traveler on the path, the 沙盘 (TitleSand), the sky that parts from the sun
 ## (TitleSky, 拨云见日), the ink-lettered title (TitleLogo) and what the menu's choices do
 ## (TitleMenuFx). Choosing an option flies the camera to its place (title_screen.json) and
 ## names it; starting a journey lifts the ink off as smoke while the camera dives at where
@@ -16,6 +16,7 @@ signal entered
 const LAYER: int = 99
 const ENTERING_LAYER: int = 101
 const PAPER: Shader = preload("res://presentation/title/shaders/title_paper.gdshader")
+const Terrace := preload("res://presentation/title/breeze/terrace.gd")
 const LOGO_FROM_SECONDS: float = 0.9
 const MENU_UP_SECONDS: float = 1.91
 ## How long the white holds before the voxel animation comes onto it.
@@ -28,6 +29,9 @@ const WHITE_FROM: float = DUST_FROM + 0.95
 
 var definition: TitleScreenDefinition
 var sand: TitleSand
+var terrace := Terrace.new()
+var _on_path := true
+var _path_weight := 1.0
 var sky: TitleSky
 var logo: TitleLogo
 var menu_fx: TitleMenuFx
@@ -71,6 +75,7 @@ func _init() -> void:
 	_root.add_child(sand)
 	sand.focus_point = Vector2(0.68, 0.568)
 	sand.set_cloud_opacity(0.14)
+	_root.add_child(terrace)
 	sky = TitleSky.new()
 	sky.sun = Vector2(definition.sun_percent[0], definition.sun_percent[1]) / 100.0
 	_root.add_child(sky)
@@ -170,11 +175,21 @@ func _process(delta: float) -> void:
 	_menu_up_in = maxf(0.0, _menu_up_in - delta)
 	if not visible:
 		return
+	# Reverse from the current weight if the player runs through the menu.
+	_path_weight = move_toward(_path_weight, 1.0 if _on_path else 0.0, delta / 0.82)
+	var path := smoothstep(0.0, 1.0, _path_weight)
+	terrace.visible = path > 0.0
+	terrace.modulate.a = path
+	sand.visible = path < 1.0
+	sky.set_weight(maxf(1.0 - path, sky.cover))
+	if _entering and _on_path:
+		terrace.departure = minf(3.0, terrace.departure + delta)
 	_shell.status_label.modulate.a = menu_fx.menu_alpha
 	if not _shell.version_marks.is_empty():
 		_shell.version_marks[0].modulate.a = menu_fx.menu_alpha
 	if paper.visible:
 		_wash.set_shader_parameter("margin", menu_fx.paper_margin)
+		_wash.set_shader_parameter("hillside", path)
 		_wash.set_shader_parameter("age", sky.clock)
 		_wash.set_shader_parameter("width_ratio", _root.size.x / maxf(1.0, TitleLogo.title_box(_root.size).x))
 		_motes.queue_redraw()
@@ -214,7 +229,7 @@ func _on_state(state: ApplicationShellState) -> void:
 	var lettering: bool = mode != ApplicationShellState.Mode.NEW_GAME_SETUP
 	paper.visible = lettering
 	logo.visible = lettering
-	caption.visible = lettering
+	caption.visible = lettering and not _on_path
 	sand.marker.visible = lettering
 	var starting: bool = mode == ApplicationShellState.Mode.STARTING_SESSION and state.operation() in [
 		ApplicationShellState.Operation.NEW_GAME, ApplicationShellState.Operation.CONTINUE,
@@ -271,6 +286,9 @@ func _open_paper(amount: float) -> void:
 
 func _hide() -> void:
 	visible = false
+	sky.set_weight(0.0)
+	terrace.visible = false
+	_shell.ambience.title_breeze = false
 	layer = LAYER
 	if _weather_wait != null:
 		_weather_wait.kill()
@@ -278,6 +296,11 @@ func _hide() -> void:
 
 
 func _reset() -> void:
+	_on_path = true
+	_path_weight = 1.0
+	terrace.departure = 0.0
+	_shell.ambience.title_breeze = true
+	caption.visible = false
 	sky.cover = 1.0
 	sky.open_r = 0.0
 	sky.push = 0.0
@@ -311,6 +334,9 @@ func _on_chosen(button: Button) -> void:
 	var choice: TitleScreenDefinition.Choice = definition.choice(StringName(button.name))
 	if choice == null:
 		return
+	_on_path = button == _shell.new_game_button
+	_shell.ambience.title_breeze = _on_path
+	caption.visible = paper.visible and not _on_path
 	var place: StringName = choice.place
 	if place == &"" and _shell != null:
 		place = _shell.continue_place()
@@ -333,7 +359,7 @@ func _on_chosen(button: Button) -> void:
 	fade.tween_interval(maxf(1.0, _menu_up_in))
 	fade.tween_property(caption, "modulate:a", 1.0, 0.5)
 	fade.parallel().tween_property(sand.marker, "modulate:a", 0.9, 0.5)
-	# The choice's weather waits for the menu: snow falling past the gilding reads as sparkles.
+	# Wait until the gilding clears before the wind brings the first petals.
 	if _weather_wait != null:
 		_weather_wait.kill()
 	_weather_wait = create_tween()
@@ -350,6 +376,8 @@ func _on_chosen(button: Button) -> void:
 ## there, then faded.
 func _enter(place: StringName) -> void:
 	_entering = true
+	_shell.ambience.title_breeze = false
+	_on_path = _shell.shell_state().operation() == ApplicationShellState.Operation.NEW_GAME
 	if place == &"":
 		place = definition.new_game_place
 	layer = ENTERING_LAYER
