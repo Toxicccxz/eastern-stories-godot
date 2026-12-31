@@ -127,6 +127,8 @@ var _unseen_lines: Array[ColoredLine] = []
 var _unread_pages: Array[Callable] = []
 ## The ring and prompt on what E / A goes to (DECISIONS「手感」,「说话和交互」).
 var focus_marker: WorldFocusMarker
+## 脚力, at the player's feet while travelling or catching breath.
+var stamina_bar: WorldStaminaBar
 ## The interaction popup (DECISIONS「说话和交互」): what the target is and offers.
 var interaction_panel: InteractionPanel
 ## What NPCs say, over their heads (DECISIONS「手感」).
@@ -137,6 +139,9 @@ var _session: WorldSessionController
 var _bound_map: WorldResidentMapController
 ## As with the viewing side, remember the player's choice for this session across maps.
 var _close_view: bool = false
+## Space is both glide and confirm. Only a short, stationary tap confirms in the world.
+const GLIDE_TAP_SECONDS := 0.25
+var _glide_tap_left: float = 0.0
 ## SceneBars' progress (scene_cover()), and whether the open menu hides the card and the toasts.
 var _scene_cover: float = 0.0
 var _menu_hides_hud: bool = false
@@ -218,6 +223,9 @@ func _ready() -> void:
 	dialogue_box.configure(self)
 	add_child(dialogue_box)
 	move_child(dialogue_box, 3)
+	stamina_bar = WorldStaminaBar.new()
+	add_child(stamina_bar)
+	move_child(stamina_bar, 0)
 	dialogue_box.read_out.connect(_read_out)
 	dialogue_box.closed_unread.connect(_closed_unread)
 	epilogue = EpilogueOverlay.new()
@@ -647,7 +655,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	# (Enter / Space / A already do; 审查修补 M).
 	if _interact_presses_focus(event):
 		return
-	if _presentation_layout.frame.visible or not event.is_pressed():
+	var tap := _glide_tap_left > 0.0 and event.is_action_released(&"glide") and event.is_action(&"ui_accept")
+	if tap:
+		_glide_tap_left = 0.0
+		if _steering() or dialogue_box.guarded() or card_over():
+			return
+	if _presentation_layout.frame.visible or (not event.is_pressed() and not tap):
 		return
 	# A card covers the world (the opening card, 拜师): the confirm is its 继续's, never the
 	# place's under it.
@@ -679,12 +692,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				waits.hurry()
 		return
-	if event.is_action_pressed(&"interact") or event.is_action_pressed("ui_accept"):
+	if tap or event.is_action_pressed(&"interact") or event.is_action_pressed("ui_accept"):
 		var focused: Control = get_viewport().gui_get_focus_owner()
 		if focused != null and focused.is_visible_in_tree():
 			# A button takes A on its release: the press is not the place's action.
 			return
 		get_viewport().set_input_as_handled()
+		if event.is_action_pressed(&"glide"):
+			_glide_tap_left = 0.0 if _steering() else GLIDE_TAP_SECONDS
+			return
 		var thing: WorldNearbyThing = nearby.target()
 		# Someone is telling the player something line by line and only people stand by:
 		# A is 继续 (DECISIONS「响应性」); the row's button always is.
@@ -768,9 +784,17 @@ func _dialogue_key(event: InputEvent) -> void:
 			focused.pressed.emit()
 
 
+func _steering() -> bool:
+	var body := _bound_map.runtime_player_body() if is_instance_valid(_bound_map) else null
+	return body != null and body.movement_input_is_pressed()
+
+
 ## Tab is the GUI's "next control" before _unhandled_input sees it: while the player walks
 ## with nothing focused it steps the target here.
 func _input(event: InputEvent) -> void:
+	# Steering even briefly between the press and release spends the tap.
+	if _glide_tap_left > 0.0 and not event.is_echo() and (event.is_pressed() or _steering()):
+		_glide_tap_left = 0.0
 	if not event.is_action_pressed(&"nearby_focus") or event.is_echo() or not visible or _presentation_layout.frame.visible or menu.is_presented() or dialogue_box.is_open():
 		return
 	var focused: Control = get_viewport().gui_get_focus_owner()
@@ -1005,6 +1029,11 @@ func refocus() -> void:
 
 
 func _process(delta: float) -> void:
+	if _glide_tap_left > 0.0:
+		if not visible or menu.is_presented() or panel_open() or dialogue_box.is_open() or _steering():
+			_glide_tap_left = 0.0
+		else:
+			_glide_tap_left -= delta
 	if _session == null or not _session.is_initialized() or _session.active_map_child_count() == 0:
 		visible = false
 		if _presentation_layout != null:
@@ -1018,6 +1047,7 @@ func _process(delta: float) -> void:
 	var current: WorldResidentMapController = _session.active_map()
 	# A new map or a HUD that just reappeared refreshes now, not 0.1 s later.
 	if current != _bound_map:
+		_glide_tap_left = 0.0
 		_presentation_layout.close_frame()
 		if dialogue_box.hosting():
 			dialogue_box.close()
@@ -1037,6 +1067,7 @@ func _process(delta: float) -> void:
 	if not visible and available and not fighting:
 		_elapsed = INF
 	visible = available and not fighting
+	stamina_bar.follow(self, current as WorldMapController, delta)
 	if menu.in_pause_view():
 		# 系统 holds the world (the shell's pause): only its questions stay checked.
 		_presentation_layout.validate_open_panel()

@@ -42518,8 +42518,11 @@ msgstr "{use} 적용 해제"
 msgid "{level} 级"
 msgstr "{level}급"
 
-msgid "用 {move} 走几步。按住 {run} 奔跑。"
-msgstr "{move}로 걸어 보세요. {run} 길게 눌러 달리세요."
+msgid "用 {move} 移动。按住 {run} 奔跑，按住 {glide} 施展轻功。"
+msgstr "{move}로 이동하세요. {run}을 누른 채 달리거나 {glide}를 누른 채 경공을 펼치세요."
+
+msgid "按住轻功"
+msgstr "경공 (길게 누르기)"
 
 msgid "按住奔跑"
 msgstr "달리기 (길게)"

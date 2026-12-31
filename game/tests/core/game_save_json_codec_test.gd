@@ -138,7 +138,7 @@ func _test_counters_and_chant() -> void:
 	var plain: String = GameSaveJsonCodec.encode(source).text
 	_assert_false(plain.contains("\"counters\"") or plain.contains("\"chant\""), "none set: neither is written")
 	var player: GameSaveValueTypes.PlayerRuntimeSnapshot = source.player
-	player.character.counters = {"taolin_steps": 6}
+	player.character.counters = {"taolin_steps": 6, QinggongRules.SPENT: 234567}
 	var npc: GameSaveValueTypes.NpcSpawnStateSnapshot = source.npc_spawn_states[0]
 	npc.chant_stage = 2
 	npc.chant_left_ms = 12500
@@ -149,12 +149,14 @@ func _test_counters_and_chant() -> void:
 	if not decoded.succeeded():
 		return
 	var back: GameSaveValueTypes.NpcSpawnStateSnapshot = decoded.snapshot.npc_spawn_states[0]
-	_assert_eq(decoded.snapshot.player.character.counters, {"taolin_steps": 6}, "taolin_steps comes back")
+	_assert_eq(decoded.snapshot.player.character.counters, player.character.counters, "taolin_steps and precise stamina come back")
 	_assert_eq([back.chant_stage, back.chant_left_ms], [2, 12500], "the chant's stage and time come back")
 	_assert_eq(decoded.snapshot.maze_notes, {&"choyin.taolin.landmark.note": 4}, "the 字条's note comes back (默认)")
 	_assert_false(plain.contains("\"maze_notes\""), "no note drawn: no maze_notes written")
 	_assert_eq(GameSaveJsonCodec.encode(decoded.snapshot).text, encoded.text, "both re-encode the same")
 	var root: Dictionary = JSON.parse_string(encoded.text)
+	root["player"]["character"]["counters"][QinggongRules.SPENT] = "1000001"
+	_assert_false(_decode_root(root).succeeded(), "stamina cannot be overdrawn")
 	root["player"]["character"]["counters"] = {}
 	_assert_false(_decode_root(root).succeeded(), "empty counters are refused (never written)")
 	root = JSON.parse_string(encoded.text)

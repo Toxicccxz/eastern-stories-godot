@@ -289,6 +289,11 @@ func _shape_beds(depth: Dictionary[Vector2i, float], cliffs: VoxelCliffs) -> voi
 				var rise := maxf(0.0,beds[cell]-beds[at])*smoothstep(0.0,1.7,shelf-i+1.0)
 				beds[at] += snappedf(rise,0.08)
 
+## Height of the water drawn at this point (map pixels), independent of the bed.
+func surface_at(at: Vector2) -> float:
+	var cell := Vector2i((at / 16.0).floor()) * 16 + Vector2i(8, 8)
+	return levels.get(cell, 0.0)
+
 ## Stand on the submerged stones. Interpolate between cell centres so a walker
 ## climbs the bank smoothly; a dry cell or a plank deck has zero depth.
 func wading_depth(at: Vector2) -> float:

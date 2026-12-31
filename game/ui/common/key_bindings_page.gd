@@ -12,6 +12,7 @@ signal closed
 const ROWS: Array[Array] = [
 	["走路", [&"move_up", &"move_left", &"move_down", &"move_right"]],
 	["按住奔跑", [&"run"]],
+	["按住轻功", [&"glide"]],
 	["交互 · 继续", [&"interact"]],
 	["确认", [&"ui_accept"]],
 	["返回 · 取消", [&"ui_cancel"]],
@@ -40,7 +41,7 @@ const ROWS: Array[Array] = [
 
 const Art := preload("res://ui/common/settings_book_art.gd")
 ## Rows a side, and a row's height (the two sides hold every row of ROWS: a test counts).
-const HALF := 13
+const HALF := 14
 const ROW := 32 # The right page's last line clears the 返回 button below it.
 const KEY_START := 176
 const PAD_START := 409

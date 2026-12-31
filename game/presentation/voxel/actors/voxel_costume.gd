@@ -158,12 +158,14 @@ func _tie(s: Shapes, head: float, colour: Color) -> void:
 
 ## The breeze travels from knot to tip. Join each box to the last so that the
 ## length stays the same even when the ribbon comes down after a run.
-func flutter(t: float, delta: float, walking: bool, flat: float, gait: float = 0.0, pace: float = 0.0) -> void:
-	if _sash != null and (gait > 0.0 or _sash.basis != Basis.IDENTITY):
-		var turn := Basis.from_euler(Vector3(-0.28, 0, -0.38 + 0.24*sin(pace - 0.5))*gait)
+func flutter(t: float, delta: float, walking: bool, flat: float, gait: float = 0.0, pace: float = 0.0, glide: float = 0.0) -> void:
+	if _sash != null and (gait > 0.0 or glide > 0.0 or _sash.basis != Basis.IDENTITY):
+		var angles := Vector3(-0.28, 0, -0.38 + 0.24*sin(pace - 0.5))*gait
+		var turn := Basis.from_euler(angles.lerp(Vector3(-0.2, 0, -0.87 + 0.17*sin(t*11.3)), glide))
 		_sash.transform = Transform3D(turn, _waist_knot - turn*_waist_knot)
-	if _tail != null and (gait > 0.0 or _tail.basis != Basis.IDENTITY):
-		var turn := Basis.from_euler(Vector3(0.29 + 0.10*sin(2.0*pace - 0.9), 0, 0.14*sin(pace))*gait)
+	if _tail != null and (gait > 0.0 or glide > 0.0 or _tail.basis != Basis.IDENTITY):
+		var angles := Vector3(0.29 + 0.10*sin(2.0*pace - 0.9), 0, 0.14*sin(pace))*gait
+		var turn := Basis.from_euler(angles.lerp(Vector3(0.69 + 0.08*sin(t*12.4), 0, 0.11*sin(t*6.2)), glide))
 		_tail.transform = Transform3D(turn, _hair_knot - turn*_hair_knot)
 	if _ribbon == null:
 		return
@@ -176,6 +178,9 @@ func flutter(t: float, delta: float, walking: bool, flat: float, gait: float = 0
 		if gait > 0.0:
 			tilt = lerpf(tilt, 0.04 + (0.10 + 0.19*u)*sin(pace - 6.1*u), gait)
 			yaw = lerpf(yaw, 0.21 + 0.19*sin(pace - 3.2*u), gait)
+		if glide > 0.0:
+			tilt = lerpf(tilt, 0.18 - 0.27*u + 0.16*sin(t*14.0 - 8.2*u), glide)
+			yaw = lerpf(yaw, 0.18 + 0.12*sin(t*6.3 - 4.2*u), glide)
 		var turn := Basis.from_euler(Vector3(lerpf(tilt, -1.55, flat), yaw, 0.56*sin(4.35*t - 4.1*u)))
 		var span: Vector3 = -turn.z*0.095
 		_ribbon.set_instance_transform(i, Transform3D(turn.scaled_local(Vector3(0.147 - 0.036*u, 0.041, 0.112)), end + span*0.5))

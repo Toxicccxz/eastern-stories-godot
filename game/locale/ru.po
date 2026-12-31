@@ -47191,8 +47191,11 @@ msgstr "Отменить применение: {use}"
 msgid "{level} 级"
 msgstr "Уровень {level}"
 
-msgid "用 {move} 走几步。按住 {run} 奔跑。"
-msgstr "Шаг — {move}. Удерживайте {run}, чтобы бежать."
+msgid "用 {move} 移动。按住 {run} 奔跑，按住 {glide} 施展轻功。"
+msgstr "Двигайтесь с помощью {move}. Удерживайте {run} для бега или {glide} для лёгкого шага."
+
+msgid "按住轻功"
+msgstr "Лёгкий шаг (удерживать)"
 
 msgid "按住奔跑"
 msgstr "Бег (зажать)"

@@ -125,6 +125,8 @@ func _process(delta: float) -> void:
 		Place.ABOVE: screen + Vector2(-_prompt.size.x / 2.0, -PROMPT_LIFT - _prompt.size.y),
 	}
 	var avoid: Array[Rect2] = [_ui.card_rect(), player_rect(map)]
+	if _ui.stamina_bar.visible:
+		avoid.append(_ui.stamina_bar.get_global_rect())
 	var voxel := map.get_node_or_null("MapView") as WorldVoxelView
 	# When the player rules out both lower positions, clear the writing
 	# on a tall sign even when the camera is close.

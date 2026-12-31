@@ -87,7 +87,7 @@ func _test_data() -> void:
 		_check(not tip.allows.has(TipCoach.SKIP_ACTION), "%s keeps the skip's key for the skip" % tip.tip_id)
 	_check(GameContent.catalog().tip(&"move") != null and GameContent.catalog().tip(&"move").learned_by == &"moved", "the walking tip")
 	var move: TipDefinition = GameContent.catalog().tip(&"move")
-	_check(move.guided() and move.target == &"player" and move.allows == [&"move_up", &"move_left", &"move_down", &"move_right", &"run"], "the movement guide accepts walking and running: %s" % [move.allows])
+	_check(move.guided() and move.target == &"player" and move.allows == [&"move_up", &"move_left", &"move_down", &"move_right", &"run", &"glide"], "the guide accepts walking, running and gliding: %s" % [move.allows])
 	# 新手提示 B: the fight's steps in their order; E is the fight's 换目标, so the confirm alone chooses.
 	var chain: Array[StringName] = []
 	for tip: TipDefinition in tips:
@@ -182,7 +182,7 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	await _frames(tree, 30)
 	_check(coach.shown_tip() == &"" and not session.world_time_held(), "not at once: %s" % coach.shown_tip())
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"move", 200)
-	_check(coach.shown_tip() == &"move" and coach.guiding() and coach.shown_text().contains("【W】") and coach.shown_text().contains("【Shift】"), "walk and run keys on the first step: %s" % coach.shown_text())
+	_check(coach.shown_tip() == &"move" and coach.guiding() and coach.shown_text().contains("【W】") and coach.shown_text().contains("【Shift】") and coach.shown_text().contains("【Space】"), "all three movement keys on the first step: %s" % coach.shown_text())
 	await _frames(tree, 3)
 	var map: WorldMapController = session.active_map() as WorldMapController
 	var body: WorldCharacterBody2D = map.runtime_player_body()
@@ -280,12 +280,27 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	Input.action_press(&"move_left")
 	for frame: int in 20:
 		await tree.physics_frame
+	tree.root.push_input(_bound(&"glide", true))
+	tree.root.push_input(_bound(&"glide", true, false))
+	_check(not ui.interaction_open(), "Space while steering does not address the waiter")
 	Input.action_release(&"move_left")
 	_check(body.global_position.distance_to(from) < 1.0, "the player stands while it shows: %.1f" % body.global_position.distance_to(from))
 	await _frames(tree, 2)
-	_act(tree, &"interact")
+	tree.root.push_input(_bound(&"glide", true))
+	Input.action_press(&"move_left")
 	await _frames(tree, 2)
-	_check(ui.interaction_open() and NewcomerTips.is_learned(&"talk"), "E opens the popup: talk learned")
+	Input.action_release(&"move_left")
+	tree.root.push_input(_bound(&"glide", true, false))
+	_check(not ui.interaction_open(), "Space first, direction second and released first: still no talk")
+	tree.root.push_input(_bound(&"glide", true))
+	await _frames(tree, 20)
+	tree.root.push_input(_bound(&"glide", true, false))
+	_check(not ui.interaction_open(), "holding Space while stationary is not a tap")
+	tree.root.push_input(_bound(&"glide", true))
+	_check(not ui.interaction_open(), "Space waits for release")
+	tree.root.push_input(_bound(&"glide", true, false))
+	await _frames(tree, 2)
+	_check(ui.interaction_open() and NewcomerTips.is_learned(&"talk"), "a stationary tap of Space opens the popup: talk learned")
 	# The popup's step: 打听 lit and focused; other rows and Esc wait.
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"popup", 120)
 	await _frames(tree, 3)

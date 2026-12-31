@@ -407,17 +407,24 @@ func _test_page(tree: SceneTree, session: WorldSessionController) -> void:
 	var body: WorldCharacterBody2D = session.active_map().runtime_player_body()
 	var at := body.global_position
 	Input.action_press(&"run")
+	Input.action_press(&"glide")
 	Input.action_press(&"move_right")
 	await tree.physics_frame
 	hud.menu.close()
 	await tree.physics_frame
 	await tree.physics_frame
-	_check(body.global_position == at and not body.running and body.movement_input_quarantined(), "a held direction and RT from the map do not run on closing it")
+	_check(body.global_position == at and not body.running and not body.gliding and body.movement_input_quarantined(), "a direction and the triggers held from the map do not move on closing it")
 	Input.action_release(&"move_right")
 	await tree.physics_frame
 	await tree.physics_frame
 	_check(not body.movement_input_quarantined(), "only the direction has to be released")
 	Input.action_release(&"run")
+	Input.action_press(&"move_right")
+	await tree.physics_frame
+	await tree.physics_frame
+	_check(not body.gliding and body.stamina_fraction() == 1.0, "holding LT from zooming out does not glide on the next step")
+	Input.action_release(&"move_right")
+	Input.action_release(&"glide")
 	await tree.process_frame
 
 
@@ -452,16 +459,17 @@ func _test_pad_steering(tree: SceneTree, page: MapPage, here: StringName, state:
 	page._cell_input(motion)
 	_check(page.get_viewport().is_input_handled(), "the stick's tilt does not step from place to place")
 	var zoom: float = page._zoom
-	page.hide()
-	Input.action_press(&"run")
-	Input.action_press(&"map_zoom_in")
-	page.show()
-	page.cell_buttons[other].grab_focus()
-	page._process(0.3)
-	_check(page._zoom == zoom, "RT held from a run does not zoom on opening the map")
-	Input.action_release(&"run")
-	Input.action_release(&"map_zoom_in")
-	page._process(0.01)
+	for pair: Array in [[&"run", &"map_zoom_in"], [&"glide", &"map_zoom_out"]]:
+		page.hide()
+		Input.action_press(pair[0])
+		Input.action_press(pair[1])
+		page.show()
+		page.cell_buttons[other].grab_focus()
+		page._process(0.3)
+		_check(page._zoom == zoom, "a trigger held to %s does not zoom on opening the map" % pair[0])
+		Input.action_release(pair[0])
+		Input.action_release(pair[1])
+		page._process(0.01)
 	Input.action_press(&"map_zoom_in")
 	page._process(0.3)
 	Input.action_release(&"map_zoom_in")

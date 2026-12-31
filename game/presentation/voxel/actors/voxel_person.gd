@@ -151,6 +151,19 @@ var walking: bool = false
 var running: bool = false
 var run_speed_px: float = 0.0
 var _run: float = 0.0
+## 轻功. Each whole step starts with the toe brushing down (even right, odd left).
+## Only the articulated body rises; its root stays on the same walking plane.
+var gliding: bool = false:
+	set(value):
+		if value and not gliding:
+			glide_steps = 0.0
+			glide_lift = 0.0
+		gliding = value
+var glide_steps: float = 0.0
+var glide_lift: float = 0.0
+var _glide: float = 0.0
+var glide_blend: float:
+	get: return smoothstep(0.0, 1.0, _glide)
 ## Whether the person is in a fight (take_guard(), stand_down()): it stands on guard, its weapon
 ## in its hand.
 var fighting: bool = false
@@ -1186,13 +1199,24 @@ func _process(delta: float) -> void:
 		_sledge.position.y = -0.45 * _torso_k
 		if not working or not at_ease or walking or fighting:
 			_downswing = false
-	var was_running: bool = _run > 0.0
-	if walking and not fighting and limp == 0.0 and saddle == 0.0 and staged_amount == 0.0 and not sitting and _sit == 0.0:
-		_run = move_toward(_run, 1.0 if running else 0.0, delta*8.0)
+	var was_striding: bool = _run > 0.0 or _glide > 0.0
+	if not fighting and limp == 0.0 and saddle == 0.0 and staged_amount == 0.0 and not sitting and _sit == 0.0:
+		_run = move_toward(_run, 1.0 if running else 0.0, delta*8.0) if walking else 0.0
+		if gliding and walking:
+			if _glide == 0.0:
+				glide_steps = 0.0
+			glide_steps += run_speed_px*delta/FootstepPlayer.GLIDE_STRIDE_PX
+			_glide = minf(1.0, _glide + delta/0.065)
+		elif _glide > 0.0:
+			# Releasing the key at the apex lands in place, without another step.
+			_glide = maxf(0.0, _glide - delta/0.12)
 	else:
 		_run = 0.0
-	if was_running and _run == 0.0:
+		_glide = 0.0
+	if was_striding and _run == 0.0 and _glide == 0.0:
 		_unbend()
+	var glide := glide_blend
+	glide_lift = 0.0
 	var gait := smoothstep(0.0, 1.0, _run)
 	var cadence := lerpf(10.5, PI*run_speed_px/FootstepPlayer.RUN_STRIDE_PX, gait)
 	pace += delta * (cadence if walking else 1.0)
@@ -1237,7 +1261,7 @@ func _process(delta: float) -> void:
 		frame.position = Vector3(OFF_THE_HORSE*flat if saddle > 0.0 else 0.0, lerpf(saddle, LIE_LIFT, flat), 0.0)
 	var serving: bool = false
 	if costume != null and costume.visible:
-		costume.flutter(clock, delta, walking, flat, gait, pace)
+		costume.flutter(clock, delta, walking, flat, gait, pace, glide)
 		if costume.tray != null:
 			serving = (
 				working and at_ease and not walking and not fighting and stance == 0.0
@@ -1322,8 +1346,8 @@ func _process(delta: float) -> void:
 		_tremble()
 		_blink()
 		return
-	if gait > 0.0:
-		_run_pose(gait)
+	if gait > 0.0 or glide > 0.0:
+		_stride_pose(gait, glide)
 		_tremble()
 		_blink()
 		return
@@ -1418,17 +1442,34 @@ func _process(delta: float) -> void:
 
 ## Keep the walk's phase through acceleration. At full stride the hips rise between
 ## footfalls and the trailing foot folds up before passing the planted leg.
-func _run_pose(gait: float) -> void:
-	var swing := sin(pace)
+func _stride_pose(gait: float, glide: float) -> void:
+	var swing := sin(pace) if walking else 0.0
 	var hip := 0.57*_legs_k
 	var reach := hip - FOOT
 	var drop := reach*(0.20 - 0.18*swing*swing)
-	var lean := _stoop() + Vector3(0.29 + 0.03*cos(2.0*pace), 0.18*swing, 0.04*swing)*gait
-	var bow := Basis.from_euler(lean)
+	var lean := Vector3(0.29 + 0.03*cos(2.0*pace), 0.18*swing, 0.04*swing)*gait
 	var rise := lerpf(absf(swing)*0.045, -drop, gait)
-	torso.transform = Transform3D(bow, Vector3.UP*rise + (Vector3.UP - bow.y)*hip*gait)
+	var hip_y := hip - drop*gait
+	var head_turn := Vector3(-0.22, -0.15*swing, -0.03*swing)*gait
+	var flex := lerpf(gait, 1.0, glide)
+	var sweep := sin((glide_steps - 0.07)*PI)
+	var air := 0.0
+	if glide > 0.0:
+		# A brief gather over the toe, then a ballistic arc to the next foot.
+		var t := clampf((fmod(glide_steps, 1.0) - 0.14)/0.86, 0.0, 1.0)
+		air = 4.0*t*(1.0 - t)
+		glide_lift = 0.46*air*glide
+		# Sink over the planted foot and open out along the flight, shoulder
+		# leading opposite the raised knee. Keep looking ahead of the turn.
+		var gather := reach*(0.24 - 0.21*air)
+		rise = lerpf(rise, -gather, glide) + glide_lift
+		hip_y = lerpf(hip_y, hip - gather, glide) + glide_lift
+		lean = lean.lerp(Vector3(0.39 - 0.17*air, 0.36*sweep, 0.085*sweep), glide)
+		head_turn = head_turn.lerp(Vector3(-0.28 + 0.13*air, -0.32*sweep, -0.06*sweep), glide)
+	var bow := Basis.from_euler(lean + _stoop())
+	torso.transform = Transform3D(bow, Vector3.UP*rise + (Vector3.UP - bow.y)*hip*flex)
 	# Counter the shoulders at the neck so that the gaze stays on the road.
-	var head := Basis.from_euler(Vector3(-0.22, -0.15*swing, -0.03*swing)*gait)
+	var head := Basis.from_euler(head_turn)
 	_bend(neck, head, _y(1.2))
 	if costume != null:
 		costume.crown.basis = head
@@ -1438,17 +1479,30 @@ func _run_pose(gait: float) -> void:
 		var recovery := maxf(0.0, -side*cos(pace))
 		var heel := 0.38*maxf(back, 0.0) + 0.55*recovery
 		var ankle_drop := reach - drop - 0.12*heel - 0.22*reach*recovery*(1.0 + back)
+		var ankle_back := 0.80*reach*back
+		var arm := Vector3(lerpf(-0.55*0.75*back, 0.15 - 0.84*back, gait), 0, -side*0.12*gait)
+		var elbow := (-1.08 - 0.25*back)*gait
+		if glide > 0.0:
+			# One leg extends long behind, the leading knee stays folded until
+			# the last instant. The hands sweep out to balance the next landing.
+			var trail := side*sweep
+			var tucked := maxf(0.0, -side*cos((glide_steps - 0.07)*PI))
+			var toe := 0.28 + 0.60*maxf(trail, 0.0) + 0.32*tucked
+			heel = lerpf(heel, toe, glide)
+			ankle_back = lerpf(ankle_back, reach*trail*(0.75 + 0.22*trail), glide)
+			ankle_drop = lerpf(ankle_drop, reach*(0.76 - 0.13*tucked - (0.15 + 0.16*trail)*air) - 0.12*toe, glide)
+			arm = arm.lerp(Vector3(0.26 - 0.96*trail, 0, -side*(0.33 + 0.61*air)), glide)
+			elbow = lerpf(elbow, -0.45 - 0.37*trail, glide)
 		# Aim both equal-length halves at the ankle, knee forward. Beyond full
 		# extension the shoe leaves the ground instead of stretching the leg.
-		var target := Vector2(0.80*reach*back, ankle_drop)
+		var target := Vector2(ankle_back, ankle_drop)
 		var bend := acos(minf(1.0, target.length()/reach))
 		var thigh := atan2(target.x, target.y) - bend
-		_place(legs[i], Vector3(lerpf(0.55*back, thigh, gait), 0, 0), hip - drop*gait)
-		_bend(knees[i], Basis(Vector3.RIGHT, 2.0*bend*gait), -reach/2.0)
-		_bend(ankles[i], Basis(Vector3.RIGHT, (heel - thigh - 2.0*bend)*gait), -reach)
-		var arm := lerpf(-0.55*0.75*back, 0.15 - 0.84*back, gait)
-		_turn(arms[i], Vector3(arm, 0, -side*0.12*gait))
-		_bend(elbows[i], Basis(Vector3.RIGHT, (-1.08 - 0.25*back)*gait), -UPPER_ARM*_torso_k)
+		_place(legs[i], Vector3(lerpf(0.55*back, thigh, flex), 0, 0), hip_y)
+		_bend(knees[i], Basis(Vector3.RIGHT, 2.0*bend*flex), -reach/2.0)
+		_bend(ankles[i], Basis(Vector3.RIGHT, (heel - thigh - 2.0*bend)*flex), -reach)
+		_turn(arms[i], arm)
+		_bend(elbows[i], Basis(Vector3.RIGHT, elbow), -UPPER_ARM*_torso_k)
 
 
 ## Pause to dab the brow between breaths. Keep the bundle upright while

@@ -209,6 +209,7 @@ var _door_open: Dictionary[StringName, bool] = {}
 var _alerted: Dictionary[StringName, bool] = {}
 var _wade_from: Dictionary[StringName, Vector3] = {}
 var _last_running_foot: int = -1
+var _last_glide_step: int = -1
 var _ground_layer: TileMapLayer
 ## 主线场面 (DECISIONS「主线场面」): a key moment of the main story on this map, shown as it
 ## happens (VoxelStoryFx; made with the world on a map that has such a scene); seconds till the
@@ -655,6 +656,7 @@ func release_world() -> void:
 	_alerted.clear()
 	_wade_from.clear()
 	_last_running_foot = -1
+	_last_glide_step = -1
 	_ground_layer = null
 
 ## A region-wide default beside the map's config (data/<region>/voxel/<name>); {} without one.
@@ -1312,7 +1314,11 @@ func _sync_actors(delta: float) -> void:
 		var next: Vector3 = VoxelMapGeometry.point(at,0.02)
 		var model: Node3D = actor.get_child(0) as Node3D
 		if model is Person:
-			next.y -= geometry.water.wading_depth(at)
+			var height := -geometry.water.wading_depth(at)
+			var lift := (model as Person).glide_blend
+			if lift > 0.0 and _shallow(_ground_kind(at)):
+				height = lerpf(height, geometry.water.surface_at(at), lift)
+			next.y += height
 		# 战斗观感 A: a placed figure is drawn toward its place (it stands there, not walking).
 		var place: Array = _placed.get(id,[]) if placed_blend > 0.0 else []
 		if not place.is_empty():
@@ -1327,6 +1333,7 @@ func _sync_actors(delta: float) -> void:
 			# between the walk and idle poses on the intervening frames.
 			model.walking = (body.velocity.length_squared()>1.0 if body == map.player_body else step>0.003) and step<1.5 and place.is_empty()
 		if model is Person:
+			(model as Person).gliding = body.gliding and (model as Person).walking
 			(model as Person).running = body.running and (model as Person).walking
 			(model as Person).run_speed_px = body.get_real_velocity().length() if body == map.player_body else 0.0
 			if _detail_bounds.has_area():
@@ -1431,10 +1438,14 @@ func _sync_actors(delta: float) -> void:
 		if marked and not _alerted.get(id, false) and not placing() and _touches() != null:
 			touches.startle(model, alert_marks.get(id))
 		_alerted[id] = marked
-		if model.get(&"walking") == true and not model is Flyer:
+		# A gliding foot touches the surface only between arcs. On release or
+		# exhaustion it can land in the ford even if movement has already stopped.
+		var skimming := model is Person and (model as Person).gliding
+		var landed := body == map.player_body and _last_glide_step >= 0 and step < 1.5 and place.is_empty()
+		if not skimming and not model is Flyer and (model.get(&"walking") == true or landed):
 			_wade(id, body, next)
 		if body == map.player_body and model is Person:
-			_running_step(model as Person, body)
+			_player_step(model as Person, body, next)
 		_sync_watch_cone(actor, body)
 	for id: StringName in actors.keys():
 		if not seen.has(id):
@@ -1598,21 +1609,44 @@ static func _held(rows: Array, id: StringName) -> bool:
 	return false
 
 
-## The toe skims the ground once each half cycle of the running pose. Keep the
-## grit at the planted foot, even through a turn or extra frames between steps.
-func _running_step(person: Person, body: WorldCharacterBody2D) -> void:
-	if not person.running or person.saddle != 0.0 or not person.is_visible_in_tree():
+## The planted foot changes once per running half cycle, or once per full arc
+## of 轻功. A long render frame may miss the instant the toe grazed the surface.
+func _player_step(person: Person, body: WorldCharacterBody2D, next: Vector3) -> void:
+	if not person.running:
 		_last_running_foot = -1
+	if not person.gliding:
+		_last_glide_step = -1
+	if not (person.running or person.gliding) or person.saddle != 0.0 or not person.is_visible_in_tree():
 		return
-	var foot: int = floori(person.pace / PI) % 2
-	var previous: int = _last_running_foot
-	_last_running_foot = foot
-	if previous < 0 or previous == foot or _touches() == null:
+	var foot: int
+	if person.gliding:
+		var stride := floori(person.glide_steps)
+		if stride == _last_glide_step:
+			return
+		_last_glide_step = stride
+		_wade_from[body.character_id] = next
+		foot = stride % 2
+	else:
+		foot = floori(person.pace / PI) % 2
+		var previous: int = _last_running_foot
+		_last_running_foot = foot
+		if previous < 0 or previous == foot:
+			return
+	if _touches() == null:
 		return
 	var at: Vector3 = world.to_local(person.sole(foot))
+	var ground := _ground_kind(body.global_position)
+	if person.gliding and _shallow(ground):
+		at.y = geometry.water.surface_at(body.global_position) + 0.02
+		touches.splash(at, true)
+		return
 	at.y = 0.06
 	var damp: bool = geometry.wet != null and geometry.wet.amount > 0.1
-	touches.scuff(at, body.facing, _ground_kind(body.global_position), damp)
+	touches.scuff(at, body.facing, ground, damp, person.gliding)
+
+
+func _shallow(kind: String) -> bool:
+	return (VoxelWeather.part("wade").get("kinds", []) as Array).has(kind)
 
 
 ## 世界演出: one walking through shallow water splashes every stride.
@@ -1624,9 +1658,10 @@ func _wade(id: StringName, body: WorldCharacterBody2D, at: Vector3) -> void:
 	_wade_from[id] = at
 	if last == Vector3.INF or _touches() == null:
 		return
-	if (look.get("kinds", []) as Array).has(_ground_kind(body.global_position)):
+	if _shallow(_ground_kind(body.global_position)):
 		# The drops start at the surface even when the feet are under it.
-		if touches.splash(Vector3(at.x,0.02,at.z)):
+		at.y = geometry.water.surface_at(body.global_position) + 0.02
+		if touches.splash(at):
 			geometry.water.disturb(at,wind.clock)
 
 

@@ -35,6 +35,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_window_focus(tree, shell)
 		await _test_walk_by_position(tree, shell)
 		await _test_run_input(tree)
+		await _test_glide_input(tree, shell)
 		await _test_key_page(tree, shell)
 		await _test_pause_in_epilogue(tree, shell)
 		shell.queue_free()
@@ -133,6 +134,8 @@ func _test_card_after_pause(tree: SceneTree, shell: ApplicationShellController) 
 			await _joy(tree, JOY_BUTTON_A)
 		elif label.begins_with("E"):
 			await _key(tree, KEY_E, true)
+		elif not String(case[2]).is_empty():
+			await _key(tree, KEY_SPACE)
 		else:
 			await _key(tree, KEY_ENTER)
 		await _frames(tree, 2)
@@ -206,6 +209,43 @@ func _test_run_input(tree: SceneTree) -> void:
 	_check(not Input.is_action_pressed(&"run"), "releasing RT stops running")
 
 
+func _test_glide_input(tree: SceneTree, shell: ApplicationShellController) -> void:
+	var session: WorldSessionController = shell.runtime_host().current_session()
+	var ui := session.shared_ui()
+	var map := session.active_map() as WorldMapController
+	var body := map.runtime_player_body()
+	var bar := ui.stamina_bar
+	_check(not bar.visible, "full breath leaves the view clear")
+	Input.parse_input_event(_motion(JOY_AXIS_TRIGGER_LEFT, 1.0))
+	await tree.process_frame
+	_check(Input.is_action_pressed(&"glide") and not Input.is_action_pressed(&"run"), "LT asks for lightness only")
+	Input.parse_input_event(_motion(JOY_AXIS_TRIGGER_LEFT, 0.0))
+	await tree.process_frame
+	_check(not Input.is_action_pressed(&"glide"), "LT released")
+	var space := InputEventKey.new()
+	space.keycode = KEY_SPACE
+	space.pressed = true
+	Input.parse_input_event(space)
+	await tree.process_frame
+	_check(Input.is_action_pressed(&"glide") and not body.gliding, "Space alone takes no stride")
+	Input.action_press(&"move_down")
+	await _frames(tree, 5)
+	_check(body.gliding and body.stamina_fraction() < 1.0 and bar.visible, "a stride with Space spends breath and shows the bar")
+	_check(bar.position.y > map.screen_position(body.global_position).y and bar.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the stroke is below the feet and takes no clicks")
+	Input.action_release(&"move_down")
+	var release := space.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await _frames(tree, 2)
+	_check(not ui.interaction_open() and not body.gliding and bar.visible, "release leaves the bar while recovering")
+	ui.menu.open(GameMenu.Tab.CHARACTER)
+	await _frames(tree, 2)
+	_check(not bar.visible, "the menu hides the stroke")
+	ui.menu.close()
+	await _frames(tree, 60)
+	_check(body.stamina_fraction() == 1.0 and not bar.visible, "the bar fades at full breath")
+
+
 ## Esc in the dialogue box opens 系统 (it was dead there); the box stands where it was and
 ## E goes on once the game resumes. Back on a pad does the same.
 func _test_pause_in_dialogue(tree: SceneTree, shell: ApplicationShellController) -> void:
@@ -233,6 +273,9 @@ func _test_pause_in_dialogue(tree: SceneTree, shell: ApplicationShellController)
 	await _joy(tree, JOY_BUTTON_BACK)
 	await _frames(tree, 2)
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.PLAYING and box.line() == "第二句话。", "and back")
+	await _key(tree, KEY_SPACE)
+	box.finish_typing()
+	_check(box.line() == "第三句话。", "Space still confirms in dialogue")
 	box.close()
 	await _frames(tree, 2)
 	# A conversation the box hosts (打听's topics) is still left with Esc, not paused over.
@@ -457,6 +500,7 @@ func _test_key_page(tree: SceneTree, shell: ApplicationShellController) -> void:
 	var walk: Array[String] = page.row_text("走路")
 	_check(walk.size() == 2 and walk[0] == "W / A / S / D / 方向键" and walk[1] == "LS / 十字键", "走路: keys and pad: %s" % [walk])
 	_check(page.row_text("按住奔跑") == ["Shift", "RT"], "held while walking: %s" % [page.row_text("按住奔跑")])
+	_check(page.row_text("按住轻功") == ["Space", "LT"], "glide while moving: %s" % [page.row_text("按住轻功")])
 	var right_rows := KeyBindingsPage.ROWS.size() - KeyBindingsPage.HALF
 	_check(138 + 37 + right_rows * KeyBindingsPage.ROW <= page.back_button.position.y, "the last binding clears 返回 after the book opens")
 	_check(page.row_text("暂停（系统）") == ["Esc", "视图键"], "暂停: %s" % [page.row_text("暂停（系统）")])

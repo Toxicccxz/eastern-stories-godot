@@ -42518,8 +42518,11 @@ msgstr "Desativar: {use}"
 msgid "{level} 级"
 msgstr "Nível {level}"
 
-msgid "用 {move} 走几步。按住 {run} 奔跑。"
-msgstr "Ande com {move}. Segure {run} para correr."
+msgid "用 {move} 移动。按住 {run} 奔跑，按住 {glide} 施展轻功。"
+msgstr "Use {move} para se mover. Segure {run} para correr ou {glide} para usar Qinggong."
+
+msgid "按住轻功"
+msgstr "Qinggong (segurar)"
 
 msgid "按住奔跑"
 msgstr "Correr (segure)"

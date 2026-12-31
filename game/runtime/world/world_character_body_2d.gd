@@ -12,6 +12,13 @@ signal selection_requested(character_id: StringName)
 
 ## A stride actually taken under player control. No run input is saved across placements.
 var running: bool = false
+var gliding: bool = false
+var _landed: bool = false
+var _stride_speed: float = 0.0
+
+
+func stamina_fraction() -> float:
+	return QinggongRules.fraction(_player.state) if _player != null else 1.0
 
 var _player: WorldPlayerRuntimeType
 var _npc: NpcRuntimeState
@@ -77,6 +84,8 @@ func _ready() -> void:
 ## from where it was, and its camera (the player's) is there too.
 func placed() -> void:
 	running = false
+	gliding = false
+	_stride_speed = 0.0
 	velocity = Vector2.ZERO
 	_last_position = Vector2.INF
 	reset_physics_interpolation()
@@ -170,7 +179,9 @@ func bind_world_simulation_gate(value: WorldSimulationGate) -> bool:
 
 func quarantine_current_movement_input() -> void:
 	_movement_input_quarantined = true
+	_landed = Input.is_action_pressed(&"glide")
 	running = false
+	gliding = false
 	velocity = Vector2.ZERO
 
 
@@ -209,6 +220,7 @@ func refresh_runtime_state() -> void:
 	)
 	if not exists or dead or _unseen:
 		running = false
+		gliding = false
 		velocity = Vector2.ZERO
 		if not _collision_suppressed:
 			_suppressed_collision_layer = collision_layer
@@ -243,6 +255,7 @@ var _push_seconds: float = 0.0
 func _physics_process(delta: float) -> void:
 	_track_facing()
 	running = false
+	gliding = false
 	if (
 		not player_controlled
 		or not _exists()
@@ -250,17 +263,19 @@ func _physics_process(delta: float) -> void:
 		or (_world_simulation_gate != null and _world_simulation_gate.is_frozen())
 	):
 		if _world_simulation_gate != null and _world_simulation_gate.is_frozen():
-			_movement_input_quarantined = true
+			quarantine_current_movement_input()
 		velocity = Vector2.ZERO
 		_push_target = null
 		_push_seconds = 0.0
 		return
 	if _movement_input_quarantined:
+		_landed = Input.is_action_pressed(&"glide")
 		velocity = Vector2.ZERO
 		if not _movement_input_is_pressed():
 			_movement_input_quarantined = false
 		return
 	if held or walk_paused:
+		_landed = Input.is_action_pressed(&"glide")
 		velocity = Vector2.ZERO
 		_push_target = null
 		_push_seconds = 0.0
@@ -268,8 +283,21 @@ func _physics_process(delta: float) -> void:
 	var direction: Vector2 = held_heading()
 	_turn_to(direction)
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
-	var run: bool = direction != Vector2.ZERO and Input.is_action_pressed(&"run") and pacing.run_speed_scale > 1.0
+	var art: QinggongRules = pacing.qinggong
+	var wants_glide: bool = direction != Vector2.ZERO and Input.is_action_pressed(&"glide")
+	if not Input.is_action_pressed(&"glide"):
+		_landed = false
+	elif not art.can_glide(_player.state):
+		_landed = true
+	var glide: bool = wants_glide and not _landed
+	var run: bool = not glide and direction != Vector2.ZERO and Input.is_action_pressed(&"run") and pacing.run_speed_scale > 1.0
 	var speed: float = movement_speed * pacing.run_speed_scale if run else movement_speed
+	if glide:
+		speed = movement_speed * art.speed_percent / 100.0
+	if not velocity.is_zero_approx():
+		_stride_speed = maxf(_stride_speed, speed)
+	else:
+		_stride_speed = speed
 	var wanted: Vector2 = direction * speed
 	var corner: float = pacing.feel.corner_slide_px
 	if corner > 0.0 and direction != Vector2.ZERO:
@@ -277,7 +305,12 @@ func _physics_process(delta: float) -> void:
 		wanted = _slid_velocity(wanted, delta, corner)
 	velocity = _eased_velocity(wanted, delta)
 	move_and_slide()
-	running = run and get_real_velocity().length_squared() > 1.0
+	if not direction.is_zero_approx() and velocity.length_squared() <= speed * speed:
+		_stride_speed = speed
+	var moving: bool = get_real_velocity().length_squared() > 1.0
+	running = run and moving
+	gliding = glide and moving
+	art.advance(_player.state, delta, gliding, running, moving)
 	_last_position = global_position
 	_part_from_passed()
 	_track_push(direction, delta)
@@ -323,9 +356,7 @@ func _eased_velocity(wanted: Vector2, delta: float) -> Vector2:
 		return wanted
 	# Scale acceleration with the stride. Keep the walk's stopping distance predictable
 	# when releasing direction and run together.
-	var speed: float = maxf(movement_speed, wanted.length())
-	if velocity.length_squared() > movement_speed * movement_speed:
-		speed = movement_speed * GameContent.catalog().pacing().run_speed_scale
+	var speed: float = maxf(movement_speed, _stride_speed)
 	return velocity.move_toward(wanted, speed / seconds * delta)
 
 

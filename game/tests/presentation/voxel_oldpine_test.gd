@@ -59,6 +59,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 		await _frames(tree, 6)
 		_check_map(session, slope, "the south slope")
 		_check_slope(slope, _view_of(slope))
+		_check_skim(slope, _view_of(slope))
 	var missing: Array[StringName] = []
 	for map_id: StringName in MAPS:
 		if not _seen.has(map_id):
@@ -72,6 +73,41 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.free()
 	await _frames(tree, 2)
 	return {"assertions": assertions, "failures": failures}
+
+
+## TEST-ONLY: drive the figure through the phases of one arc in the real ford.
+## The walking plane stays put, only the figure rises to the drawn surface.
+func _check_skim(map: WorldMapController, view: WorldVoxelView) -> void:
+	var player := map.player_body
+	var from := player.global_position
+	var actor: Node3D = view.actors[player.character_id]
+	var person := actor.get_child(0) as Person
+	var water := view.geometry.water
+	TestFeel.use()
+	player.global_position = Vector2(2514, 936)
+	view._sync_actors(0.016)
+	var effects := view._touches()
+	var before := int(effects.begun.get("splash", 0))
+	player.gliding = true
+	player.velocity = Vector2.RIGHT * 500.0
+	view._sync_actors(0.016)
+	person._process(0.1)
+	view._sync_actors(0.016)
+	_check(person.gliding and is_equal_approx(actor.position.y, water.surface_at(player.global_position) + 0.02), "light feet skim the drawn surface")
+	_check(int(effects.begun.get("splash", 0)) == before + 1 and effects.find_child("Ripple", true, false) != null, "one ripple at take-off")
+	player.global_position.x += 30.0
+	person.glide_steps = 0.5
+	view._sync_actors(0.016)
+	_check(int(effects.begun.get("splash", 0)) == before + 1, "the airborne figure no longer wades")
+	player.gliding = false
+	player.velocity = Vector2.ZERO
+	view._sync_actors(0.016)
+	person._process(0.14)
+	view._sync_actors(0.016)
+	_check(not person.gliding and is_equal_approx(actor.position.y, 0.02 - water.wading_depth(player.global_position)), "a stopped figure settles onto the bed")
+	_check(int(effects.begun.get("splash", 0)) == before + 2 and player.global_position == Vector2(2544, 936), "a single landing splash without moving the body")
+	player.global_position = from
+	TestFeel.restore()
 
 
 func _check_slope(map: WorldMapController, view: WorldVoxelView) -> void:

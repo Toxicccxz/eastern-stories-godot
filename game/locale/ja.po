@@ -42502,8 +42502,11 @@ msgstr "{use}から外す"
 msgid "{level} 级"
 msgstr "レベル{level}"
 
-msgid "用 {move} 走几步。按住 {run} 奔跑。"
-msgstr "{move} で歩き、{run} を押しながら走れます。"
+msgid "用 {move} 移动。按住 {run} 奔跑，按住 {glide} 施展轻功。"
+msgstr "{move}で移動。{run}を押しながら走り、{glide}を押しながら軽功を使う。"
+
+msgid "按住轻功"
+msgstr "軽功（長押し）"
 
 msgid "按住奔跑"
 msgstr "長押しで走る"
