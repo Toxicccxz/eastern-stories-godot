@@ -802,7 +802,7 @@ func _follow(delta: float) -> void:
 	var wanted: Vector3 = VoxelMapGeometry.point(at,0.7)
 	if map.scene_running():
 		_panning = true
-	if map.scene_running() and not staged and not placing() and is_instance_valid(staging_show) and staging_show.motion.focus.is_finite():
+	if not staged and not placing() and is_instance_valid(staging_show) and staging_show.motion.focus.is_finite() and (map.scene_running() or map.staging.fight_nears()):
 		var motion: VoxelSceneMotion = staging_show.motion
 		_target = _target.lerp(motion.focus, 1.0 - exp(-delta * (42.0 if motion.impact > 0.0 else 9.0)))
 	elif _panning:
@@ -2720,6 +2720,10 @@ func _stand_aside() -> Dictionary[Node3D, bool]:
 	var aside: Dictionary[Node3D, bool] = {}
 	if not occlusion.lending():
 		return aside
+	# Street traffic resumes during the alert, before the cut to battle.
+	if is_instance_valid(staging_show) and staging_show.motion.ambush.focus.is_finite():
+		for passer: Node3D in _traffic.models.values():
+			occlusion.lend_figure(passer)
 	var to_eye: Vector3 = camera.global_basis.z
 	var across: Vector3 = camera.global_basis.x
 	for id: StringName in actors:

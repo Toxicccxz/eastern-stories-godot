@@ -90,14 +90,7 @@ func pose(clock: float, walking: bool, delta: float, fallen: bool) -> void:
 			p.y += _hover + _swim*0.055 + breath*0.038*maxf(0.0, 1.0 - t*2.0)
 			p.y += (0.017 + _hover*0.28)*sin(clock*1.62 - t*7.0)
 		_bones[i].position = p
-	for i: int in range(1, SPINE.size()):
-		# Fit each scale to its neighbours so the tail never breaks apart
-		# on the outside of a bend, even at the widest part of the stroke.
-		var front: Vector3 = _bones[i - 1].position - _bones[i].position
-		var back: Vector3 = _bones[i].position - _bones[mini(i + 1, SPINE.size() - 1)].position
-		var turn := Basis.looking_at(front + back, Vector3.UP, true)
-		turn.z *= maxf(0.85, maxf(front.length(), back.length())/0.132)
-		_bones[i].basis = turn
+	_fit_scales()
 	_bones[0].rotation = Vector3(-0.12 + 0.09*breath, 0.42*_mirror + _curl + 0.25*sin(clock*0.72), 0.06*cos(clock*1.2))
 	if fallen:
 		_bones[0].rotation.z = _mirror*1.15
@@ -105,6 +98,34 @@ func pose(clock: float, walking: bool, delta: float, fallen: bool) -> void:
 		_eyes.visible = not fallen
 	for i: int in _whiskers.size():
 		_whiskers[i].rotation.x = 0.16*sin(clock*1.9 + i*0.8)
+
+
+## Draw the head along the sweep. The following joints can uncoil but the
+## distance between scales cannot grow with the speed of the dive.
+func follow(line: PackedVector3Array, face: Vector3, weight: float) -> void:
+	for i: int in _bones.size():
+		var point := _bones[i].position.lerp(line[i], weight)
+		if i > 0:
+			var ahead := _bones[i - 1].position
+			point = ahead + (point - ahead).limit_length(0.145)
+		_bones[i].position = point
+	_bones[0].quaternion = _bones[0].quaternion.slerp(Basis.looking_at(face, Vector3.UP, true).get_rotation_quaternion(), weight)
+	_fit_scales()
+
+
+func _fit_scales() -> void:
+	for i: int in range(1, SPINE.size()):
+		# Fit each scale to its neighbours so the tail never breaks apart
+		# on the outside of a bend, even at the widest part of the stroke.
+		var front: Vector3 = _bones[i - 1].position - _bones[i].position
+		var back: Vector3 = _bones[i].position - _bones[mini(i + 1, SPINE.size() - 1)].position
+		var along := front + back
+		if along.is_zero_approx():
+			continue
+		var up := Vector3.BACK if along.cross(Vector3.UP).is_zero_approx() else Vector3.UP
+		var turn := Basis.looking_at(along, up, true)
+		turn.z *= maxf(0.85, maxf(front.length(), back.length())/0.132)
+		_bones[i].basis = turn
 
 
 ## Over how it lies: the neck shot out at the other (`out` 1) or drawn back in a bend (below 0).

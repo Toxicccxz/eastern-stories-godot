@@ -114,6 +114,8 @@ var carried: Run
 ## picture until the next action removes it, even on consecutive presses.
 var parked: Run
 var table: Run
+var hilt: Run
+var mantle: Run
 ## The real dropped item waits unseen for the line that shows it falling.
 var suspended_item: StringName = &""
 ## Who waits to leave by a cue not yet shown: {character_id: true}.
@@ -195,7 +197,7 @@ func after(cue: SceneCue, subjects: Array[NpcRuntimeState], speaker: NpcRuntimeS
 	var bound: Bound = _bind(cue, subjects, speaker, room)
 	_prepare(bound)
 	# A summoned group acts on the line describing its arrival.
-	if summoned and cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act in [&"draw", &"charge"] and a.who.is_empty()):
+	if summoned and cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act in [&"draw", &"charge", &"surround"] and a.who.is_empty()):
 		_with_line(bound, beat)
 	else:
 		_queue(bound, beat)
@@ -261,7 +263,7 @@ func _prepare(bound: Bound) -> void:
 			var body: WorldCharacterBody2D = _body(id)
 			if body == null:
 				continue
-			if action.act in [&"emerge", &"charge"]:
+			if action.act in [&"emerge", &"charge", &"surround"]:
 				_unseen[id] = true
 			elif action.act == &"enter":
 				var from: Vector2 = _stand_near(_spot(action.place, bound.room))
@@ -477,6 +479,8 @@ func _let_go(at_once: bool) -> void:
 	carried = null
 	parked = null
 	table = null
+	hilt = null
+	mantle = null
 	suspended_item = &""
 	_directed.clear()
 	_hops.clear()
@@ -831,15 +835,19 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			carried = run
 		&"vault":
 			run.from = body.global_position
-		&"chase", &"charge":
+		&"chase", &"charge", &"surround":
 			_unseen.erase(id)
-			if run.act == &"charge" and run.spot.is_finite():
+			if run.act == &"surround":
+				run.other_id = _person(action.place, bound.room)
+				if run.other_id.is_empty():
+					return null
+			if run.act in [&"charge", &"surround"] and run.spot.is_finite():
 				body.face_toward(run.spot)
 			run.from = body.global_position
 			for earlier: Run in _takes:
 				if earlier.act == run.act:
 					run.index += 1
-		&"slash", &"thrust":
+		&"slash", &"thrust", &"ward_flame":
 			for moving: Run in _runs:
 				if moving.id == id and moving.walks:
 					run.elapsed = -_way_left(moving) / SceneStage.walk_speed()
@@ -924,7 +932,7 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			_unseen.erase(id)
 			_unseen.erase(run.other_id)
 			_directed[run.other_id] = true
-		&"hand", &"toss", &"embrace", &"pierce", &"channel", &"unroll":
+		&"hand", &"toss", &"embrace", &"pierce", &"channel", &"unroll", &"grip_hilt":
 			run.other_id = _person(action.place, bound.room)
 			var other: WorldCharacterBody2D = _body(run.other_id)
 			if other == null:
@@ -953,6 +961,10 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			parked = run
 		&"set_table", &"unroll":
 			table = run
+		&"grip_hilt":
+			hilt = run
+		&"ward_flame":
+			mantle = run
 	_takes.append(run)
 	if run.seconds <= 0.0 and not run.walks:
 		_runs.append(run)

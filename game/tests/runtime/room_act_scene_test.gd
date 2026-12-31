@@ -32,6 +32,8 @@ const DEMONS: Array[StringName] = [&"native.npc.wutian_gui", &"native.npc.wutian
 const CHAPTER8: Array[String] = ["下了湖底", "到了冰龙厅", "看过封坛", "见过璃虹", "璃虹说了封法", "商玦劝过你"]
 const DEPTHS: Array[String] = ["商玦说过", "商玦倒了", "回到了湖底"]
 
+const NAIL: Dictionary = {"zone": ALTAR, "service": &"village.seal_altar.nail", "asks": true, "fx": ["demon_slain"], "first": "焰又聚了起来", "last": "倒在你脚边"}
+
 ## Each scene: where it is played, the command, whether it asks first, the 主线场面 it names, and
 ## a word of its first and of its last line.
 const CASES: Dictionary[String, Dictionary] = {
@@ -42,7 +44,8 @@ const CASES: Dictionary[String, Dictionary] = {
 	"xiao": {"zone": WHIRL, "service": &"lancheng.whirl.xiao", "asks": true, "fx": ["xuanmang_out"], "first": "岚翁接过风铃", "last": "萧辟尘不见了"},
 	"pull_finale": {"zone": ALTAR, "service": &"village.seal_altar.pull", "asks": true, "fx": ["impaler_pulled", "demon_formed"], "first": "冰柱里的光只剩一线", "last": "宝衣的下摆一展"},
 	"face": {"zone": ALTAR, "service": &"village.seal_altar.face", "asks": true, "fx": ["demon_formed"], "first": "你走上封坛", "last": "没有宝衣挡着"},
-	"nail": {"zone": ALTAR, "service": &"village.seal_altar.nail", "asks": true, "fx": ["demon_slain"], "first": "焰又聚了起来", "last": "倒在你脚边"},
+	"nail": NAIL,
+	"nail_bag": NAIL,
 }
 
 ## Who goes as a line says so, and a word of that line.
@@ -241,6 +244,8 @@ func _check_pages(label: String, key: String, pages: Array[Array]) -> void:
 			_check(names == ["萧辟尘"], "%s: 萧辟尘 speaks: %s" % [label, names])
 		"nail":
 			_check(names == ["於兰天武"] and pages.any(func(page: Array) -> bool: return String(page[0]).is_empty() and String(page[1]).contains("瑷伦把宝衣的下摆一展")), "%s: the sword's bearer speaks under his name; what 瑷伦 does is told under none: %s" % [label, names])
+		"nail_bag":
+			_check(pages.any(func(page: Array) -> bool: return String(page[1]).contains("最后一口黑焰扑上来")), "the player unfolds the carried robe")
 
 
 ## Every page read on by a press, what the last line showed played out: [speaker, line, lit words] each.
@@ -287,6 +292,8 @@ func _read_through(tree: SceneTree, session: WorldSessionController, map: WorldM
 			if blade != null and blade.visible and blade.get_child_count() > 0:
 				var grip: Vector3 = blade.get_meta(&"grip")
 				caught = (blade.transform * grip).distance_to(show._hand(view, taker, 0)) < 0.08
+		if key in ["nail", "nail_bag"] and SceneStage.on():
+			await _check_mantle(tree, map, box.line())
 		var before: int = box.pages_left()
 		box.advance()
 		_check_quiet(not box.is_open() or box.pages_left() == before - 1, "one press, one line")
@@ -311,6 +318,33 @@ func _read_through(tree: SceneTree, session: WorldSessionController, map: WorldM
 
 
 ## `whole`: 消息 and the save are the same too (a fall or another map changes both by itself).
+func _check_mantle(tree: SceneTree, map: WorldMapController, line: String) -> void:
+	var stage := map.staging
+	var view := map.get_node("MapView") as WorldVoxelView
+	if line.contains("下摆一展") or line.contains("最后一口黑焰扑上来"):
+		var ward := stage.mantle
+		_check(ward != null and (ward.id == map.player_body.character_id) == line.contains("最后一口黑焰扑上来") and ward.spot.is_finite(), "the bearer faces the altar with the robe")
+		if ward == null:
+			return
+		stage.advance(1.5 - ward.elapsed)
+		await _settle(tree)
+		var cloth := view.staging_show.motion.mantle.get_node_or_null("Cloth") as MultiMeshInstance3D
+		_check(cloth != null and cloth.multimesh.visible_instance_count == cloth.multimesh.instance_count, "the whole robe takes the blow")
+	elif line.contains("挡完这一口"):
+		stage.advance(2.25)
+		await _settle(tree)
+		var mantle := view.staging_show.motion.mantle
+		var cloth := mantle.get_node_or_null("Cloth") as MultiMeshInstance3D
+		var ash := mantle.get_node_or_null("Ash") as MultiMeshInstance3D
+		_check(cloth != null and cloth.multimesh.visible_instance_count > 0 and cloth.multimesh.visible_instance_count < cloth.multimesh.instance_count, "the flame advances up the cloth")
+		stage.advance(2.32)
+		await _settle(tree)
+		_check(cloth != null and cloth.multimesh.visible_instance_count == 0 and ash != null and ash.multimesh.visible_instance_count > 0, "only ash is left before the thrust")
+	elif line.contains("你握着穿灵"):
+		await _settle(tree)
+		_check(view.staging_show.motion.mantle.get_child_count() == 0, "the next press removes every ember")
+
+
 func _check_same(key: String, plain: Dictionary, told: Dictionary, how: String, whole: bool = true) -> void:
 	if plain.is_empty() or told.is_empty():
 		_check(false, "%s %s: both played" % [key, how])
@@ -468,6 +502,10 @@ func _start(tree: SceneTree, session: WorldSessionController, key: String) -> Wo
 			StoryFixtures.finale_fought(session, "uncle", "expose", false)
 			marks = ["能灭它", "叫来了瑷伦"]
 			given = [SWORD, FEATHER]
+		"nail_bag":
+			StoryFixtures.finale_fought(session, "uncle", "expose", false, true, true, true)
+			marks = ["能灭它"]
+			given = [SWORD, FEATHER, &"native:latemoon/cold_robe"]
 	for mark: String in marks:
 		state.marks[mark] = 1 # TEST-ONLY: the ledger this scene is played on
 	session.record_journal()

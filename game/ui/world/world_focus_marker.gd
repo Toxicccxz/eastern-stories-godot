@@ -192,7 +192,7 @@ func _hide() -> void:
 
 ## The active map while the player walks it with nothing else on the screen.
 func _shown_map() -> WorldMapController:
-	if _ui == null or not _ui.visible or _ui.menu.is_presented() or _ui.panel_open():
+	if _ui == null or not _ui.visible or _ui.scene_covered() or _ui.menu.is_presented() or _ui.panel_open():
 		return null
 	var session: WorldSessionController = _ui.session()
 	var map: WorldMapController = null if session == null else session.active_map() as WorldMapController

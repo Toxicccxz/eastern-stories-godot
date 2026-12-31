@@ -28,6 +28,9 @@ extends RefCounted
 ## - stay_block: hold the block back. seal_letter {as?}: write, fold, press the seal.
 ## - set_table: set up for a presentation. unroll {item, copy, to, as?}: open two documents side by side before someone.
 ## - leap_out {to}: spring out of sight above a place. charge {from}: rush in as a group.
+## - grip_hilt {toward}: watch someone, hand on sword. surround {toward}: draw and close in.
+## - dragon_sweep {as}: dragons rise to watch or sweep the ambushers into a rift.
+## - ward_flame {item, toward}: spread a garment against a blast. burn_mantle: it burns to ash.
 ## - pierce {toward}: run a sword through a person from behind. channel {toward}: tend a wound.
 ## - hand / toss {item, to}: a small thing goes from its hand to another's — straight, or in an arc.
 ## - conceal: out of sight until the next action. carry {item}: lift it in both hands.
@@ -93,6 +96,11 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"unroll": {"place": "to", "needs": true, "person": true, "item": true, "copy": true, "as": true},
 	&"leap_out": {"place": "to", "needs": true},
 	&"charge": {"place": "from", "needs": true, "on": ["summon"]},
+	&"grip_hilt": {"place": "toward", "needs": true, "person": true},
+	&"surround": {"place": "toward", "needs": true, "person": true, "on": ["summon"]},
+	&"dragon_sweep": {"prop": true},
+	&"ward_flame": {"place": "toward", "needs": true, "item": true},
+	&"burn_mantle": {},
 	&"conceal": {},
 	&"carry": {"item": true},
 	&"snatch": {"place": "from", "needs": true, "person": true, "item": true},
@@ -113,7 +121,7 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"emerge": {"on": ["summon", "comes"], "as": true},
 }
 ## What the player's own figure may be told to do.
-const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push", &"slash", &"thrust", &"pierce", &"hand", &"unroll"]
+const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push", &"slash", &"thrust", &"pierce", &"hand", &"unroll", &"ward_flame", &"burn_mantle"]
 ## The words after which the one who leaves is gone (a `leave` step waits for them).
 const LEAVING: Array[StringName] = [&"exit", &"dissolve", &"chase"]
 const FRAMES: Array[StringName] = [&"near", &"wide", &"two", &"look"]
