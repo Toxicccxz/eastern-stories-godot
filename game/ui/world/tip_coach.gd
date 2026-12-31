@@ -76,13 +76,17 @@ var _shown_for: float = 0.0
 var _held: Dictionary[StringName, float] = {}
 ## How long no growth scroll has been up, nor about to come (seconds).
 var _since_scroll: float = AFTER_SCROLL
+## Time free to explore since learning to walk. A chat or a board doesn't restart the menu wait.
+var _explored_for: float = 0.0
 ## Showings that ran out unlearned in this run, by id.
 var _shows: Dictionary[StringName, int] = {}
 ## What the HUD was as the tip showed (to tell what the player has done since).
 var _from_position := Vector2.INF
 var _from_line: String = ""
 var _from_tab: int = -1
+var _from_ways: int = 0
 var _from_moves: int = 0
+var _from_choices: int = 0
 var _from_lessons: int = 0
 ## The player pressed a key, a button or the mouse since the tip showed.
 var _acted: bool = false
@@ -138,6 +142,17 @@ func guiding() -> bool:
 	return _current != null and _current.guided()
 
 
+## A reply can give an item and advance a quest together. Leave the screen available
+## for its first clue until the reader sees it, asks something else or leaves the page.
+func awaiting_answer_clue() -> bool:
+	if not NewcomerTips.shown or GameContent.catalog().pacing().feel.tip_seconds <= 0.0 or not _ui.ask.has_lit_answer():
+		return false
+	for tip: TipDefinition in GameContent.catalog().tips():
+		if tip.shows_on == &"key_word" and tip.guided() and not NewcomerTips.is_learned(tip.tip_id):
+			return _moment(tip)
+	return false
+
+
 ## The frame and the dim (tests, the walk).
 func spotlight() -> TipSpotlight:
 	return _spotlight
@@ -158,6 +173,7 @@ func _process(delta: float) -> void:
 		return
 	if NewcomerTips.learned.size() < _learned_count:
 		_shows.clear()
+		_explored_for = 0.0
 	_learned_count = NewcomerTips.learned.size()
 	_since_scroll = 0.0 if is_instance_valid(_ui.growth_moments) and _ui.growth_moments.has_screen() else _since_scroll + delta
 	_world.tick(delta)
@@ -184,6 +200,19 @@ func _due(delta: float, steps_only: bool) -> TipDefinition:
 	for tip: TipDefinition in GameContent.catalog().tips():
 		if NewcomerTips.is_learned(tip.tip_id) or (steps_only and not tip.guided()):
 			continue
+		# Players who find the menu early can go straight to learning the tabs. Esc to
+		# 系统 is a pause, even on a HUD without the shell.
+		if tip.learned_by == &"menu_opened" and _ui.menu.is_presented() and _ui.menu.current_tab() != GameMenu.Tab.SYSTEM:
+			NewcomerTips.learn(tip.tip_id)
+			continue
+		# A quick press can beat the guide's delay. Once the topics or the answer
+		# are here, never force a second question (it could have the very same reply).
+		if tip.learned_by in [&"asking", &"asked"] and _ui.ask.shown_panel() != null and _learned_now(tip):
+			NewcomerTips.learn(tip.tip_id)
+			continue
+		if tip.learned_by == &"sheet_opened" and _learned_now(tip):
+			NewcomerTips.learn(tip.tip_id)
+			continue
 		if not tip.after.is_empty() and not NewcomerTips.is_learned(tip.after):
 			continue
 		# What it points at is on the screen (the battle panel, the popup and the 武学 page
@@ -191,8 +220,14 @@ func _due(delta: float, steps_only: bool) -> TipDefinition:
 		if not _moment(tip) or (not tip.target.is_empty() and not _targets.rect_of(tip).has_area()):
 			_held.erase(tip.tip_id)
 			continue
-		_held[tip.tip_id] = _held.get(tip.tip_id, 0.0) + delta
-		if _held[tip.tip_id] >= tip.wait_seconds and (not tip.guided() or _since_scroll >= AFTER_SCROLL):
+		var elapsed: float
+		if tip.learned_by == &"menu_opened":
+			_explored_for += delta
+			elapsed = _explored_for
+		else:
+			elapsed = _held.get(tip.tip_id, 0.0) + delta
+			_held[tip.tip_id] = elapsed
+		if elapsed >= tip.wait_seconds and (not tip.guided() or _since_scroll >= AFTER_SCROLL):
 			return tip
 	return null
 
@@ -217,7 +252,8 @@ func _follow(delta: float) -> void:
 		_learn()
 		return
 	if not _moment(_current):
-		_put_away(not _current.guided())
+		# The choice over a fallen foe interrupts even a board that just appeared.
+		_put_away(not _current.guided() and not (_current.in_fight() and _fight.choosing()))
 		return
 	# A board whose row or button went (the popup turned to a page, another skill was chosen)
 	# has nothing left to speak of: it comes back with it, that showing not counted. (A fight's
@@ -246,7 +282,10 @@ func _show(tip: TipDefinition) -> void:
 	_from_position = Vector2.INF if body == null else body.global_position
 	_from_line = _line()
 	_from_tab = _ui.menu.current_tab()
+	if tip.learned_by == &"pointed":
+		_from_ways = _ui.quest_page.ways_pointed
 	_from_moves = _fight.moves_chosen()
+	_from_choices = _fight.choices_made
 	_from_lessons = _world.lessons()
 	_acted = false
 	_asked = false
@@ -390,7 +429,7 @@ func _guide(delta: float) -> void:
 	if session != null:
 		session.hold_world_time(GUIDE_HOLD)
 	_keep_focus()
-	_spotlight.light(rect, true)
+	_spotlight.light(rect, true, _fight.reads(_current.target) if _current.in_fight() else Rect2())
 	_place_guide(rect)
 	var seconds: float = GameContent.catalog().pacing().feel.guide_skip_seconds
 	if _skip_down or _chip.pressed_down():
@@ -462,6 +501,8 @@ func _place_guide(rect: Rect2) -> void:
 	var clear: Rect2 = rect
 	if rect.has_area() and _ui.dialogue_box.is_open() and _ui.dialogue_box.panel().get_global_rect().intersects(rect):
 		clear = rect.merge(_ui.dialogue_box.panel().get_global_rect())
+	elif rect.has_area() and _ui.ask.answer_rect().intersects(rect):
+		clear = rect.merge(_ui.ask.answer_rect())
 	# Over a fight the banner keeps off the battle panel's buttons: at the top first.
 	var spots: Array[float] = [view.end.y - size.y - BANNER_FOOT, view.position.y + BANNER_TOP]
 	var foot: Rect2 = _fight.foot_rect() if _fight.on() else Rect2()
@@ -475,6 +516,13 @@ func _place_guide(rect: Rect2) -> void:
 	var frame: Rect2 = _ui.frame_rect()
 	if frame.has_area() and frame.encloses(rect) and Rect2(place, size).intersects(frame) and frame.position.y - view.position.y >= size.y:
 		place.y = view.position.y
+	# A long list of topics can reach both banner positions on a short screen.
+	# Use the top margin if it fits, then the free side of the paper.
+	if clear.has_area() and Rect2(place, size).intersects(clear):
+		if view.position.y + size.y <= clear.position.y:
+			place.y = view.position.y
+		else:
+			place = beside(place, size, clear, view)
 	# Over a fight the words stand beside what they speak of (the seal over the foe's head), to
 	# whichever side is nearer and has the room.
 	if _current != null and _fight.on():
@@ -490,6 +538,7 @@ func _place_guide(rect: Rect2) -> void:
 	var taken: Array[Rect2] = [clear, Rect2(_card.position, size), foot]
 	if taken.any(func(other: Rect2) -> bool: return other.has_area() and other.intersects(Rect2(chip, _chip.size).grow(CARD_GAP / 2.0))):
 		chip.y = view.position.y
+		chip = beside(chip, _chip.size, clear, view)
 	_chip.position = chip.round()
 
 
@@ -568,12 +617,14 @@ func _moment(tip: TipDefinition) -> bool:
 		&"told":
 			return _ui.dialogue_box.is_open() and not _ui.dialogue_box.hosting() and not _ui.menu.is_presented()
 		&"key_word":
-			# The line typed out with a word lit, and nothing a scene stages still under way.
-			return _ui.dialogue_box.lit_rect().has_area() and not _ui.menu.is_presented() and not _ui.panel_open() and _ui.stage_left() <= 0.0
+			# TipTargets checks the writing is finished and the word is in view on either paper.
+			return not _ui.menu.is_presented() and (_ui.ask.shown_panel() != null or (_ui.dialogue_box.is_open() and not _ui.panel_open())) and _ui.stage_left() <= 0.0
 		&"objective":
 			return _free() and (_ui.player_objective.visible or _ui.player_advice.visible)
 		&"menu":
 			return _ui.menu.is_presented()
+		&"journal":
+			return _ui.menu.is_presented() and _ui.menu.current_tab() == GameMenu.Tab.JOURNAL
 		&"arts":
 			return _ui.menu.is_presented() and _ui.menu.current_tab() == GameMenu.Tab.MARTIAL_ARTS
 		&"page", &"page_asks":
@@ -615,7 +666,9 @@ func _learned_now(tip: TipDefinition) -> bool:
 			return _acted and not _ui.interaction_open()
 		&"asking":
 			return _ui.ask.shown_panel() != null
-		&"asked", &"page_turned":
+		&"asked":
+			return _acted if _ui.ask.shown_panel() == null else not _ui.ask_answer_text().is_empty()
+		&"page_turned":
 			var talking: bool = _ui.dialogue_box.is_open() or _ui.ask.shown_panel() != null
 			var changed: bool = not talking or _line() != _from_line
 			if changed and not _acted and _ui.dialogue_box.is_open():
@@ -628,12 +681,16 @@ func _learned_now(tip: TipDefinition) -> bool:
 			return not _ui.menu.is_presented()
 		&"menu_tab":
 			return _ui.menu.is_presented() and _ui.menu.current_tab() != _from_tab
+		&"pointed":
+			return _ui.quest_page.ways_pointed > _from_ways
+		&"sheet_opened":
+			return _ui.menu.is_presented() and _ui.menu.current_tab() == GameMenu.Tab.MARTIAL_ARTS and _ui.martial_arts_page().sheet_open()
 		&"taught":
 			return _world.lessons() > _from_lessons
 		&"fight_move":
 			return _fight.moves_chosen() > _from_moves
 		&"fight_chosen":
-			return _acted and not _fight.choosing()
+			return _fight.choices_made > _from_choices
 	return false
 
 

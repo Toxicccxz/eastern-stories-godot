@@ -110,6 +110,28 @@ func line_count() -> int:
 	return _paragraph.get_line_count()
 
 
+## A scroll showing the first few rows of an answer. Include the gaps between rows only.
+func height_of_rows(rows: int) -> float:
+	if rows <= 0 or rows >= line_count():
+		return _height
+	return _tops[rows] - get_theme_constant(&"line_spacing", &"Label")
+
+
+## On both papers a reply can contain several speeches. Each gets its own KeySpans limit.
+func write_answer(lines: Array[String], terms: Array[String]) -> void:
+	var shown: String = ""
+	var lit_spans: Array[Vector2i] = []
+	for line: String in lines:
+		var each: String = ShownText.of(line)
+		if not shown.is_empty():
+			shown += "\n"
+		for span: Vector2i in KeySpans.find(each, [], terms):
+			lit_spans.append(span + Vector2i(shown.length(), shown.length()))
+		shown += each
+	text = shown
+	spans = lit_spans
+
+
 ## How many lines `other` would take in this text's font at `width` (the box makes pages of a long
 ## line by it).
 func rows_of(other: String, width: float) -> int:

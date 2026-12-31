@@ -25,10 +25,10 @@ const WAITER: StringName = &"snow.npc.waiter"
 ## What a hint calls by name (「请师父安排」) is there to be seen while the hint shows (DECISIONS「新手提示」):
 ## these alone are not, and why.
 const NAMED_ELSEWHERE: Dictionary[StringName, Array] = {
-	&"ask": ["任务"], # a page of the menu, as the hint says
+	&"objective": ["指路"], # on the 任务 page, as the hint says
 	&"worn": ["歇到回满"], # on the 武学 page, as the hint says
 }
-const GROWTH: Array[StringName] = [&"apprentice", &"learn", &"spar", &"shop", &"arts", &"practice", &"exercise", &"gained", &"worn", &"supplies", &"ghost", &"autosaved"]
+const GROWTH: Array[StringName] = [&"apprentice", &"learn", &"spar", &"shop", &"arts", &"arts_detail", &"practice", &"exercise", &"gained", &"worn", &"supplies", &"ghost", &"autosaved"]
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -341,11 +341,28 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	_act(tree, &"ui_cancel", false)
 	await _frames(tree, 2)
 	_check(ui.ask.shown_panel() != null and ui.interaction_panel.current() == "打听" and coach.shown_tip() == &"ask", "a short Esc does not leave the conversation")
+	for topic: Button in topics.get_children():
+		if topic.get_meta("topic") == "官爷":
+			topic.grab_focus()
+	var pace: FeelDefinition = GameContent.catalog().pacing().feel
+	GameContent.catalog().pacing().feel = pace.but({"growth_moment_ms": 1100})
+	ui.growth_moments.take_in()
+	ui.growth_moments.look_now()
 	var line: String = ui.ask_answer_text()
 	_act(tree, &"ui_accept")
 	_act(tree, &"ui_accept", false)
 	await _frames(tree, 3)
 	_check(ui.ask_answer_text() != line and ui.interaction_open() and NewcomerTips.is_learned(&"ask") and coach.shown_tip() == &"", "a topic asked: answered on the paper, learned (%s)" % ui.ask_answer_text())
+	await _test_paper_answer(tree, ui)
+	GameContent.catalog().pacing().feel = pace
+	# TEST-ONLY: a fast reader reached the topics and asked before either delay ran out.
+	for id: String in ["popup", "ask"]:
+		NewcomerTips.learned.remove_at(NewcomerTips.learned.find(id))
+	ui.ask._ask_topic("老鼠")
+	var reply: String = ui.ask_answer_text()
+	ui.ask._ask_topic("楼上")
+	await _frames(tree, 45)
+	_check(not reply.is_empty() and reply == ui.ask_answer_text() and NewcomerTips.is_learned(&"popup") and NewcomerTips.is_learned(&"ask") and not coach.guiding(), "identical answers reached before the guides: the reader is free")
 	ui.dismiss_current_panel()
 	ui.dismiss_current_panel()
 	await _frames(tree, 2)
@@ -427,6 +444,7 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	_check(ui.menu.current_tab() != tab and NewcomerTips.is_learned(&"menu_pages") and coach.shown_tip() == &"", "another page: learned")
 	ui.close_menu()
 	await _frames(tree, 2)
+	await _test_waypoint(tree, ui)
 	# A step with nothing to do but read (a fight's 节拍条): the confirm goes on, and is nothing
 	# else's.
 	var read := TipDefinition.from_record(ContentRecordReader.new({"id": "test_read", "source": "test", "shows_on": "start", "learned_by": "read", "style": "guide", "points_at": "player", "hint": "看这里。{interact} 继续。"}, "test", []))
@@ -489,6 +507,58 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	NewcomerTips.shown = true
 	session.free()
 	await tree.process_frame
+
+
+## The actual first answer, including the letter, on the interaction window's paper.
+func _test_paper_answer(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	var answer: DialogueText = ui.ask._ask_answer
+	var scroll: ScrollContainer = ui.ask._ask_answer_scroll.scroll
+	var coach: TipCoach = ui.tips
+	var line: String = answer.text
+	var square: int = line.find("广场")
+	_check(square >= 0 and answer.lit(square) and answer.lit(square + 1), "官爷 lights 广场 on the paper: %s / %s" % [line, answer.spans])
+	_check(not ui.ask.lit_rect().has_area() and not ui.dialogue_box.is_open(), "the answer is still being written")
+	await _frames(tree, 100)
+	var growth: GrowthMoments = ui.growth_moments
+	_check(growth.waiting() > 0 and not growth.has_screen(), "the letter and quest scrolls wait while the clue is being read")
+	# A long reply may have its first key below the fold. Only a visible key can hold input.
+	var bar: VScrollBar = scroll.get_v_scroll_bar()
+	for row: int in answer.line_count():
+		if ui.ask.lit_rect().has_area() or scroll.scroll_vertical >= bar.max_value - bar.page - 1:
+			break
+		scroll.scroll_vertical += 18
+		await _frames(tree, 2)
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"key_word", 120)
+	await _frames(tree, 4)
+	var word: Rect2 = ui.ask.lit_rect()
+	_check(coach.shown_tip() == &"key_word" and word.has_area() and scroll.get_global_rect().encloses(word) and coach.spotlight().hole().encloses(word), "the answer's first visible key is lit: %s / %s" % [word, coach.shown_tip()])
+	_check(not coach.card_rect().intersects(scroll.get_global_rect()) and not coach.skip_chip().get_global_rect().intersects(scroll.get_global_rect()), "the entire answer stays readable")
+	_act(tree, &"interact")
+	_act(tree, &"interact", false)
+	await _frames(tree, 3)
+	_check(NewcomerTips.is_learned(&"key_word") and ui.ask.shown_panel() != null and answer.text == line, "continuing the lesson does not ask again or close the answer")
+	await _until(tree, func() -> bool: return growth.has_screen(), 90)
+	_check(growth.has_screen(), "the queued news comes back as soon as the clue is learned")
+
+
+func _test_waypoint(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	var coach: TipCoach = ui.tips
+	NewcomerTips.learned.remove_at(NewcomerTips.learned.find("menu"))
+	ui.menu.open(GameMenu.Tab.JOURNAL)
+	ui.quest_page.choose("quest:main.prologue")
+	await _frames(tree, 50)
+	_check(NewcomerTips.is_learned(&"menu") and coach.shown_tip() == &"", "opened early: never force the menu again, no button for the current route")
+	ui.quest_page.choose("chain:snow.newcomer")
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"waypoint", 120)
+	await _frames(tree, 4)
+	var way := ui.quest_page.detail.find_child("PointTheWay", true, false) as Button
+	_check(way != null and coach.shown_tip() == &"waypoint" and not coach.guiding() and coach.spotlight().hole().encloses(way.get_global_rect()), "the errand's 指路 button is framed")
+	if way != null:
+		way.pressed.emit()
+		await _frames(tree, 4)
+		_check(NewcomerTips.is_learned(&"waypoint") and ui.quest_page.chosen_way_set() and coach.shown_tip() == &"", "指路 learned, no tip over 取消指路")
+	ui.close_menu()
+	await _frames(tree, 2)
 
 
 ## 新手提示 B (owner 2026-12-01: 真打老鼠时停住逐步教): a rat upstairs, 死斗, 手动. Nothing over
@@ -587,6 +657,8 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	await _frames(tree, 3)
 	_check(NewcomerTips.is_learned(&"fight_hands") and coach.shown_tip() == &"fight_foe" and battle.current_projection().player_beats.remaining == left and battle.awaits_move(), "the confirm goes on to 对手, no move chosen: %s" % coach.shown_tip())
 	_check(light.dims() and light.hole().intersects(hud.tip_part(&"fight_foe")[0]) and not light.hole().intersects(foot), "his plate lit: %s" % light.hole())
+	var intent: Rect2 = hud.tip_reads(&"fight_foe")
+	_check(intent.has_area() and light.reading_hole().encloses(intent) and not coach.card_rect().intersects(intent), "the seal above his head stays lit beside his plate: %s" % intent)
 	# Esc held skips this one step.
 	_act(tree, &"ui_cancel")
 	await _frames(tree, 70)
@@ -595,7 +667,7 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	await _frames(tree, 3)
 	# 选一招: the moves lit, the focus kept on them; a click elsewhere waits.
 	var focus: Control = tree.root.gui_get_focus_owner()
-	_check(light.hole().encloses(moves) and focus != null and panel.move_buttons.values().has(focus), "the moves lit, the focus on one: %s" % focus)
+	_check(light.hole().encloses(moves) and not light.reading_hole().has_area() and focus != null and panel.move_buttons.values().has(focus), "only the moves lit, the focus on one: %s" % focus)
 	_act(tree, &"ui_left")
 	_act(tree, &"ui_left", false)
 	await _frames(tree, 3)
@@ -608,6 +680,17 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 			walked = button
 	_check(walked != null, "a move past the first to walk to")
 	if walked != null:
+		# TEST-ONLY: every tile greyed, then only a later one playable.
+		var playable: Array[Button] = []
+		for tile: Button in panel.move_buttons.values():
+			if not tile.disabled:
+				playable.append(tile)
+				tile.disabled = true
+		_check(not coach._fight.rect_of(&"fight_moves").has_area(), "no way to play a move: no forced press")
+		walked.disabled = false
+		_check(coach._fight.control_of(&"fight_moves") == walked, "a playable move gets the focus even with the first locked")
+		for tile: Button in playable:
+			tile.disabled = false
 		walked.grab_focus()
 		await _frames(tree, 2)
 		_act(tree, &"ui_down")
@@ -640,7 +723,7 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	# The step speaks of the seal over the foe's head: its words stand beside the seal, wherever
 	# the foe's head is on the screen.
 	var seal: Rect2 = hud.tip_reads(&"fight_ring")
-	_check(seal.has_area() and not coach.card_rect().intersects(seal), "克制's words keep off the seal they speak of: %s / %s" % [coach.card_rect(), seal])
+	_check(seal.has_area() and light.reading_hole().encloses(seal) and not coach.card_rect().intersects(seal), "克制's words keep off the lit seal they speak of: %s / %s" % [coach.card_rect(), seal])
 	var room := Rect2(16, 16, 1248, 688)
 	var card := Vector2(360, 120)
 	_check(TipCoach.beside(Vector2(460, 88), card, Rect2(800, 150, 48, 48), room) == Vector2(800 - TipCoach.CARD_GAP - 360, 88), "a seal under the words' right end: they stand to its left")
@@ -668,7 +751,7 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	_act(tree, &"interact")
 	_act(tree, &"interact", false)
 	await _frames(tree, 3)
-	_check(coach.shown_tip() == &"fight_self" and light.hole().intersects(hud.tip_part(&"fight_self")[0]), "你: the player's plate lit: %s" % coach.shown_tip())
+	_check(coach.shown_tip() == &"fight_self" and light.hole().intersects(hud.tip_part(&"fight_self")[0]) and light.reading_hole().encloses(panel.more_button.get_global_rect()), "你: the player's plate and the way to 逃跑 lit: %s" % coach.shown_tip())
 	_click(tree, Vector2(8, 8))
 	_click(tree, Vector2(8, 8), false)
 	await _frames(tree, 2)
@@ -714,7 +797,13 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	await _frames(tree, 4)
 	_check(coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"fight_low"), "well again: the board goes, to come back another time")
 	NewcomerTips.learn(&"fight_low")
-	# 了结 / 放过: the rat falls to the next blow; the board as the choice waits, done by choosing.
+	# 了结 / 放过: the rat falls with the stance board still up. The choice must not wait
+	# for that board's timeout, and the interrupted board was not read.
+	var feel: FeelDefinition = GameContent.catalog().pacing().feel
+	GameContent.catalog().pacing().feel = feel.but({"tip_ms": 60000})
+	await _only(tree, coach, [&"fight_stance", &"fight_spare"])
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_stance", 180)
+	_check(coach.shown_tip() == &"fight_stance", "the stance board is up as the player attacks")
 	rat.character_state.vitality = CharacterResourceState.new(25, 100000, 100000) # TEST-ONLY: the next blow fells it, none kills it
 	for frame: int in 1800:
 		if coordinator.held_victims().has(rat.character_id) or not coordinator.has_active_encounter():
@@ -723,9 +812,17 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 			(panel.move_buttons.values()[0] as Button).pressed.emit()
 		await tree.process_frame
 	_check(coordinator.held_victims().has(rat.character_id), "the rat falls, and waits on the choice")
-	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_spare", 600)
+	await _until(tree, func() -> bool: return hud.asks_downed(), 600)
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_spare", 60)
 	await _frames(tree, 3)
 	_check(coach.shown_tip() == &"fight_spare" and not coach.guiding() and hud.asks_downed() and light.hole().intersects(hud.downed.get_global_rect()), "了结 / 放过: a board, the two buttons framed: %s" % coach.shown_tip())
+	_check(not NewcomerTips.is_learned(&"fight_stance") and coach._shows.get(&"fight_stance", 0) == 0, "姿态 made way for the choice without spending a showing")
+	# TEST-ONLY: changing targets hides the choice without asking for either outcome.
+	hud.downed.hide()
+	coach._acted = true
+	_check(not coach._learned_now(GameContent.catalog().tip(&"fight_spare")), "taking a standing target is neither 了结 nor 放过")
+	hud.downed.show()
+	GameContent.catalog().pacing().feel = feel
 	if hud.asks_downed():
 		var spare: Vector2 = hud.spare_button.get_global_rect().get_center()
 		_click(tree, spare)
@@ -765,6 +862,13 @@ func _test_growth(tree: SceneTree) -> void:
 	await _only(tree, coach, GROWTH)
 	await _frames(tree, 200)
 	_check(coach.shown_tip() == &"", "a new player walking about: none of C's yet (%s)" % coach.shown_tip())
+	# Before meeting a teacher the text has no link. Keep the board for a step that can be clicked.
+	ui.open_martial_arts()
+	await _frames(tree, 90)
+	var page: MartialArtsPage = ui.martial_arts_page()
+	_check(page.steps_box.is_visible_in_tree() and not page.has_step_link() and coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"arts"), "no skill to select: no 下一步 tip over the plain line (%s)" % page.steps_text.text)
+	ui.close_menu()
+	await _frames(tree, 5)
 
 	# The waiter's popup: 切磋 and 攻击; his goods.
 	await _only(tree, coach, [&"spar", &"shop"])
@@ -859,12 +963,11 @@ func _test_growth(tree: SceneTree) -> void:
 	await _frames(tree, 5)
 
 	# The 武学 page: 下一步, then 练习 and 打坐 once there is something to practise.
-	await _only(tree, coach, [&"arts", &"practice", &"exercise"])
+	await _only(tree, coach, [&"arts", &"arts_detail", &"practice", &"exercise"])
 	ui.open_martial_arts()
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"arts", 120)
 	await _frames(tree, 3)
-	var page: MartialArtsPage = ui.martial_arts_page()
-	_check(coach.shown_tip() == &"arts" and light.hole().encloses(page.steps_box.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "下一步's board on the 武学 page: %s" % coach.shown_tip())
+	_check(page.has_step_link() and coach.shown_tip() == &"arts" and light.hole().encloses(page.steps_box.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "下一步's board over a link on the 武学 page: %s" % coach.shown_tip())
 	await _until(tree, func() -> bool: return coach.shown_tip() != &"arts", 260)
 	await _frames(tree, 120)
 	_check(NewcomerTips.is_learned(&"arts") and coach.shown_tip() == &"", "read; nothing to practise yet: no 练习, no 打坐 (%s)" % coach.shown_tip())
@@ -884,21 +987,46 @@ func _test_growth(tree: SceneTree) -> void:
 	# TEST-ONLY: enabling an inner art empties the 内力; practice asks for some (its plate is dark
 	# without, and a dark plate has no board).
 	state.recovery.inner_force.current = 50
+	# Use the game's short canvas so the whole menu (including the chart) reflows together.
+	var window: Vector2i = tree.root.size
+	var scale: float = tree.root.content_scale_factor
+	tree.root.size = Vector2i(1280, 720)
+	tree.root.content_scale_factor = 4.0 / 3.0
+	await _frames(tree, 4)
 	ui.open_martial_arts()
 	await _frames(tree, 10)
+	_check(page.compact(), "960×540 shows the tree before the sheet")
 	page._choose("skill:fonxansword")
+	await _frames(tree, 60)
+	_check(page.detail_button.is_visible_in_tree() and not page.practice.plate.is_visible_in_tree() and coach.shown_tip() == &"arts_detail" and light.hole().encloses(page.detail_button.get_global_rect()) and not NewcomerTips.is_learned(&"practice"), "first, teach how to reach the sheet")
+	page.detail_button.pressed.emit()
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"practice", 120)
+	_check(NewcomerTips.is_learned(&"arts_detail"), "opening 详情 teaches that step alone")
 	await _frames(tree, 3)
 	_check(coach.shown_tip() == &"practice" and TestArts.lit(page.practice) and light.hole().encloses(page.practice.plate.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "练习's board, its plate framed: %s / %s" % [coach.shown_tip(), light.hole()])
 	_check(screen.encloses(coach.card_rect()), "the board on the screen: %s" % coach.card_rect())
-	page._choose("cap:%s" % MartialChart.FORCE_CAP)
+	# Let the button scroll out of view without changing the chosen art.
+	page.practice.custom_minimum_size.y = page.card_scroll.size.y * 2.0
 	await _frames(tree, 4)
-	_check(coach.shown_tip() != &"practice" and not NewcomerTips.is_learned(&"practice"), "another card chosen: 练习's board away, not learned")
+	page.card_scroll.scroll_vertical = int(page.card_scroll.size.y)
+	await _frames(tree, 4)
+	_check(not page.card_scroll.get_global_rect().intersects(page.practice.plate.get_global_rect()) and coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"practice"), "练习 outside the scroll: board away, not learned")
+	page.practice.custom_minimum_size.y = 0.0
+	page.card_scroll.scroll_vertical = 0
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"practice", 120)
+	_check(coach.shown_tip() == &"practice", "back in view: the board returns")
+	page.step_back()
+	page._choose("cap:%s" % MartialChart.FORCE_CAP)
+	await _frames(tree, 60)
+	_check(page.detail_button.is_visible_in_tree() and coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"practice"), "another card chosen: no 练习 or 打坐 over 详情")
+	page.detail_button.pressed.emit()
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"exercise", 120)
 	await _frames(tree, 3)
 	var sitting: MartialPlate = page.sittings[TrainingRun.Kind.EXERCISE]
 	_check(coach.shown_tip() == &"exercise" and TestArts.lit(sitting) and light.hole().encloses(sitting.plate.get_global_rect()) and (not sitting.time.visible or light.hole().encloses(sitting.time.get_global_rect())) and not coach.card_rect().intersects(light.hole()), "打坐's board, its plate framed: %s / %s" % [coach.shown_tip(), light.hole()])
 	ui.close_menu()
+	tree.root.content_scale_factor = scale
+	tree.root.size = window
 	await _frames(tree, 5)
 	_check(coach.shown_tip() == &"", "the menu shut: nothing shown")
 
@@ -1079,6 +1207,8 @@ func _words_on_screen(root: Node) -> PackedStringArray:
 		elif control.has_meta(&"brush_words"):
 			# Words a brush box draws (BrushBox.words_of(): a plate of the 请教 page, a plaque).
 			out.append(String(control.get_meta(&"brush_words")))
+		elif control is QuestPage.MapButton:
+			out.append((control as QuestPage.MapButton).caption)
 		elif control is Button:
 			out.append((control as Button).text)
 		elif control is Label:
@@ -1131,7 +1261,7 @@ func _test_key_word(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	DialogueAuto.on = true
 	var key: TipDefinition = GameContent.catalog().tip(&"key_word")
 	_check(key != null and key.guided() and key.target == &"key_word" and key.learned_by == &"read" and key.allows == [&"interact", &"ui_accept"], "the lit word's tip is a step that is read")
-	_check(key.hint.begins_with("朱红的词") and WorldDialogueBox.KEY_COLOR == UiPalette.LACQUER, "it names the colour the box draws the word in")
+	_check(key.hint.begins_with("闪亮的词"), "the moving light on paper and in subtitles")
 	for id: String in ["told", "key_word"]:
 		if NewcomerTips.learned.has(id):
 			NewcomerTips.learned.remove_at(NewcomerTips.learned.find(id))

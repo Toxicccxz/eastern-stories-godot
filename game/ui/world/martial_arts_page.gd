@@ -795,6 +795,11 @@ const STEPS_NONE: String = "眼下没有现成能练的：去找人请教，或�
 const STEPS_LEAD: String = "下一步"
 
 
+## A plain line (no lessons, or out of potential) has no entry for a newcomer to click.
+func has_step_link() -> bool:
+	return not drift_panel.visible and not progress.running() and _steps.any(func(step: MartialSteps.Step) -> bool: return chart.entry(step.key) != null)
+
+
 func _show_steps() -> void:
 	var lines := PackedStringArray()
 	for index: int in _steps.size():

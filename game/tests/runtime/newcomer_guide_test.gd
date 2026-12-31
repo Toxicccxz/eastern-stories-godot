@@ -8,6 +8,7 @@ extends RefCounted
 ## done is greyed with its reason.
 
 const LOCK_STEP: String = "在柳淳风的请教页选中「封山剑法」，按「打坐到 50」。"
+const ENABLE_STEP: String = "在武学页选「封山派内功」，按「激发为内功」。这会清空当前内力，上限不变。"
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -42,9 +43,9 @@ func _test_list() -> void:
 	state.journal["snow.newcomer/bounty"] = 2
 	_check(_asked(state) == "跟店小二打听「楼上」。", "a bounty taken first: " + _asked(state))
 	state.journal["snow.newcomer/errand"] = 3
-	_check(_asked(state) == "上楼收拾老鼠。", "the rats: " + _asked(state))
+	_check(_asked(state) == "上楼靠近老鼠，选「攻击」。六只都要打倒。", "the rats: " + _asked(state))
 	state.marks["客栈老鼠"] = 1
-	_check(_asked(state) == "下楼找店小二。", "his thanks: " + _asked(state))
+	_check(_asked(state) == "下楼找店小二，打听「老鼠」领鸡腿。", "his thanks: " + _asked(state))
 	# The square's scene over, the main quest leads among stronger people: a master comes first.
 	state.quests["main.prologue/square"] = 1
 	_check(_asked(state) == "这一路有强人，先去淳风武馆拜师也不迟。", "the way is dangerous: " + _asked(state))
@@ -64,7 +65,7 @@ func _test_list() -> void:
 	state.skills.set_raw_level(&"fonxanforce", 1)
 	# TEST-ONLY: as learning it beside him does (DECISIONS「学会就用上」).
 	state.skills.map_skill(&"force", &"fonxanforce")
-	_check(_asked(state) == "去教练场北边的兵器储藏室拿把竹剑，装备在手里。", "where a sword is: " + _asked(state))
+	_check(_asked(state) == "去教练场北边的兵器储藏室拿竹剑，在背包里选中它，按「装备」。", "where a sword is: " + _asked(state))
 	state.equipment.wield(EquippedWeaponRef.new(&"t.sword", GameContent.catalog().item(&"es2:d/snow/obj/bamboo_sword").weapon_definition()), false)
 	_check(_asked(state) == "去武馆和弟子切磋一场，胜了算。", "a first bout: " + _asked(state))
 	state.milestones["spar/snow.npc.trainee"] = 1
@@ -80,8 +81,14 @@ func _test_list() -> void:
 	_check(_asked(state) == again, "sat as far as that goes, the same: " + _asked(state))
 	state.skills.set_raw_level(&"force", 4)
 	state.skills.set_raw_level(&"fonxanforce", 4)
+	state.skills.unmap_skill(&"force")
+	_check(_asked(state) == ENABLE_STEP, "the player took the inner art off: no unusable meditation instruction")
+	state.skills.map_skill(&"force", &"fonxanforce")
 	_check(_asked(state) == LOCK_STEP and CultivationService.exercise_cap(state) >= 50, "with both at 4 the lock's own plate goes to 50 (%d): %s" % [CultivationService.exercise_cap(state), _asked(state)])
 	state.recovery.inner_force.maximum = 50
+	state.skills.unmap_skill(&"force")
+	_check(_asked(state) == ENABLE_STEP, "50 alone does not unlock the sword")
+	state.skills.map_skill(&"force", &"fonxanforce")
 	_check(_asked(state) == "封山剑法的锁开了：再请柳淳风安排一次。教练场的木人和李教头都等着你。", "the 封山剑法: " + _asked(state))
 	# What it asks for holds: the art's own rules let this player learn it.
 	var policies := SkillLearnPolicyRegistry.new()
@@ -111,7 +118,7 @@ func _test_sword_by_the_hand() -> void:
 	for skill_id: StringName in [&"sword", &"force", &"fonxanforce"]:
 		state.skills.set_raw_level(skill_id, 1)
 	state.skills.set_raw_level(&"fonxansword", 1) # TEST-ONLY: the art before the sword
-	_check(_asked(state) == "去教练场北边的兵器储藏室拿把竹剑，装备在手里。", "封山剑法 known, the hand empty: the sword is still asked for: " + _asked(state))
+	_check(_asked(state) == "去教练场北边的兵器储藏室拿竹剑，在背包里选中它，按「装备」。", "封山剑法 known, the hand empty: the sword is still asked for: " + _asked(state))
 	state.equipment.wield(EquippedWeaponRef.new(&"t.sword", GameContent.catalog().item(&"es2:d/snow/obj/bamboo_sword").weapon_definition()), false)
 	_check(_asked(state) == "去武馆和弟子切磋一场，胜了算。", "in the hand: on to the bout: " + _asked(state))
 	state.milestones["spar/snow.npc.trainee"] = 1
@@ -129,6 +136,8 @@ func _test_plate_by_name() -> void:
 		var plate: String = CultivationLines.plate(TrainingRun.Kind.EXERCISE, 50)
 		_check(shown.code == "zh_CN" or step != LOCK_STEP, "%s: the step is translated" % shown.code)
 		_check(step.contains(plate) and plate.contains("50"), "%s: the plate by its own words: 「%s」 in %s" % [shown.code, plate, step])
+		var enable: String = TranslationServer.translate("激发为{use}").format({"use": TranslationServer.translate(SkillUseIds.KINDS[&"force"])})
+		_check(KoreanText.without_joiners(TranslationServer.translate(ENABLE_STEP)).contains(KoreanText.without_joiners(enable)), "%s: the actual enable button %s" % [shown.code, enable])
 	language.release()
 
 

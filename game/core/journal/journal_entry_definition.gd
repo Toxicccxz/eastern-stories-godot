@@ -105,6 +105,8 @@ var when: int = When.MARK
 var key: String = ""
 ## HEARD: the inquiry topic; CHAT: the words the line contains; ENABLED: the use.
 var topic: String = ""
+## Other questions that yield the same HEARD entry from the same speaker.
+var other_topics: Array[String] = []
 ## FORCE_AT_LEAST, EXP_AT_LEAST: the number reached; SKILL_AT_LEAST: the level.
 var amount: int = 0
 ## ANY, ALL: the conditions joined (each one a condition of its own, never HEARD or CHAT).
@@ -122,6 +124,10 @@ var final: bool = false
 ## Native (志怪甲; DECISIONS「志怪甲」): what the player did, written down (WorldDeeds.report) as the
 ## entry is recorded — a story nobody gave out has no quest to carry its deed; "" none.
 var deed: String = ""
+
+
+func hears(npc_id: StringName, asked: String) -> bool:
+	return when == When.HEARD and StringName(key) == npc_id and (topic == asked or other_topics.has(asked))
 
 
 static func from_record(reader: ContentRecordReader) -> JournalEntryDefinition:
@@ -163,6 +169,7 @@ static func _read_when_object(when: ContentRecordReader, definition: JournalEntr
 				if heard != null:
 					definition.key = heard.required_text("npc")
 					definition.topic = heard.required_text("topic")
+					definition.other_topics = heard.text_list("also")
 					heard.finish()
 			When.CHAT:
 				var chat: ContentRecordReader = when.child("chat")

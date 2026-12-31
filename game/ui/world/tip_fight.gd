@@ -16,6 +16,8 @@ var _ui: SharedGameplayUI
 ## The panel whose presses are counted, and the moves the player has chosen on it.
 var _heard: WeakRef
 var _moves_chosen: int = 0
+## Switching to a standing foe takes down the choice without answering it.
+var choices_made: int = 0
 
 
 func _init(ui: SharedGameplayUI) -> void:
@@ -35,6 +37,8 @@ func panel() -> BattlePresentationController:
 		return null
 	_heard = weakref(found)
 	found.hud.deck.move_requested.connect(_on_move_requested)
+	found.hud.finish_requested.connect(_on_choice)
+	found.hud.spare_requested.connect(_on_choice)
 	return found
 
 
@@ -49,13 +53,19 @@ func at(moment: StringName) -> bool:
 	var battle: BattlePresentationController = panel()
 	if battle == null or not battle.is_visible_in_tree():
 		return false
+	if battle.log_panel.visible or battle.hud.deck.is_asking():
+		return false
+	# A board can still be up from before the blow. Give the choice the screen at once,
+	# even in a crowd where another foe could still be struck.
+	if battle.choice_shown():
+		return moment == &"fight_choice"
+	if not battle.current_projection().manual:
+		return false
 	match moment:
 		&"fight":
 			return _under_way(battle)
 		&"fight_turn":
 			return battle.awaits_move()
-		&"fight_choice":
-			return battle.choice_shown()
 		&"fight_low":
 			return _under_way(battle) and _low(battle.current_projection())
 	return false
@@ -115,7 +125,8 @@ func holds(target: StringName, control: Control) -> bool:
 
 ## The fight goes on: the opening and its card are over, and it has not ended.
 func _under_way(battle: BattlePresentationController) -> bool:
-	return battle.current_projection().active and not battle.opening.running() and not battle.versus.showing()
+	var projection: BattlePresentationProjection = battle.current_projection()
+	return projection.active and projection.completion_outcome < 0 and not battle.opening.running() and not battle.versus.showing()
 
 
 func _low(projection: BattlePresentationProjection) -> bool:
@@ -129,3 +140,7 @@ func _low(projection: BattlePresentationProjection) -> bool:
 
 func _on_move_requested(_action_id: StringName) -> void:
 	_moves_chosen += 1
+
+
+func _on_choice(_participant_id: StringName) -> void:
+	choices_made += 1

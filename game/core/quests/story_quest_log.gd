@@ -307,7 +307,7 @@ static func heard(state: CharacterState, npc_id: StringName, topic: String, ques
 		# check cannot replay HEARD, so resolve their SEEN condition in this pass.
 		if condition.when == JournalEntryDefinition.When.SEEN:
 			return StringName(condition.key) == npc_id and state.seen_npcs.has(condition.key)
-		return condition.when == JournalEntryDefinition.When.HEARD and StringName(condition.key) == npc_id and condition.topic == topic
+		return condition.hears(npc_id, topic)
 	return _look(state, quests, test)
 
 
@@ -317,7 +317,7 @@ static func waits_for_heard(state: CharacterState, npc_id: StringName, topic: St
 	if state == null:
 		return false
 	var test: Callable = func(condition: JournalEntryDefinition) -> bool:
-		return condition != null and condition.when == JournalEntryDefinition.When.HEARD and StringName(condition.key) == npc_id and condition.topic == topic
+		return condition != null and condition.hears(npc_id, topic)
 	for quest: StoryQuestDefinition in quests:
 		if not is_started(state, quest) and can_start(state, quest, quests) and quest.starts != null and test.call(quest.starts):
 			return true

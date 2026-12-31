@@ -314,7 +314,7 @@ func _ask(tree: SceneTree, hud: SharedGameplayUI, panel: InteractionPanel, size:
 	await _press(tree, JOY_BUTTON_A)
 	await _frames(tree, 150)
 	var answer: SharedUiAskPanel.AnswerScroll = hud.ask._ask_answer_scroll
-	var said: Label = hud.ask._ask_answer
+	var said: DialogueText = hud.ask._ask_answer
 	_check(hud.interaction_open() and hud.ask._ask_answer_box.visible and not said.text.is_empty(), "%s: the answer written on the paper: %s" % [size, said.text.left(20)])
 	_check(answer.get_parent() == panel.foot_mount() and _shown(answer, panel.foot_mount()) > 0.99 and panel.foot_mount().modulate.a > 0.99, "%s: it stands at the paper's foot, whole (%s)" % [size, answer.get_parent().name])
 	# TEST-ONLY: answers of exactly ANSWER_LINES lines and of two more, written in its place.
@@ -326,7 +326,7 @@ func _ask(tree: SceneTree, hud: SharedGameplayUI, panel: InteractionPanel, size:
 	await _frames(tree, 6)
 	var bar: VScrollBar = answer.scroll.get_v_scroll_bar()
 	var whole: float = answer.size.y
-	_check(said.get_line_count() == SharedUiAskPanel.ANSWER_LINES and bar.max_value - bar.page <= 1.0 and not bar.visible, "%s: an answer of %d lines shows whole, no bar (%.0f px over)" % [size, SharedUiAskPanel.ANSWER_LINES, bar.max_value - bar.page])
+	_check(said.line_count() == SharedUiAskPanel.ANSWER_LINES and bar.max_value - bar.page <= 1.0 and not bar.visible, "%s: an answer of %d lines shows whole, no bar (%.0f px over)" % [size, SharedUiAskPanel.ANSWER_LINES, bar.max_value - bar.page])
 	lines.append_array(PackedStringArray(["多一行", "再多一行"]))
 	said.text = "\n".join(lines)
 	await _frames(tree, 6)

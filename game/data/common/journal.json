@@ -29,15 +29,16 @@
 			"sources": ["native: 前两小时 A (owner, 2026-10-26; DECISIONS「新手链与当前目标」) — a guide chain over ES2's own 雪亭镇"],
 			"guide": true,
 			"advice": [
-				{"text": "跟店小二打听「楼上」。", "when": {"cond": "snow.before_the_square"}, "until": {"journal": "snow.newcomer/errand"}, "target": {"map": "snow.inn", "zone": "snow.inn.main_floor", "npcs": ["snow.npc.waiter"]}},
-				{"text": "上楼收拾老鼠。", "when": {"cond": "snow.before_the_square"}, "until": {"mark": "客栈老鼠"}, "target": {"map": "snow.inn_upstairs", "zone": "snow.inn_2f"}},
-				{"text": "下楼找店小二。", "when": {"cond": "snow.before_the_square"}, "until": {"mark": "店小二谢过"}, "target": {"map": "snow.inn", "zone": "snow.inn.main_floor", "npcs": ["snow.npc.waiter"]}},
+				{"text": "跟店小二打听「楼上」。", "when": {"cond": "snow.before_the_square"}, "until": {"any": [{"journal": "snow.newcomer/errand"}, {"mark": "客栈老鼠"}]}, "target": {"map": "snow.inn", "zone": "snow.inn.main_floor", "npcs": ["snow.npc.waiter"]}},
+				{"text": "上楼靠近老鼠，选「攻击」。六只都要打倒。", "when": {"cond": "snow.before_the_square"}, "until": {"mark": "客栈老鼠"}, "target": {"map": "snow.inn_upstairs", "zone": "snow.inn_2f"}},
+				{"text": "下楼找店小二，打听「老鼠」领鸡腿。", "when": {"cond": "snow.before_the_square"}, "until": {"mark": "店小二谢过"}, "target": {"map": "snow.inn", "zone": "snow.inn.main_floor", "npcs": ["snow.npc.waiter"]}},
 				{"text": "这一路有强人，先去淳风武馆拜师也不迟。", "when": {"all": [{"quest": "main.prologue/square"}, {"not": {"exp_at_least": 500}}]}, "until": {"family": "any"}, "target": {"map": "snow.school_compound", "zone": "snow.schoolhall", "npcs": ["common.npc.swordsman.master"]}},
 				{"text": "去淳风武馆拜柳淳风为师。", "until": {"family": "any"}, "target": {"map": "snow.school_compound", "zone": "snow.schoolhall", "npcs": ["common.npc.swordsman.master"]}},
 				{"text": "向柳淳风请教：按「请师父安排」。", "when": {"family": "family.fonxan"}, "until": {"all": [{"skill_at_least": {"skill": "sword", "level": 1}}, {"skill_at_least": {"skill": "force", "level": 1}}, {"skill_at_least": {"skill": "fonxanforce", "level": 1}}]}, "target": {"map": "snow.school_compound", "zone": "snow.schoolhall", "npcs": ["common.npc.swordsman.master"]}},
-				{"text": "去教练场北边的兵器储藏室拿把竹剑，装备在手里。", "when": {"family": "family.fonxan"}, "until": {"any": [{"wielding": "sword"}, {"milestone": "spar/snow.npc.trainee"}]}, "target": {"map": "snow.school_compound", "zone": "snow.weapon_storage"}},
+				{"text": "去教练场北边的兵器储藏室拿竹剑，在背包里选中它，按「装备」。", "when": {"family": "family.fonxan"}, "until": {"any": [{"wielding": "sword"}, {"milestone": "spar/snow.npc.trainee"}]}, "target": {"map": "snow.school_compound", "zone": "snow.weapon_storage"}},
 				{"text": "去武馆和弟子切磋一场，胜了算。", "when": {"family": "family.fonxan"}, "until": {"milestone": "spar/snow.npc.trainee"}, "target": {"map": "snow.school_compound", "zone": "snow.school2", "npcs": ["snow.npc.trainee"]}},
 				{"text": "再请柳淳风安排一次：实战经验多了，武功能再上一层。", "when": {"family": "family.fonxan"}, "until": {"any": [{"force_at_least": 50}, {"all": [{"skill_at_least": {"skill": "force", "level": 4}}, {"skill_at_least": {"skill": "fonxanforce", "level": 4}}]}]}, "target": {"map": "snow.school_compound", "zone": "snow.schoolhall", "npcs": ["common.npc.swordsman.master"]}},
+				{"text": "在武学页选「封山派内功」，按「激发为内功」。这会清空当前内力，上限不变。", "when": {"family": "family.fonxan"}, "until": {"any": [{"enabled": {"use": "force", "skill": "fonxanforce"}}, {"skill_at_least": {"skill": "fonxansword", "level": 1}}]}},
 				{"text": "在柳淳风的请教页选中「封山剑法」，按「打坐到 50」。", "when": {"family": "family.fonxan"}, "until": {"force_at_least": 50}, "target": {"map": "snow.school_compound", "zone": "snow.schoolhall", "npcs": ["common.npc.swordsman.master"]}},
 				{"text": "封山剑法的锁开了：再请柳淳风安排一次。教练场的木人和李教头都等着你。", "when": {"family": "family.fonxan"}, "until": {"skill_at_least": {"skill": "fonxansword", "level": 1}}, "target": {"map": "snow.school_compound", "zone": "snow.schoolhall", "npcs": ["common.npc.swordsman.master"]}},
 				{"text": "去雪亭驿找杜宽，问问「送信」；门外的悬赏榜也看一眼。", "until": {"any": [{"mark": "a2_bounty_taken"}, {"mark": "雪亭驿的信"}]}, "target": {"map": "snow.postoffice_house", "zone": "snow.postoffice", "npcs": ["snow.npc.post_officer"]}},
@@ -51,8 +52,8 @@
 				},
 				{
 					"id": "errand",
-					"when": { "heard": { "npc": "snow.npc.waiter", "topic": "楼上" } },
-					"text": "店小二说楼上客房闹老鼠，请你上去收拾。"
+					"when": { "heard": { "npc": "snow.npc.waiter", "topic": "楼上", "also": ["老鼠"] } },
+					"text": "你和店小二说起了楼上客房里的老鼠。"
 				},
 				{
 					"id": "rats",

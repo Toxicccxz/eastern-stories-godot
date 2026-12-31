@@ -445,19 +445,7 @@ func answer_as_written(lines: Array[String]) -> void:
 
 
 func _write_answer(lines: Array[String]) -> void:
-	# Each line lit for itself (KeySpans.LIMIT a line), then set one under the other.
-	var found: Array[String] = _found_terms()
-	var shown: String = ""
-	var spans: Array[Vector2i] = []
-	for line: String in lines:
-		var each: String = ShownText.of(line)
-		if not shown.is_empty():
-			shown += "\n"
-		for span: Vector2i in KeySpans.find(each, [], found):
-			spans.append(span + Vector2i(shown.length(), shown.length()))
-		shown += each
-	_text.text = shown
-	_text.spans = spans
+	_text.write_answer(lines, _found_terms())
 	_text.color = TEXT_COLOR
 	_start_typing()
 	_text.visible = not lines.is_empty()

@@ -32,7 +32,7 @@ func rect_of(tip: TipDefinition) -> Rect2:
 		&"person":
 			return _person()
 		&"key_word":
-			var word: Rect2 = _ui.dialogue_box.lit_rect()
+			var word: Rect2 = _ui.dialogue_box.lit_rect() if _ui.dialogue_box.is_open() else _ui.ask.lit_rect()
 			return word.grow(CONTROL_PAD) if word.has_area() else Rect2()
 	var control: Control = control_of(tip)
 	if control == null or not control.is_visible_in_tree():
@@ -44,11 +44,16 @@ func rect_of(tip: TipDefinition) -> Rect2:
 			rect = _around([_ui.player_objective, _ui.player_advice])
 		&"vitals":
 			rect = _around([_ui.player_essence, _ui.player_essence_text, _ui.player_vitality, _ui.player_vitality_text, _ui.player_spirit, _ui.player_spirit_text])
-		&"arts_practice", &"arts_exercise":
-			# The plate and how long it takes, beside it.
-			var plate: MartialPlate = _arts_plate(tip.target)
-			if plate != null and control == plate.plate:
+		&"arts_steps", &"arts_detail", &"arts_practice", &"arts_exercise", &"way_button":
+			if tip.target in [&"arts_practice", &"arts_exercise"]:
+				var plate: MartialPlate = _arts_plate(tip.target)
 				rect = _around([plate.plate, plate.time])
+			# The card and the page can both scroll. A clipped button is still visible in the tree.
+			var parent: Control = control.get_parent_control()
+			while parent != null:
+				if parent.clip_contents and not parent.get_global_rect().encloses(rect):
+					return Rect2()
+				parent = parent.get_parent_control()
 	return rect.grow(CONTROL_PAD) if rect.has_area() else Rect2()
 
 
@@ -77,17 +82,7 @@ func _arts_plate(which: StringName) -> MartialPlate:
 	var plate: MartialPlate = page.practice if which == &"arts_practice" else page.sittings[TrainingRun.Kind.EXERCISE]
 	if which != &"arts_practice" and not page.cultivation.visible:
 		return null
-	return plate if plate.has_plate() and plate.acts else null
-
-
-## That plate; on a small screen, where the card is a sheet behind 详情 (DECISIONS「小屏菜单排法」),
-## that button while the tree shows.
-func _arts_control(which: StringName) -> Control:
-	var plate: MartialPlate = _arts_plate(which)
-	if plate == null:
-		return null
-	var page: MartialArtsPage = _arts_page()
-	return page.detail_button if page.compact() and not page.sheet_open() else plate.plate
+	return plate if plate.has_plate() and not plate.plate.disabled else null
 
 
 ## Whether `control` is the tip's target or stands in it (a fight's tiles are no one
@@ -126,14 +121,24 @@ func control_of(tip: TipDefinition) -> Control:
 			found = _ui.menu_button()
 		&"menu_tabs":
 			found = _ui.menu.tab_row() if _ui.menu.is_presented() else null
+		&"way_button":
+			if not _ui.quest_page.chosen_way_set():
+				found = _ui.quest_page.detail.find_child("PointTheWay", true, false) as Control
 		&"vitals":
 			found = _ui.player_vitality
 		&"page":
 			found = _ui.interaction_panel.page_area() if _ui.interaction_open() else null
 		&"arts_steps":
-			found = null if _arts_page() == null else _arts_page().steps_box
+			var page: MartialArtsPage = _arts_page()
+			found = page.steps_box if page != null and page.has_step_link() else null
+		&"arts_detail":
+			var page: MartialArtsPage = _arts_page()
+			if page != null and page.compact() and not page.sheet_open() and (_arts_plate(&"arts_practice") != null or _arts_plate(&"arts_exercise") != null):
+				found = page.detail_button
 		&"arts_practice", &"arts_exercise":
-			found = _arts_control(tip.target)
+			# On a small screen the plate isn't shown until the player opens 详情.
+			var plate: MartialPlate = _arts_plate(tip.target)
+			found = plate.plate if plate != null else null
 	return found if found != null and found.is_visible_in_tree() else null
 
 

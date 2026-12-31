@@ -803,8 +803,12 @@ func tip_part(target: StringName) -> Array:
 			control = theirs
 			rect = theirs.part_rect([&"face", &"bars", &"forecast", &"beats"])
 		&"fight_moves", &"fight_ring":
-			# No ring here: the four kinds are the seals over the groups of tiles.
-			control = deck.first_move_button()
+			# A locked move can be first, or none may be affordable. Only ask for a press
+			# with a tile the player can choose, and give that one the focus.
+			for tile: Button in deck.move_buttons.values():
+				if FocusNav.can_focus(tile):
+					control = tile
+					break
 			rect = deck.rect_of(deck.move_buttons.values())
 		&"fight_stances":
 			rect = deck.rect_of(deck.stance_buttons.values())
@@ -812,7 +816,7 @@ func tip_part(target: StringName) -> Array:
 		&"fight_exert":
 			control = null if deck.exert_button == null or deck.exert_button.disabled else deck.exert_button
 		&"fight_flow":
-			control = deck.flow_button
+			control = null if deck.flow_button == null or deck.flow_button.disabled else deck.flow_button
 		&"fight_flee":
 			# Behind 「…」 until its list is opened.
 			control = deck.action_buttons.get(CombatFleeTacticalPolicy.ACTION_ID) as Control
@@ -828,11 +832,12 @@ func tip_part(target: StringName) -> Array:
 
 
 ## What a tip about `target` speaks of besides the part it points at, on the screen (an empty
-## rectangle: nothing): the tip's words keep off it. The ring's tip says to watch the seal over
-## the foe's head.
+## rectangle: nothing): the tip's words keep off it and the dim leaves it in the light.
 func tip_reads(target: StringName) -> Rect2:
-	if target == &"fight_ring" and under.head_shown and under.seal_wanted and not under.quiet:
-		return get_global_transform() * under.seal_rect()
+	if target in [&"fight_foe", &"fight_ring"] and _seal_tip.is_visible_in_tree():
+		return _seal_tip.get_global_rect()
+	if target == &"fight_self" and deck.more_button != null and deck.more_button.is_visible_in_tree():
+		return deck.more_button.get_global_rect()
 	return Rect2()
 
 
