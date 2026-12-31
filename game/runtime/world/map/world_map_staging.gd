@@ -89,6 +89,8 @@ class Run:
 	var to: Vector2 = Vector2.INF
 	## hand / toss: who takes it.
 	var other_id: StringName = &""
+	## The guards still standing when the order reaches them, in entrance order.
+	var guards: Array[StringName] = []
 	var leaves: bool = false
 	## rise: the pose it gets up from; punch, stumble: POSE_PUNCH when the arm was out already.
 	var pose: StringName = &""
@@ -117,6 +119,14 @@ var parked: Run
 var table: Run
 var hilt: Run
 var roadblock: Run
+var witness := Vector2.INF
+var order: Run
+var list_press: Run
+var list_turn: Run
+var list_name: Run
+var lesson: Run
+var shield: Run
+var watcher: Run
 var sword: Run
 var reading: Run
 var mantle: Run
@@ -485,6 +495,14 @@ func _let_go(at_once: bool) -> void:
 	table = null
 	hilt = null
 	roadblock = null
+	witness = Vector2.INF
+	order = null
+	list_press = null
+	list_turn = null
+	list_name = null
+	lesson = null
+	shield = null
+	watcher = null
 	sword = null
 	reading = null
 	mantle = null
@@ -576,10 +594,12 @@ func prepare_opening(act: ScriptedAct, room: StringName, teller: StringName) -> 
 			if not lead.is_empty() and not escort.is_empty():
 				_unseen[lead] = true
 				_unseen[escort] = true
-		elif action.act in [&"conceal", &"bar_road"]:
+		elif action.act in [&"conceal", &"bar_road", &"surface"]:
 			var id := teller if action.who.is_empty() else _person(action.who, room)
 			if not id.is_empty():
 				_unseen[id] = true
+				if action.act == &"surface":
+					witness = _spot(action.place, room)
 
 
 ## A scene begins (WorldMapNpcLife): whoever stands in a mood's pose is in it as the scene opens and
@@ -691,6 +711,14 @@ func fight_nears() -> bool:
 ## The shot's frame now (&"": the camera follows whoever speaks).
 func shot_frame() -> StringName:
 	return &"" if _shot == null else _shot.frame
+
+
+func shot_speaker() -> StringName:
+	return _shot_speaker_id
+
+
+func shot_place() -> StringName:
+	return &"" if _shot == null else _shot.place
 
 
 ## What tells this shot from the last one ("": none): its frame, whose page it is, what it names.
@@ -830,9 +858,39 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 	run.leaves = bound.leaves and SceneCue.LEAVING.has(action.act) and action.who.is_empty()
 	var place: Vector2 = _spot(action.place, bound.room)
 	run.spot = place
-	if action.act in [&"snatch", &"bar_road"]:
+	if action.act in [&"snatch", &"bar_road", &"surface"]:
 		_unseen.erase(id)
 	match action.act:
+		&"surface":
+			witness = Vector2.INF
+			run.from = body.global_position
+			run.spot = _map.player_body.global_position
+			body.face_toward(run.spot)
+		&"hold_sword", &"give_order", &"press_list", &"turn_list", &"guide_wrist", &"rest_shield", &"watch_lesson":
+			run.other_id = _person(action.place, bound.room)
+			if run.other_id.is_empty():
+				return null
+			_directed[run.other_id] = true
+			if place.is_finite():
+				body.face_toward(place)
+			match action.act:
+				&"hold_sword", &"give_order": order = run
+				&"press_list": list_press = run
+				&"turn_list": list_turn = run
+				&"guide_wrist": lesson = run
+				&"rest_shield": shield = run
+				&"watch_lesson": watcher = run
+		&"wheel_round", &"press_in":
+			var previous: StringName = &""
+			for i: int in 2:
+				var guard := _map.npcs.first_npc_in_zone(action.place, bound.room, true, &"", false, previous)
+				if guard == null:
+					break
+				previous = guard.character_id
+				run.guards.append(previous)
+				_directed[previous] = true
+		&"name_list":
+			list_name = run
 		&"conceal":
 			_unseen[id] = true
 		&"carry":

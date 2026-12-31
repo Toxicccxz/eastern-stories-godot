@@ -113,7 +113,7 @@ func _test_data() -> void:
 	var lihong: NpcDefinition = catalog.npc(LIHONG)
 	_check(lihong != null and lihong.gender == CharacterState.GENDER_FEMALE and lihong.age == 23 and lihong.dealings().is_fight_deferred() and lihong.hooks().calls.size() == 1 and lihong.hooks().calls[0].reaction and lihong.hooks().calls[0].act.npc_in == &"village.seal_altar" and lihong.talk().inquiry_topics().has("封法") and lihong.talk().inquiry_topics().has("留下"), "璃虹: a woman of 23 in the ice, not to be fought, meets whoever comes down, answers seven topics")
 	var shang: NpcDefinition = catalog.npc(SHANG_JUE)
-	_check(shang != null and shang.hooks().scene_mark == "商玦劝过你" and shang.hooks().calls.size() == 2 and shang.dealings().is_fight_deferred(), "商玦 at the 封坛: his two beats, not to be fought")
+	_check(shang != null and shang.hooks().scene_mark == "商玦劝过你" and shang.hooks().calls.size() == 2 and shang.hooks().calls[0].after == 1.0 and shang.dealings().is_fight_deferred(), "商玦 at the 封坛: one beat before the water breaks, not to be fought")
 	var dragon: NpcDefinition = catalog.npc(&"village.npc.dragon")
 	_check(dragon.dealings().guardian and dragon.hooks().calls.size() == 1 and dragon.hooks().calls[0].act.npc_in == &"village.lakebottom2" and catalog.spawn(&"village.icecave.lakebottom2.dragons").cleared_mark == "冰龙倒了", "the dragons: guardians, their look as the player comes in, 冰龙倒了 once felled")
 	var staged: NpcSpawnDefinition = catalog.spawn(&"native.seal_altar.shang_jue")
@@ -223,7 +223,7 @@ func _way_down(tree: SceneTree, session: WorldSessionController, ledger: String,
 	session.record_journal()
 	_check(StoryQuestLog.current_step(state, quest).step_id == &"seal" and StoryQuestLog.objective(state, quests).contains("念给冰柱里的人听"), "%s: next, the 封法" % ledger)
 	_check(_count_in(session, &"village.seal_altar", LIHONG) == 1 and _count_in(session, &"village.seal_altar", SHANG_JUE) == 1 and _count_in(session, &"village.seal_altar", LIHONG_WEAK) == 0, "%s: 璃虹 in her pillar, 商玦 come down a step ahead" % ledger)
-	# 璃虹's three lines, then 商玦's two beats (8 and 13 seconds in).
+	# 璃虹's three lines, then 商玦's two beats.
 	for second: int in 2:
 		session.advance_npc_heartbeat(1.0)
 	await _settle(tree)
