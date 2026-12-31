@@ -1020,7 +1020,9 @@ func view_anchor() -> Vector2:
 	if shot.is_finite():
 		return shot
 	var body: Node2D = npc_life.scene_focus_body()
-	return body.global_position if body != null else player_body.global_position
+	if body != null:
+		return body.global_position
+	return player_body.walk_position() if projected_view else player_body.global_position
 
 
 func scene_running() -> bool:

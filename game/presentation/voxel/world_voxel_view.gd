@@ -188,6 +188,8 @@ const SLOW_HINT_LOW: String = "画面仍然卡顿时，可以在「设置」里�
 ## A phone has no 分辨率 to lower (DECISIONS「手机画质」): on 高 the 画质 alone, on 低 nothing.
 const SLOW_HINT_PHONE: String = "画面卡顿时，可以在「设置」里把「画质」调低"
 var _target: Vector3
+## The subpixel correction applied to the camera for stationary scenery.
+var _camera_snap: Vector3
 var _offset := Vector3(21.213203,26,21.213203)
 var _view_yaw: float = VIEW_SIDE_ANGLE
 var _turn_from: float = VIEW_SIDE_ANGLE
@@ -822,23 +824,27 @@ func _follow(delta: float) -> void:
 		camera.position += shake_offset()
 		if _shake_age >= _shake_seconds:
 			_shake_amount = 0.0
-	camera.position = on_pixels(camera.position)
+	var smooth: Vector3 = camera.position
+	camera.position = on_pixels(smooth)
+	_camera_snap = camera.position - smooth
 	if _focus_amount > 0.0:
 		# The camera trails a runner. Keep focus on the person, not the smoothed centre.
 		var depth: float = camera.basis.z.dot(camera.position - wanted)
 		(_focus_layer.material_override as ShaderMaterial).set_shader_parameter("focus_depth", depth)
 	_update_movement_basis()
-	# Reproject on resize; orientation stays fixed between explicit side switches.
-	var zero: Vector2 = camera.unproject_position(Vector3.ZERO)
+	# The orthographic camera keeps its height. Project directions directly: subtracting
+	# two nearly equal screen points magnifies rounding errors far from the map origin.
+	var scale_px: float = get_viewport().get_visible_rect().size.y / (camera.size * VoxelMapGeometry.UNIT)
+	var right: Vector3 = camera.basis.x * scale_px
+	var down: Vector3 = -camera.basis.y * scale_px
 	var projection := Transform2D(
-		camera.unproject_position(Vector3.RIGHT/VoxelMapGeometry.UNIT)-zero,
-		camera.unproject_position(Vector3.BACK/VoxelMapGeometry.UNIT)-zero,zero)
+		Vector2(right.x, down.x), Vector2(right.z, down.z), camera.unproject_position(Vector3.ZERO))
 	# A minimized/new viewport can briefly have no projectable area. Keep the last
 	# valid transform rather than hand the UI an uninvertible canvas for that frame.
 	if absf(projection.determinant())<0.000001:
 		return
 	map.view_ground = projection
-	map.view_up = camera.unproject_position(Vector3.UP/VoxelMapGeometry.UNIT)-zero
+	map.view_up = Vector2(right.y, down.y)
 	get_viewport().canvas_transform = map.view_ground
 
 ## `at` (the camera's place, turned as it is) moved across the screen onto the picture's pixel
@@ -857,13 +863,13 @@ func on_pixels(at: Vector3, lines: float = picture_lines()) -> Vector3:
 	var rise: float = at.dot(up)
 	return at+right*(roundf(across/pixel)*pixel-across)+up*(roundf(rise/pixel)*pixel-rise)
 
-## How many pixels high the 3D picture is drawn (the window's, times the 3D scale); 0 where none is
-## drawn (headless: a stand-in texture of a few pixels).
+## Camera and lettering share the 3D picture's pixel grid. Under canvas stretch the
+## viewport texture's reported size can include the UI scale a second time.
 func picture_lines() -> float:
-	var viewport: Viewport = get_viewport() if is_inside_tree() else null
-	if viewport == null or DisplayServer.get_name() == "headless":
+	var window: Window = get_window() if is_inside_tree() else null
+	if window == null or DisplayServer.get_name() == "headless":
 		return 0.0
-	return float(viewport.get_texture().get_size().y)*viewport.scaling_3d_scale
+	return float(window.size.y) * window.scaling_3d_scale
 
 ## The nearest the camera pushes in: this many units of the world down the screen (战斗观感 B: a
 ## duel fills the screen on a town's wide map as in a small room — a share of the layout's size
@@ -1184,13 +1190,19 @@ func _label(parent: Node3D, text: String, height: float = 2.2, size: int = 36) -
 func _sync_words() -> void:
 	if camera == null or _camera_base_size <= 0.0 or _wide_zoom <= 0.0:
 		return
-	var window: Window = get_window() if is_inside_tree() else null
-	# Counted in the 3D picture's own pixels (fewer than the window's where 分辨率 or 画质 draw it
-	# smaller), so the letters' pixels stay square in it.
-	var picture: float = 1.0 if window == null else clampf(window.scaling_3d_scale, 0.1, 1.0)
-	var lines: float = 0.0 if window == null or DisplayServer.get_name() == "headless" else float(window.size.y)*picture
+	var lines: float = picture_lines()
 	# Only the device's own magnification grows names. Player zoom keeps them screen-sized.
 	words.advance(camera.size/(_camera_base_size*_wide_zoom), 0.0 if lines < 1.0 else camera.size/lines, 0.0 if lines < 1.0 else lines/_wide_zoom)
+
+## Snap the letters and their board together, always from the authored height. The
+## player's name follows the smooth camera so rounding the walk and the camera
+## separately cannot make it flick back and forth by a pixel at a steady pace.
+func _align_name(label: Label3D, feet: Vector3, player: bool, lines: float) -> void:
+	var anchor := feet + Vector3.UP * float(label.get_meta(&"name_height"))
+	if player:
+		anchor += _camera_snap
+	label.position = on_pixels(anchor, lines) - feet
+
 
 ## The player's body and every resident's here.
 func _bodies() -> Array[WorldCharacterBody2D]:
@@ -1290,6 +1302,7 @@ func _sync_actors(delta: float) -> void:
 			bodies.append(body)
 	var seen: Dictionary[StringName,bool] = {}
 	var fall_seconds: float = GameContent.catalog().pacing().feel.fall_seconds
+	var lines: float = picture_lines()
 	# At most one figure made a frame (several arriving at once stalled a phone's frame); the next
 	# waits a frame, unseen.
 	var made: bool = false
@@ -1305,7 +1318,7 @@ func _sync_actors(delta: float) -> void:
 		var actor: Node3D = actors[id]
 		# Whether the figure was hidden until now (one dead and gone that is back: it stands at once).
 		var hidden_before: bool = not actor.visible and not fresh
-		var at: Vector2 = body.global_position
+		var at: Vector2 = body.walk_position() if body == map.player_body else body.global_position
 		actor.visible = body.visible and body.is_visible_in_tree() and (
 			geometry.cutaway_roofs.is_empty() or body == map.player_body or staged or placing()
 			or not _under_canvas(at))
@@ -1412,16 +1425,19 @@ func _sync_actors(delta: float) -> void:
 		if name_label != null:
 			var label: Label3D = labels[id]
 			label.text = name_label.text
-			var color: Color = name_label.get_theme_color("font_color")
+			# A hostile's warning red still takes precedence over the paper lettering.
+			var color: Color = name_label.get_theme_color("font_color") if name_label.has_theme_color_override("font_color") else UiPalette.LIGHT_TEXT
 			color.a *= float(label.get_meta("name_alpha",1.0))
 			label.modulate = color
 			var reveal_distance: float = float(label.get_meta("name_distance",-1.0))
 			label.visible = (reveal_distance<0 or at.distance_squared_to(map.player_body.global_position)<=reveal_distance*reveal_distance or id==hovered or id==map.selected_character_id()) and not placing() and not _scene_has_screen()
+			if label.visible and actor.visible and lines > 0.0:
+				_align_name(label, actor.position, body == map.player_body, lines)
 		var mark := body.get_node_or_null("AlertMark") as Label
 		var marked: bool = mark != null and mark.visible
 		if marked and not alert_marks.has(id):
 			# Over the name, whatever the body's size (a beast's name sits lower or higher).
-			var alert: Label3D = _label(actor, mark.text, (labels[id].position.y if labels.has(id) else 2.2) + 0.55, 60)
+			var alert: Label3D = _label(actor, mark.text, _name_height(id) + 0.55, 60)
 			alert.modulate = mark.get_theme_color("font_color")
 			alert_marks[id] = alert
 		if alert_marks.has(id):
@@ -1837,6 +1853,10 @@ func _corpse_look(corpse: CorpseState) -> Dictionary:
 	_looks[corpse.victim_character_id] = look
 	return look
 
+func _name_height(id: StringName) -> float:
+	return float(labels[id].get_meta(&"name_height")) if labels.has(id) else 2.2
+
+
 func _make_actor(body: WorldCharacterBody2D) -> void:
 	var actor := Node3D.new()
 	world.add_child(actor)
@@ -1962,8 +1982,10 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		label_height = float(look.get("hover",1.1))*size+0.5
 		if model.swallowtail:
 			label_height += 0.27 * size
-	labels[body.character_id] = _label(actor,"",label_height,int(look.get("name_font_size",36)))
+	var backing := VoxelLabels.Backing.SEAL if body == map.player_body else VoxelLabels.Backing.INK
+	labels[body.character_id] = words.make(actor, "", label_height, int(look.get("name_font_size", 36)), backing)
 	var label: Label3D = labels[body.character_id]
+	label.set_meta(&"name_height", label_height)
 	label.set_meta("name_alpha",float(look.get("name_alpha",1.0)))
 	label.set_meta("name_distance",float(look.get("name_distance",-1.0)))
 	_context_names = _context_names or float(look.get("name_distance",-1.0))>=0
@@ -2038,7 +2060,9 @@ func _object(id: StringName, at: Vector2, title: String, corpse: bool, lying: Di
 			node.set_meta(&"stage",stage)
 		else:
 			_draw_object(node,id)
-		_label(node,title,0.7).name = "Title"
+		var title_label := words.make(node, title, 0.7, VoxelLabels.NAME_SIZE, VoxelLabels.Backing.INK)
+		title_label.name = "Title"
+		title_label.modulate = UiPalette.LIGHT_TEXT if corpse else UiPalette.LANTERN
 		node.set_meta(&"corpse", corpse)
 		objects[id] = node
 	objects[id].position = VoxelMapGeometry.point(at)
@@ -2340,7 +2364,7 @@ func _follow_quest_person(bob: float) -> void:
 		quest_marker.position = point + Vector3(0, float(quest_marker.get_meta("height", 0.0)) + bob, 0)
 		return
 	# Over the name over the head, whatever the body's size.
-	var head: float = (labels[best].position.y if labels.has(best) else 2.2) + 0.45
+	var head: float = _name_height(best) + 0.45
 	quest_marker.position = actors[best].position + Vector3(0, head + bob, 0)
 
 
@@ -2711,6 +2735,19 @@ func _stand_aside() -> Dictionary[Node3D, bool]:
 			occlusion.return_figure(actor)
 	return aside
 
+## The feet drawn this frame. The session can advance walkers between this view's
+## _process and the HUD's. Static landmarks and doors keep their map anchors.
+func shown_ground(id: StringName, fallback: Vector2) -> Vector2:
+	var figure: Node3D = actors.get(id)
+	if figure == null:
+		figure = _traffic.models.get(id)
+	if figure == null:
+		figure = objects.get(id)
+	if figure == null:
+		return fallback
+	return Vector2(figure.position.x, figure.position.z) * VoxelMapGeometry.UNIT
+
+
 ## A projected click uses the same reach and permission checks as E and the old sprites.
 func _unhandled_input(event: InputEvent) -> void:
 	if not _active:
@@ -2783,12 +2820,13 @@ func pick_at(at: Vector2) -> StringName:
 				if last.is_finite() and Geometry2D.get_closest_point_to_segment(at, last, here).distance_to(at) < 24.0:
 					return thing.id
 				last = here
-		var base := map.screen_position(focus.at())
+		var ground := shown_ground(thing.id, focus.at())
+		var base := map.screen_position(ground)
 		if base.distance_to(at)<30:
 			return thing.id
 		# A board's lettering sits well above the foot of the post.
 		if layout.has("prompt_height") and not layout.get("glint_heights", {}).has(thing.id):
-			var top := map.screen_position(focus.at(), float(layout["prompt_height"]) * VoxelMapGeometry.UNIT)
+			var top := map.screen_position(ground, float(layout["prompt_height"]) * VoxelMapGeometry.UNIT)
 			if Geometry2D.get_closest_point_to_segment(at, base, top).distance_to(at)<30:
 				return thing.id
 	return &""

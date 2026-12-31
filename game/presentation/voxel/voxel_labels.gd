@@ -4,10 +4,8 @@ extends RefCounted
 ## The words the voxel view writes over the map itself — a name over a head, a way out's name,
 ## the alert mark, 指路 / 目标, a thing on the floor — in the interface's pixel face (缝合像素,
 ## GameTheme.pixel_font(); a language's own face swaps in through the same font), so the world
-## and the menus read as one game (owner, 2026-11-29: 霞鹜文楷 here「很出戏」), each on a small
-## dark board with a lit top edge and chipped corners, like the interface's plates (the owner's
-## pick of three: a dark rim, the board, thick letters). Signboards and the other lettering of
-## the props are map art and keep theirs.
+## and the menus read as one game. Names sit on a short brush stroke (DECISIONS「头顶的墨笔」).
+## Ways out and other signs keep their small wooden boards. Lettering on props is map art.
 ##
 ## They keep one small share of the picture: one of the face's pixels is a whole number of the 3D
 ## picture's pixels, a name's letters about a sixtieth of its height (name_pixels()), the same in
@@ -33,6 +31,10 @@ const NAME_STEP_AT: float = 0.75
 const NAME_SIZE: int = 36
 ## The pixel face's own size: drawn at a whole number of it, its grid stays square.
 const FACE_STEP: int = 12
+enum Backing { BOARD, INK, SEAL }
+## Space for the brush to run dry, and for the player's small mountain seal.
+const INK_MARGIN: int = 6
+const SEAL_MARGIN: int = 10
 const BOARD := Color(0.13, 0.09, 0.06, 0.84)
 const BOARD_EDGE := Color(0.33, 0.21, 0.12, 0.95)
 const BOARD_LIT := Color(0.45, 0.3, 0.17, 0.95)
@@ -54,8 +56,9 @@ var _lines: float = 0.0
 
 ## A label of `text` on its board over `parent`, `height` over its foot, at `size` (rounded to the
 ## face's grid).
-func make(parent: Node3D, text: String, height: float, size: int = 36) -> Label3D:
+func make(parent: Node3D, text: String, height: float, size: int = 36, backing: Backing = Backing.BOARD) -> Label3D:
 	var label := Label3D.new()
+	label.set_meta(&"backing", backing)
 	label.text = text
 	label.font = GameTheme.pixel_font()
 	label.position.y = height
@@ -161,11 +164,12 @@ func _fit_board(label: Label3D) -> void:
 		var texel: int = label.font_size/FACE_STEP
 		var font: Font = label.font
 		var line: Vector2 = font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size)
-		# In font pixels: the letters and two on each side, one over and under them.
-		var wide: int = ceili(line.x/float(texel)) + 4
+		var backing: Backing = label.get_meta(&"backing")
+		var margin: int = 2 if backing == Backing.BOARD else (SEAL_MARGIN if backing == Backing.SEAL else INK_MARGIN)
+		var wide: int = ceili(line.x/float(texel)) + 2 * margin
 		var high: int = roundi((font.get_ascent(label.font_size) + font.get_descent(label.font_size))/float(texel) - FACE_LEADING_TOP - FACE_LEADING_BOTTOM) + 2
 		plate.visible = not shown.strip_edges().is_empty()
-		(plate.material_override as StandardMaterial3D).albedo_texture = _board(wide, high, shown.hash())
+		(plate.material_override as StandardMaterial3D).albedo_texture = _board(wide, high, shown.hash(), backing)
 		plate.set_meta(&"size", Vector2(wide, high)*float(texel))
 	var size: Vector2 = (plate.get_meta(&"size", Vector2.ONE) as Vector2)*label.pixel_size
 	var quad := plate.mesh as QuadMesh
@@ -180,16 +184,52 @@ func _fit_board(label: Label3D) -> void:
 static var _boards: Dictionary[String, ImageTexture] = {}
 
 
-## A small board `wide` × `high` font pixels: dark wood, a lit top edge, a darker rim, the corners
-## chipped, a grain line or two (by `seed`).
-static func _board(wide: int, high: int, seed: int) -> ImageTexture:
-	var key: String = "%d|%d|%d" % [wide, high, absi(seed)%7]
+## Seven hands shared by all names of a given width, stable as they move.
+static func _board(wide: int, high: int, seed: int, backing: Backing) -> ImageTexture:
+	var key: String = "%d|%d|%d|%d" % [backing, wide, high, absi(seed)%7]
 	if _boards.has(key):
 		return _boards[key]
 	var image := Image.create_empty(wide, high, false, Image.FORMAT_RGBA8)
-	image.fill(BOARD)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(seed)%7 + 11
+	if backing == Backing.BOARD:
+		_wood(image, rng)
+	else:
+		_ink(image, rng, backing == Backing.SEAL)
+	var texture := ImageTexture.create_from_image(image)
+	_boards[key] = texture
+	return texture
+
+
+## A short, loaded stroke under the letters with dry tips at the sides. Its height
+## is the old board's, so even on a small screen the ink stays off the face.
+static func _ink(image: Image, rng: RandomNumberGenerator, seal: bool) -> void:
+	var wide := image.get_width()
+	var high := image.get_height()
+	var margin := SEAL_MARGIN if seal else INK_MARGIN
+	for y: int in high:
+		var edge := mini(y, high - 1 - y)
+		var cut := maxi(0, 3 - edge)
+		var start := mini(margin - 1, cut + rng.randi_range(0, 2) + y * 2 / high)
+		var end := wide - margin + maxi(1, rng.randi_range(3, INK_MARGIN) - cut)
+		var opacity := rng.randf_range(0.78, 0.88) if edge > 0 else rng.randf_range(0.25, 0.5)
+		image.fill_rect(Rect2i(start, y, end - start, 1), Color(UiPalette.INK, opacity))
+		if end < wide - 2 and rng.randf() < 0.6:
+			image.fill_rect(Rect2i(end + 1, y, rng.randi_range(1, wide - end - 1), 1), Color(UiPalette.INK, opacity * 0.65))
+	if seal and high >= 9:
+		# A tiny white 山 cut into vermilion, on the same grid as the letters.
+		var top := (high - 9) / 2
+		image.fill_rect(Rect2i(1, top, 7, 9), UiPalette.LACQUER)
+		image.fill_rect(Rect2i(4, top + 1, 1, 6), UiPalette.PAPER)
+		image.fill_rect(Rect2i(2, top + 3, 1, 4), UiPalette.PAPER)
+		image.fill_rect(Rect2i(6, top + 3, 1, 5), UiPalette.PAPER)
+		image.fill_rect(Rect2i(2, top + 6, 5, 1), UiPalette.PAPER)
+
+
+static func _wood(image: Image, rng: RandomNumberGenerator) -> void:
+	var wide := image.get_width()
+	var high := image.get_height()
+	image.fill(BOARD)
 	for x: int in wide:
 		image.set_pixel(x, 0, BOARD_LIT)
 		image.set_pixel(x, high - 1, BOARD_EDGE)
@@ -203,6 +243,3 @@ static func _board(wide: int, high: int, seed: int) -> ImageTexture:
 		var from: int = rng.randi_range(2, maxi(2, wide/2))
 		for x: int in range(from, mini(wide - 2, from + rng.randi_range(3, 8))):
 			image.set_pixel(x, y, BOARD.darkened(0.25))
-	var texture := ImageTexture.create_from_image(image)
-	_boards[key] = texture
-	return texture

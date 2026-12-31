@@ -83,6 +83,10 @@ func _test_running(tree: SceneTree, session: WorldSessionController) -> void:
 	for frame: int in 6:
 		await tree.physics_frame
 	_check(body.running and is_equal_approx(body.velocity.length(), 352.0), "no diagonal gain: %s" % body.velocity)
+	var start: Vector2 = body.global_position
+	await tree.physics_frame
+	var end: Vector2 = body.global_position
+	_check(start.distance_to(end) > 1.0 and body.walk_position(0.25).distance_to(start.lerp(end, 0.25)) < 0.001 and body.global_position == end, "a render frame samples the actual diagonal stride without moving the body")
 	Input.action_release(&"run")
 	Input.action_release(&"move_down")
 	for frame: int in 7:
@@ -95,6 +99,7 @@ func _test_running(tree: SceneTree, session: WorldSessionController) -> void:
 	for frame: int in 18:
 		await tree.physics_frame
 	_check(not body.running and body.global_position.x <= wall.global_position.x - 26.9, "solid wall stops the stride")
+	_check(body.walk_position(0.25) == body.global_position, "no drift when stopped against the wall")
 	Input.action_release(&"move_right")
 	Input.action_press(&"move_left")
 	for frame: int in 6:
@@ -103,6 +108,7 @@ func _test_running(tree: SceneTree, session: WorldSessionController) -> void:
 	gate.acquire(&"test")
 	var paused: Vector2 = body.global_position
 	await tree.physics_frame
+	_check(body.walk_position(0.0) == paused, "a freeze does not replay the last stride")
 	gate.release(&"test")
 	await tree.physics_frame
 	_check(not body.running and body.global_position == paused, "freeze interrupts run, thaw waits for direction release")
