@@ -9,9 +9,10 @@
 			"style": "guide",
 			"points_at": "player",
 			"allows": [
-				"move"
+				"move",
+				"run"
 			],
-			"hint": "用 {move} 走几步。"
+			"hint": "用 {move} 走几步。按住 {run} 奔跑。"
 		},
 		{
 			"id": "talk",

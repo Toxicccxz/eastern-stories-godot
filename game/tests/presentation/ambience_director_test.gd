@@ -321,6 +321,28 @@ func _test_footsteps(tree: SceneTree) -> void:
 	for i: int in 8:
 		steps.walk_to(_cell(Vector2i(0, 1)) + Vector2(8.0 * (i + 1), 0.0))
 	_check(steps.steps == 2, "placed on grass (a jump, not a step), then a stride: one step")
+	var walker := WorldCharacterBody2D.new()
+	walker.running = true
+	steps.follow(walker)
+	var walk_db := player.volume_db
+	at = _cell(Vector2i(0, 2))
+	steps.walk_to(at)
+	for i: int in 8:
+		at.x += 8.0
+		steps.walk_to(at)
+	_check(steps.steps == 2, "a running stride is longer than the walk's 56 px")
+	at.x += 8.0
+	steps.walk_to(at)
+	_check(steps.steps == 3 and player.volume_db > walk_db, "running: a heavier step at 72 px")
+	for i: int in 8:
+		at.x += 8.0
+		steps.walk_to(at)
+	walker.running = false
+	steps.walk_to(at)
+	_check(steps.steps == 3, "releasing run does not sound a step")
+	steps.walk_to(at + Vector2.RIGHT * 8.0)
+	_check(steps.steps == 4 and player.volume_db == walk_db, "walking resumes in stride at its own volume")
+	walker.free()
 	layer.free()
 	steps.free()
 

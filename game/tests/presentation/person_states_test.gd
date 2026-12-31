@@ -18,6 +18,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check_rules()
 	await _check_marks(tree)
 	await _check_bearing(tree)
+	_check_running(tree)
 	await _check_in_a_session(tree)
 	return {"assertions": assertions, "failures": failures}
 
@@ -194,6 +195,42 @@ func _check_bearing(tree: SceneTree) -> void:
 		check(not VoxelFightPose.act(pose).is_empty(), "%s: what one does alone in a fight" % pose)
 	root.queue_free()
 	await tree.process_frame
+
+
+## Pose and footfalls share a phase, even on the frame that changes gait.
+func _check_running(tree: SceneTree) -> void:
+	var runner := Person.new()
+	runner.configure(PersonLooks.player(String(CharacterState.GENDER_FEMALE)))
+	runner.dress_player({})
+	tree.root.add_child(runner)
+	runner.set_process(false)
+	runner.set_detail(true)
+	runner.walking = true
+	runner.running = true
+	runner.run_speed_px = 4.0*FootstepPlayer.RUN_STRIDE_PX
+	runner._process(0.04)
+	var starting := runner.torso.rotation.x
+	runner._process(0.15)
+	check(starting > 0.0 and starting < runner.torso.rotation.x and runner.torso.rotation.x > 0.2, "the runner leans into the stride")
+	runner.pace = 0.0
+	runner._process(0.0)
+	check(absf(runner.sole(0).y) < 0.01 and runner.sole(1).y > 0.12, "one foot planted, one tucked up")
+	runner._process(0.125)
+	check(runner.sole(0).z < runner.sole(1).z and runner.hand(0).z > runner.hand(1).z, "arms and legs swing in opposition")
+	runner._process(0.125)
+	check(absf(runner.sole(1).y) < 0.01 and runner.sole(0).y > 0.12, "one stride later, the other foot lands")
+	runner.running = false
+	runner._process(0.05)
+	check(runner.torso.rotation.x > 0.0, "the lean eases out on going back to a walk")
+	runner._process(0.15)
+	for joint: Node3D in runner.knees + runner.elbows + runner.ankles + [runner.neck]:
+		check(joint.transform.is_equal_approx(Transform3D.IDENTITY), "the walking pose straightens the limbs and neck")
+	runner.running = true
+	runner._process(0.2)
+	runner.walking = false
+	runner._process(0.01)
+	check(is_zero_approx(runner.torso.rotation.x) and is_zero_approx(runner.torso.position.z), "holding run at rest leaves no forward lean")
+	runner.free()
 
 
 ## A real session: the view reads the player's and an NPC's own state and dresses their figures.

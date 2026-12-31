@@ -404,7 +404,20 @@ func _test_page(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(MapAtlas.seen(GameContent.catalog(), state, table.home_of(GameContent.catalog(), &"guanbei.town")) == MapAtlas.Seen.UNSEEN, "关北 is not on the 沙盘 yet")
 	page.show_place(&"guanbei.town")
 	_check(page.cell_buttons.has(page._selected) and page._selected != table.home_of(GameContent.catalog(), &"guanbei.town") and not page.shown_text().contains("关北"), "在地图上看 a place not shown yet: a place the player knows, never its card: %s" % page._selected)
+	var body: WorldCharacterBody2D = session.active_map().runtime_player_body()
+	var at := body.global_position
+	Input.action_press(&"run")
+	Input.action_press(&"move_right")
+	await tree.physics_frame
 	hud.menu.close()
+	await tree.physics_frame
+	await tree.physics_frame
+	_check(body.global_position == at and not body.running and body.movement_input_quarantined(), "a held direction and RT from the map do not run on closing it")
+	Input.action_release(&"move_right")
+	await tree.physics_frame
+	await tree.physics_frame
+	_check(not body.movement_input_quarantined(), "only the direction has to be released")
+	Input.action_release(&"run")
 	await tree.process_frame
 
 
@@ -439,6 +452,16 @@ func _test_pad_steering(tree: SceneTree, page: MapPage, here: StringName, state:
 	page._cell_input(motion)
 	_check(page.get_viewport().is_input_handled(), "the stick's tilt does not step from place to place")
 	var zoom: float = page._zoom
+	page.hide()
+	Input.action_press(&"run")
+	Input.action_press(&"map_zoom_in")
+	page.show()
+	page.cell_buttons[other].grab_focus()
+	page._process(0.3)
+	_check(page._zoom == zoom, "RT held from a run does not zoom on opening the map")
+	Input.action_release(&"run")
+	Input.action_release(&"map_zoom_in")
+	page._process(0.01)
 	Input.action_press(&"map_zoom_in")
 	page._process(0.3)
 	Input.action_release(&"map_zoom_in")

@@ -89,6 +89,7 @@ extends RefCounted
 ##   stats_display.json shows only then. false (ES2, score.c lists all): every number shows.
 ## - map_page (现代基线 B; DECISIONS「总图」): the menu has its 地图 page, and 指路 with it. false
 ##   (ES2 has no map): no such page.
+## - run_speed_percent: the player's held run as a percentage of walking speed (100: walk only).
 ## - coach_travel (车马行; DECISIONS「车马行」): a coach stop's cart takes the player to another stop they
 ##   have walked to, for coach_fare_base + coach_fare_per_leg 文 a leg (rounded up to 5 文) and
 ##   coach_minutes_per_leg game minutes a leg. false (ES2 has no coach): every way is walked.
@@ -198,6 +199,7 @@ var _death_keeps_equipped: bool = false
 var _autosave_min_seconds: int = 0
 var _stats_appear_when_used: bool = false
 var _map_page: bool = false
+var _run_speed_percent: int = 100
 var _coach_travel: bool = false
 var _coach_fare_base: int = 0
 var _coach_fare_per_leg: int = 0
@@ -371,6 +373,10 @@ var map_page: bool:
 	get:
 		return _map_page
 ## Whether the coach stops take the player (false: ES2, no coach).
+var run_speed_scale: float:
+	get:
+		return float(_run_speed_percent) / 100.0
+
 var coach_travel: bool:
 	get:
 		return _coach_travel
@@ -484,6 +490,7 @@ func copy() -> PacingDefinition:
 	record.with_autosave(_autosave_min_seconds)
 	record.with_stats_display(_stats_appear_when_used)
 	record.with_map_page(_map_page)
+	record._run_speed_percent = _run_speed_percent
 	record.with_coach(_coach_travel, _coach_fare_base, _coach_fare_per_leg, _coach_minutes_per_leg)
 	record.with_rest(_rest_world_scale, _rest_limit_seconds, _training_auto_rest)
 	record.with_school(_training_settle, _school_board)
@@ -759,6 +766,9 @@ static func from_record(reader: ContentRecordReader) -> PacingDefinition:
 	definition.with_autosave(reader.integer("autosave_min_seconds", 0))
 	definition.with_stats_display(reader.boolean("stats_appear_when_used", false))
 	definition.with_map_page(reader.boolean("map_page", false))
+	definition._run_speed_percent = reader.integer("run_speed_percent", 100)
+	if definition._run_speed_percent < 100:
+		reader.fail("run_speed_percent", "must be at least walking speed (100)")
 	definition.with_coach(
 		reader.boolean("coach_travel", false), reader.integer("coach_fare_base", 0),
 		reader.integer("coach_fare_per_leg", 0), reader.integer("coach_minutes_per_leg", 0),

@@ -1,7 +1,7 @@
 extends Node3D
 
 ## Fine work on an existing VoxelPerson, hung at its neck. Plain cloth, the hair and
-## the face share one batch. Only a loose hair tie and a tray need to move on their own.
+## the face share one batch. The player's loose sash and ponytail move with the stride.
 ## The map can dress a card in an open jacket (vest_color), or have an idle vendor
 ## serve a plate of cakes or a steamer of buns (serve).
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
@@ -12,9 +12,13 @@ var tray: Node3D
 var crown: Node3D
 var _ribbon: MultiMesh
 var _lift: float = 0.0
+var _sash: Node3D
+var _tail: Node3D
+var _waist_knot: Vector3
+var _hair_knot: Vector3
 
 
-func dress(card: Dictionary, coat: String, body: Vector3, head: float) -> void:
+func dress(card: Dictionary, coat: String, body: Vector3, head: float, player: bool = false) -> void:
 	# The body already casts this silhouette. A held tray keeps its own shadow.
 	set_meta("no_shadow", true)
 	crown = Node3D.new()
@@ -22,8 +26,16 @@ func dress(card: Dictionary, coat: String, body: Vector3, head: float) -> void:
 	add_child(crown)
 	var s := Shapes.new()
 	s.frame = Transform3D(Basis.from_scale(body), Vector3.DOWN*1.2*body.y)
+	if player and card.get("waist", "belt") == "sash":
+		_sash = Node3D.new()
+		add_child(_sash)
+		_waist_knot = s.frame*Vector3(-0.137, 0.734, 0.221)
 	_clothes(s, card, Color(coat))
 	s.frame = Transform3D(Basis.from_scale(Vector3.ONE*head), Vector3(0, -1.2*head, 0.035*(1.0-head)))
+	if player and card.get("hair_style", "") == "ponytail":
+		_tail = Node3D.new()
+		crown.add_child(_tail)
+		_hair_knot = s.frame*Vector3(0, 1.62, -0.2)
 	_hair(s, card, head)
 	s.frame = Transform3D.IDENTITY
 	var serve: String = card.get("serve", "")
@@ -62,8 +74,9 @@ func _clothes(s: Shapes, card: Dictionary, coat: Color) -> void:
 		s.box(self, Vector3(0, 0.512, 0), Vector3(0.642, 0.06, 0.432), shade)
 		s.box(self, Vector3(0, 0.797, 0), Vector3(0.598, 0.034, 0.417), Color(trim).lightened(0.24).to_html(false))
 		s.box(self, Vector3(-0.137, 0.734, 0.221), Vector3(0.133, 0.113, 0.072), trim)
-		s.tilted_box(self, Vector3(-0.188, 0.58, 0.234), Vector3(0.068, 0.34, 0.04), trim, Vector3(0, 0, -0.34))
-		s.tilted_box(self, Vector3(-0.093, 0.578, 0.225), Vector3(0.048, 0.26, 0.031), Color(trim).darkened(0.17).to_html(false), Vector3(0, 0, 0.32))
+		var ends := _sash if _sash != null else self
+		s.tilted_box(ends, Vector3(-0.188, 0.58, 0.234), Vector3(0.068, 0.34, 0.04), trim, Vector3(0, 0, -0.34))
+		s.tilted_box(ends, Vector3(-0.093, 0.578, 0.225), Vector3(0.048, 0.26, 0.031), Color(trim).darkened(0.17).to_html(false), Vector3(0, 0, 0.32))
 		if extras.has("bracers"):
 			# Padded shoulder seams, a knot with a jade drop.
 			for side: float in [-1.0, 1.0]:
@@ -112,8 +125,9 @@ func _hair(s: Shapes, card: Dictionary, head: float) -> void:
 		if card.has("hair_tie") and style in ["topknot", "ponytail"]:
 			if style == "ponytail":
 				s.tilted_box(crown, Vector3(0.041, 1.733, -0.191), Vector3(0.193, 0.176, 0.219), hair.to_html(false), Vector3(-0.15, 0, 0.22))
-				s.tilted_box(crown, Vector3(0.043, 1.41, -0.33), Vector3(0.152, 0.534, 0.112), sheen, Vector3(0.24, 0, 0.22))
-				s.tilted_box(crown, Vector3(0.102, 1.157, -0.413), Vector3(0.141, 0.241, 0.108), hair.to_html(false), Vector3(0.38, 0, 0.1))
+				var strands := _tail if _tail != null else crown
+				s.tilted_box(strands, Vector3(0.043, 1.41, -0.33), Vector3(0.152, 0.534, 0.112), sheen, Vector3(0.24, 0, 0.22))
+				s.tilted_box(strands, Vector3(0.102, 1.157, -0.413), Vector3(0.141, 0.241, 0.108), hair.to_html(false), Vector3(0.38, 0, 0.1))
 			else:
 				s.box(crown, Vector3(0, 1.578, -0.019), Vector3(0.497, 0.061, 0.46), tie)
 				s.box(crown, Vector3(0, 1.578, 0.223), Vector3(0.495, 0.061, 0.041), tie)
@@ -144,7 +158,13 @@ func _tie(s: Shapes, head: float, colour: Color) -> void:
 
 ## The breeze travels from knot to tip. Join each box to the last so that the
 ## length stays the same even when the ribbon comes down after a run.
-func flutter(t: float, delta: float, walking: bool, flat: float) -> void:
+func flutter(t: float, delta: float, walking: bool, flat: float, gait: float = 0.0, pace: float = 0.0) -> void:
+	if _sash != null and (gait > 0.0 or _sash.basis != Basis.IDENTITY):
+		var turn := Basis.from_euler(Vector3(-0.28, 0, -0.38 + 0.24*sin(pace - 0.5))*gait)
+		_sash.transform = Transform3D(turn, _waist_knot - turn*_waist_knot)
+	if _tail != null and (gait > 0.0 or _tail.basis != Basis.IDENTITY):
+		var turn := Basis.from_euler(Vector3(0.29 + 0.10*sin(2.0*pace - 0.9), 0, 0.14*sin(pace))*gait)
+		_tail.transform = Transform3D(turn, _hair_knot - turn*_hair_knot)
 	if _ribbon == null:
 		return
 	_lift = move_toward(_lift, 1.0 if walking else 0.0, delta*3.0)
@@ -153,6 +173,9 @@ func flutter(t: float, delta: float, walking: bool, flat: float) -> void:
 		var u: float = float(i)/SEGMENTS
 		var tilt: float = lerpf(-0.67, -0.16, _lift) + (0.15 + 0.19*u)*sin(5.8*t - 6.6*u) + 0.21*cos(2.51*t - 1.8*u)
 		var yaw: float = 0.58 + 0.24*sin(3.37*t - 3.4*u)
+		if gait > 0.0:
+			tilt = lerpf(tilt, 0.04 + (0.10 + 0.19*u)*sin(pace - 6.1*u), gait)
+			yaw = lerpf(yaw, 0.21 + 0.19*sin(pace - 3.2*u), gait)
 		var turn := Basis.from_euler(Vector3(lerpf(tilt, -1.55, flat), yaw, 0.56*sin(4.35*t - 4.1*u)))
 		var span: Vector3 = -turn.z*0.095
 		_ribbon.set_instance_transform(i, Transform3D(turn.scaled_local(Vector3(0.147 - 0.036*u, 0.041, 0.112)), end + span*0.5))
