@@ -61,7 +61,7 @@ func _test_data() -> void:
 	var definition: TitleScreenDefinition = GameContent.catalog().title_screen()
 	if not _check(definition != null, "title_screen.json is in the catalog"):
 		return
-	_check(definition.rotation == [&"maples", &"pavilion", &"inn", &"market", &"skiff", &"egret", &"harbor"], "the seven close-ups in order, apart from New Game")
+	_check(definition.rotation == [&"maples", &"pavilion", &"inn", &"market", &"skiff", &"egret", &"harbor", &"camp"], "the eight close-ups in order, apart from New Game")
 	_check(definition.trail_weather in TitleScreenDefinition.WEATHERS, "a known weather for the trail")
 	for place: StringName in definition.rotation:
 		_check(definition.close_ups[place].weather in TitleScreenDefinition.WEATHERS, "%s drifts a known weather" % place)
@@ -406,15 +406,24 @@ func _test_shell(tree: SceneTree) -> void:
 		await tree.create_timer(0.45).timeout
 		_check(not separation.is_equal_approx(first_ship.position - second_ship.position), "the two ships ride the swell independently")
 	shell.menu_settings_button.grab_focus()
-	var maples := road._close_ups[&"maples"]
-	_check(maples.visible and not dock.can_process(), "the sequence wraps after the harbor")
+	var camp := road._close_ups[&"camp"]
+	_check(camp.visible and not dock.can_process() and shell.ambience.title_scene == &"camp", "the camp follows the harbor")
+	_check(camp.shot.map_id == &"guanbei.yurt_camp" and camp.shot.frame == "night" and not road._hero.visible and not road._heroine.visible, "night by the yurts without a traveler")
+	var fire := camp.geometry.ambience
+	if _check(not fire._flames.is_empty() and not fire._puffs.is_empty(), "the campfire has flame and smoke"):
+		var flame := fire._flames[0]
+		var height := flame.scale.y
+		await tree.create_timer(0.25).timeout
+		_check(not is_equal_approx(height, flame.scale.y), "the flame flickers while the menu rests")
 	_check(shell.request_settings_from_main_menu() and title.visible, "设置 opens over the title")
 	distance = road.trail.distance
 	await tree.create_timer(0.4).timeout
-	_check(road.trail.distance > distance + 0.38 * Trail.SPEED and maples.visible and not road._heroine.visible, "Settings keeps its moving background")
+	_check(road.trail.distance > distance + 0.38 * Trail.SPEED and camp.visible and not road._heroine.visible, "Settings keeps its moving background")
 	shell.cancel_settings()
 	await tree.process_frame
-	_check(maples.visible, "restoring focus after Settings keeps the same view")
+	_check(camp.visible, "restoring focus after Settings keeps the same view")
+	quit_button.grab_focus()
+	_check(road._close_ups[&"maples"].visible and not camp.can_process(), "the sequence wraps after the camp")
 	shell.new_game_button.grab_focus()
 	_check(road._day.visible and shell.ambience.title_scene == &"trail", "New Game always returns to the meadow")
 	quit_button.grab_focus()

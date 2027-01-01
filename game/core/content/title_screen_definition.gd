@@ -2,7 +2,7 @@ class_name TitleScreenDefinition
 extends RefCounted
 
 ## Main menu scenery, travelers and weather, plus the logo's baked ink masks per language.
-const SCENES: Array[StringName] = [&"trail", &"skiff", &"market", &"maples", &"pavilion", &"inn", &"egret", &"harbor"]
+const SCENES: Array[StringName] = [&"trail", &"skiff", &"market", &"maples", &"pavilion", &"inn", &"egret", &"harbor", &"camp"]
 const WEATHERS: Array[StringName] = [&"snow", &"petal", &"mote", &"needle", &"dust"]
 
 
