@@ -6,6 +6,7 @@ extends RefCounted
 const ShellTests = preload("res://tests/application/application_shell_test.gd")
 const Terrace := preload("res://presentation/title/breeze/terrace.gd")
 const Egret := preload("res://presentation/voxel/props/voxel_egret.gd")
+const Cookfire := preload("res://presentation/voxel/props/voxel_cookfire.gd")
 const Trail := preload("res://presentation/title/breeze/trail.gd")
 const Traveler := preload("res://presentation/title/breeze/traveler.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/application/application_shell.tscn")
@@ -61,7 +62,7 @@ func _test_data() -> void:
 	var definition: TitleScreenDefinition = GameContent.catalog().title_screen()
 	if not _check(definition != null, "title_screen.json is in the catalog"):
 		return
-	_check(definition.rotation == [&"maples", &"pavilion", &"inn", &"market", &"skiff", &"egret", &"harbor", &"camp"], "the eight close-ups in order, apart from New Game")
+	_check(definition.rotation == [&"maples", &"pavilion", &"inn", &"market", &"skiff", &"egret", &"harbor", &"camp", &"hearth"], "the nine close-ups in order, apart from New Game")
 	_check(definition.trail_weather in TitleScreenDefinition.WEATHERS, "a known weather for the trail")
 	for place: StringName in definition.rotation:
 		_check(definition.close_ups[place].weather in TitleScreenDefinition.WEATHERS, "%s drifts a known weather" % place)
@@ -423,7 +424,16 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.process_frame
 	_check(camp.visible, "restoring focus after Settings keeps the same view")
 	quit_button.grab_focus()
-	_check(road._close_ups[&"maples"].visible and not camp.can_process(), "the sequence wraps after the camp")
+	var hearth := road._close_ups[&"hearth"]
+	_check(hearth.visible and not camp.can_process() and shell.ambience.title_scene == &"hearth", "the inn's hearth follows the camp")
+	_check(hearth.shot.map_id == &"guanbei.inn" and hearth.shot.frame == "night" and not road._hero.visible and not road._heroine.visible, "a quiet night at 塞外酒肆 without a traveler")
+	var cookfire := hearth.geometry.find_child("Cookfire", true, false) as Cookfire
+	if _check(cookfire != null and cookfire.is_visible_in_tree(), "the suspended pot is visible"):
+		var fire_frame := cookfire._last
+		await tree.create_timer(0.25).timeout
+		_check(cookfire._last > fire_frame, "the fire and broth keep moving while the menu rests")
+	shell.menu_settings_button.grab_focus()
+	_check(road._close_ups[&"maples"].visible and not hearth.can_process(), "the sequence wraps after the hearth")
 	shell.new_game_button.grab_focus()
 	_check(road._day.visible and shell.ambience.title_scene == &"trail", "New Game always returns to the meadow")
 	quit_button.grab_focus()

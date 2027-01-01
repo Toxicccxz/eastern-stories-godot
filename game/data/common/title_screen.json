@@ -29,7 +29,7 @@
 			"es_ES": "res://assets/textures/title/seal_zh_CN.png"
 		},
 		"trail_weather": "petal",
-		"rotation": ["maples", "pavilion", "inn", "market", "skiff", "egret", "harbor", "camp"],
+		"rotation": ["maples", "pavilion", "inn", "market", "skiff", "egret", "harbor", "camp", "hearth"],
 		"close_ups": {
 			"market": {
 				"map": "city.main", "cast_zone": "city.bridge", "frame": "night",
@@ -56,6 +56,10 @@
 			"camp": {
 				"map": "guanbei.yurt_camp", "frame": "night",
 				"focus": [557, 513], "height": 40, "span": 271, "yaw": -18, "pitch": 14, "pan_offset_seconds": -4
+			},
+			"hearth": {
+				"map": "guanbei.inn", "frame": "night", "weather": "dust",
+				"focus": [-38, 159], "height": 39, "span": 131, "yaw": 22, "pitch": 20, "pan_offset_seconds": -3
 			}
 		}
 	}

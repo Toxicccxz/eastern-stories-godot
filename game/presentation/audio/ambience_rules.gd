@@ -216,6 +216,8 @@ func _title(out: AmbienceMix, scene: StringName) -> void:
 			_add(out, _water.get("kinds", {}).get("river", {}), -12.0, false)
 		&"camp":
 			_add_layers(out, _settings.get("steppe", {}).get("night", []), -12.0, false, "night")
+		&"hearth":
+			_add_layers(out, _rooms.get("kitchen", {}).get("layers", []), -12.0, false, "night")
 		&"maples":
 			_add(out, {"sound": "leaves"}, -18.0, false)
 			_add(out, {"sound": "wind_forest"}, -22.0, false)
