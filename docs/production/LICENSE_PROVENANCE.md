@@ -303,13 +303,9 @@ native size with hard alpha edges. The same AI disclosure applies.
 The six portraits for `native.npc.rong_suzhen` come from two OpenAI ImageGen sheets made on
 2026-12-17 for this project, based on the owner's character brief, existing game portraits and
 successive drafts. The daytime figure uses the original ceremonial outfit. The third night
-sheet supplies both the raised bell (`.night`) and the well (`.well`). The same AI disclosure applies.
-
-On 2027-01-01, OpenAI ImageGen reframed five dialogue busts using the project's existing
-sprites as references. These replace the original crops for Elon's `.turn`, Pei Lingyi's
-`.echo`, Rong Suzhen's `.night` and `.well`, and Xie Zhaowei's `.array`. The Godot portrait
-exporter sampled the revised artwork at 128×128 with hard alpha edges. All five full figures
-retain the source artwork above. The same AI disclosure applies.
+sheet supplies both the raised bell (`.night`) and the well (`.well`). Each full figure and its
+dialogue bust were sampled directly from the same source pose at native size with hard alpha
+edges. The same AI disclosure applies.
 
 The six portraits for `native.npc.xuanzhao` (ceremonial robes, `.night` walking and `.prayer`
 kneeling with an open sutra) were generated with OpenAI ImageGen on 2026-12-16 and 2026-12-17
