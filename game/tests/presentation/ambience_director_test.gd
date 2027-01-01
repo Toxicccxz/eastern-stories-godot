@@ -119,7 +119,8 @@ func _test_rules() -> void:
 	_check(not rules.mix(brook, "forest").layers.has(&"stream"), "out of reach: none")
 	var lake := _context(&"village", &"village.main")
 	lake.water_near = 1.0
-	_check(rules.mix(lake, "town").layers.get(&"stream", 0.0) < beside - 5.0, "a lake laps more quietly than a stream")
+	var lake_db: float = rules.mix(lake, "town").layers.get(&"stream", 0.0)
+	_check(lake_db < beside - 5.0, "a lake laps more quietly than a stream")
 	_check(rules.mix(_context(&"oldpine", &"oldpine.gorge"), "mountain").layers.has(&"waterfall"), "the gorge has its falls")
 	var fight := _context(&"snow", &"snow.outdoor")
 	fight.battle_mode = CombatEncounterMode.Value.LETHAL
@@ -139,9 +140,9 @@ func _test_rules() -> void:
 	var bazaar := rules.mix(title, "open")
 	_check(bazaar.layers.size() == 2 and bazaar.layers.has(&"night_village") and bazaar.layers.has(&"town_crowd"), "the night market carries voices and night sounds")
 	_check(bazaar.layers[&"town_crowd"] < market.layers[&"town_crowd"] and bazaar.sprinkles.is_empty(), "the market stays soft under the theme")
-	title.title_scene = &"lake"
-	var bridge := rules.mix(title, "town")
-	_check(bridge.layers.size() == 2 and bridge.layers.has(&"leaves") and bridge.layers.has(&"stream") and bridge.sprinkles.is_empty(), "the lake carries only water and rustling willows")
+	title.title_scene = &"skiff"
+	var skiff := rules.mix(title, "town")
+	_check(skiff.layers.size() == 2 and skiff.layers.has(&"night_still") and is_equal_approx(skiff.layers.get(&"stream", 0.0), lake_db - 6.0), "the boat carries still night air and the lake 6 dB softer")
 	title.title_scene = &"maples"
 	var maples := rules.mix(title, "town")
 	_check(maples.layers.size() == 2 and maples.layers.has(&"wind_forest") and maples.layers.get(&"leaves", INF) < forest.layers[&"leaves"], "the maple steps carry soft leaves and wind")
@@ -151,7 +152,7 @@ func _test_rules() -> void:
 	title.title_scene = &"inn"
 	var tea := rules.mix(title, "town")
 	_check(tea.layers.keys() == [&"inn_murmur"] and tea.layers[&"inn_murmur"] < hall.layers[&"inn_murmur"], "only the inn's low voices reach the tea table")
-	for shot: AmbienceMix in [maples, pavilion, tea]:
+	for shot: AmbienceMix in [maples, pavilion, tea, skiff]:
 		_check(shot.sprinkles.is_empty() and is_equal_approx(shot.fade_seconds, breeze.fade_seconds), "the close-ups use the same short fade without incidental sounds")
 	title.screen = MusicContext.Screen.LOADING
 	_check(rules.mix(title, "town").layers.is_empty(), "loading leaves the title landscape behind")
@@ -389,13 +390,13 @@ func _test_new_game(tree: SceneTree) -> void:
 	var voice_count := director.get_child_count()
 	var title := AmbienceContext.new()
 	var birds: AudioStreamPlayer = director._players.get(&"dawn_chorus")
-	for scene: StringName in [&"market", &"maples", &"pavilion", &"inn", &"lake", &"market", &"trail"]:
+	for scene: StringName in [&"maples", &"pavilion", &"inn", &"market", &"skiff", &"trail", &"skiff", &"trail"]:
 		title.title_scene = scene
 		director.apply(director.rules.mix(title, ""))
 		_check(director.get_child_count() == voice_count, "turning to %s keeps the same pool of title voices" % scene)
 	await tree.create_timer(1.35).timeout
 	_check(birds != null and director._players.get(&"dawn_chorus") == birds and birds.playing, "a quick return to the trail cancels the old stop")
-	for sound: StringName in [&"town_crowd", &"stream", &"leaves", &"inn_murmur"]:
+	for sound: StringName in [&"town_crowd", &"night_village", &"stream", &"night_still", &"leaves", &"inn_murmur"]:
 		_check(director._title_voices.has(sound) and not director._title_voices[sound].playing, "%s falls silent after returning to the trail" % sound)
 	_check(PublicNewGameTestFixture.request(shell), "New Game")
 	await _frames(tree, 4)

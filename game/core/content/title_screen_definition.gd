@@ -2,21 +2,16 @@ class_name TitleScreenDefinition
 extends RefCounted
 
 ## Main menu scenery, travelers and weather, plus the logo's baked ink masks per language.
-## The choice of traveler here only dresses the menu. The player picks a character in setup.
-const SCENES: Array[StringName] = [&"trail", &"lake", &"market", &"maples", &"pavilion", &"inn"]
+const SCENES: Array[StringName] = [&"trail", &"skiff", &"market", &"maples", &"pavilion", &"inn"]
 const WEATHERS: Array[StringName] = [&"snow", &"petal", &"mote", &"needle", &"dust"]
-
-
-class Choice:
-	var scene: StringName = &"trail"
-	var heroine: bool = false
-	var weather: StringName = &"snow"
 
 
 ## Camera coordinates and the patch seen around them, in the map's pixels.
 class CloseUp:
 	var map_id: StringName
 	var cast_zone: StringName
+	var isolate: String
+	var weather: StringName
 	var audience: Array[String]
 	var frame: String
 	var focus: Vector2
@@ -29,8 +24,9 @@ class CloseUp:
 
 
 var close_ups: Dictionary[StringName, CloseUp] = {}
-## By the menu button's name (NewGameButton, ContinueButton, …).
-var choices: Dictionary[StringName, Choice] = {}
+## New Game keeps the trail. The other buttons share this sequence.
+var rotation: Array[StringName] = []
+var trail_weather: StringName = &"petal"
 ## Lettering masks (white = ink) by language code; "default" for any other language.
 var logos: Dictionary[String, String] = {}
 var seals: Dictionary[String, String] = {}
@@ -43,10 +39,6 @@ var sun_percent: Array[int] = [28, 20]
 var logo_percent: Array[int] = [28, 21]
 ## The logo's width in UI pixels.
 var logo_width_px: int = 580
-
-
-func choice(button_name: StringName) -> Choice:
-	return choices.get(button_name)
 
 
 ## The mask for `language`, else the default one ("" when there is none).
@@ -87,23 +79,17 @@ static func from_record(reader: ContentRecordReader) -> TitleScreenDefinition:
 		if shots != null:
 			definition._read_close_ups(shots)
 			shots.finish()
-	var choices: ContentRecordReader = reader.child("choices")
-	if choices != null:
-		for name: String in choices.keys():
-			var entry: ContentRecordReader = choices.child(name)
-			var choice := Choice.new()
-			choice.scene = StringName(entry.text("scene"))
-			choice.heroine = entry.boolean("heroine", false)
-			if choice.scene not in SCENES:
-				entry.fail("scene", "expected one of %s" % [SCENES])
-			elif choice.scene not in [&"trail", &"lake"] and not definition.close_ups.has(choice.scene):
-				entry.fail("scene", "missing close-up")
-			choice.weather = StringName(entry.text("weather", "snow"))
-			if choice.weather not in WEATHERS:
-				entry.fail("weather", "expected one of %s" % [WEATHERS])
-			entry.finish()
-			definition.choices[StringName(name)] = choice
-		choices.finish()
+	definition.trail_weather = StringName(reader.text("trail_weather", "petal"))
+	if definition.trail_weather not in WEATHERS:
+		reader.fail("trail_weather", "unknown weather")
+	for place: String in reader.text_list("rotation"):
+		var key := StringName(place)
+		if not definition.close_ups.has(key) or key in definition.rotation:
+			reader.fail("rotation", "expected distinct close-ups, got %s" % place)
+		else:
+			definition.rotation.append(key)
+	if definition.rotation.is_empty() or definition.rotation.size() != definition.close_ups.size():
+		reader.fail("rotation", "list each close-up once")
 	if definition.logo_width_px < 64:
 		reader.fail("logo_width_px", "must be at least 64")
 	reader.finish()
@@ -118,6 +104,10 @@ func _read_close_ups(shots: ContentRecordReader) -> void:
 		var view := CloseUp.new()
 		view.map_id = StringName(shot.required_text("map"))
 		view.cast_zone = StringName(shot.text("cast_zone"))
+		view.isolate = shot.text("isolate")
+		view.weather = StringName(shot.text("weather", "mote"))
+		if view.weather not in WEATHERS:
+			shot.fail("weather", "unknown weather")
 		view.audience = shot.text_list("audience")
 		view.frame = shot.required_text("frame")
 		var focus := shot.integer_list("focus")
@@ -138,7 +128,7 @@ func _read_close_ups(shots: ContentRecordReader) -> void:
 		view.pan_offset_seconds = shot.integer("pan_offset_seconds")
 		if view.span <= 0 or view.pitch <= 0 or view.pitch >= 90:
 			shot.fail("", "expected a positive span and a pitch between 0 and 90")
-		if StringName(name) not in SCENES or name in ["trail", "lake"]:
+		if StringName(name) not in SCENES or name == "trail":
 			shot.fail("", "unknown close-up")
 		shot.finish()
 		close_ups[StringName(name)] = view

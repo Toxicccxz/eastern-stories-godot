@@ -65,13 +65,12 @@ The facts on file (no conclusion about what they permit is drawn here):
 
 ## Other current assets
 
-Two title landscapes in `game/assets/textures/title/` were generated with OpenAI ImageGen.
-`snow_terrace.png` comes from the project's own Snow Town concept and `willow_lake.png`
-from ES2's 翠柳湖. Godot renders the travelers, roads, bridge, landing, flowers and fish.
-The other four views use the game's existing voxel maps, lighting, actors and effects.
+OpenAI ImageGen generated `game/assets/textures/title/snow_terrace.png` from the project's
+own Snow Town concept. Godot renders the traveler, path and meadow in the foreground.
+The five rotating views use the game's existing voxel maps, lighting, actors and effects.
 No frames from the video reference are included.
 
-Besides these landscapes and the fonts, portraits and baked pictures listed below, tracked image files under `game/`
+Besides this landscape and the fonts, portraits and baked pictures listed below, tracked image files under `game/`
 outside `addons/` are two:
 
 - `game/icon.svg`, the project icon: Godot's default new-project icon (the Godot logo), **not**

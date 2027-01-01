@@ -44,6 +44,9 @@ var _glint: Tween
 var _weather_wait: Tween
 var _entering: bool = false
 var _shown_once: bool = false
+var _next_view: int = 0
+var _selected: Button
+var _selected_scene: StringName = &"trail"
 var _preview: Button
 var _leave: Tween
 ## Seconds until the opening brings the menu up (0 once it has).
@@ -156,7 +159,8 @@ func _process(delta: float) -> void:
 		_shell.version_marks[0].modulate.a = menu_fx.menu_alpha
 	if paper.visible:
 		_wash.set_shader_parameter("margin", menu_fx.paper_margin)
-		_wash.set_shader_parameter("night", terrace.scene == &"market")
+		var detail := definition.close_ups.get(terrace.scene) as TitleScreenDefinition.CloseUp
+		_wash.set_shader_parameter("night", detail != null and detail.frame == "night")
 		_wash.set_shader_parameter("age", sky.clock)
 		_wash.set_shader_parameter("width_ratio", _root.size.x / maxf(1.0, TitleLogo.title_box(_root.size).x))
 		_motes.queue_redraw()
@@ -245,6 +249,10 @@ func _hide() -> void:
 
 
 func _reset() -> void:
+	_selected = null
+	_selected_scene = &"trail"
+	_preview = null
+	_next_view = 0
 	terrace.visible = true
 	terrace.cut_to(&"trail", false)
 	terrace.departure = 0.0
@@ -273,8 +281,10 @@ func _preview_disabled(button: Button) -> void:
 	if button.disabled and visible and not _entering and _shell.shell_state().mode() == ApplicationShellState.Mode.MAIN_MENU:
 		if _leave != null:
 			_leave.kill()
+		if _preview == button:
+			return
 		_preview = button
-		_show_choice(button)
+		_show_scene(_advance_view())
 
 
 ## Cross the small gap between buttons without flashing back to the path.
@@ -289,29 +299,39 @@ func _end_preview(button: Button) -> void:
 	if button != _preview:
 		return
 	_preview = null
-	var focused := get_viewport().gui_get_focus_owner() as Button
-	_show_choice(focused if menu_fx.buttons().has(focused) else _shell.new_game_button)
+	_show_scene(_selected_scene)
 
 
-func _show_choice(button: Button, selected: bool = false) -> void:
-	var choice := definition.choice(button.name)
-	if choice == null:
-		return
-	terrace.cut_to(choice.scene, choice.heroine)
-	_shell.ambience.title_scene = choice.scene
+## Both directions take the next view. Restoring focus after a dialog or
+## leaving a disabled preview must not consume another entry.
+func _advance_view() -> StringName:
+	if definition.rotation.is_empty():
+		return &"trail"
+	var scene := definition.rotation[_next_view]
+	_next_view = (_next_view + 1) % definition.rotation.size()
+	return scene
+
+
+func _show_scene(scene: StringName, button: Button = null) -> void:
+	terrace.cut_to(scene, false)
+	_shell.ambience.title_scene = scene
+	var weather := definition.trail_weather if scene == &"trail" else definition.close_ups[scene].weather
 	# Wait until the gilding clears before the wind brings the first petals.
 	if _weather_wait != null:
 		_weather_wait.kill()
 	_weather_wait = create_tween()
 	_weather_wait.tween_interval(_menu_up_in)
-	_weather_wait.tween_callback(menu_fx.weather.bind(choice.weather, button if selected else null))
+	_weather_wait.tween_callback(menu_fx.weather.bind(weather, button))
 
 
 func _on_chosen(button: Button) -> void:
 	if _entering or not visible:
 		return
 	_preview = null
-	_show_choice(button, true)
+	if _selected != button:
+		_selected = button
+		_selected_scene = &"trail" if button == _shell.new_game_button else _advance_view()
+	_show_scene(_selected_scene, button)
 	if _glint != null:
 		_glint.kill()
 	logo.glint = logo.glint_at(-0.1)

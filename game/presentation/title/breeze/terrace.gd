@@ -3,7 +3,6 @@ extends TextureRect
 ## A single viewport for the traveling shots and close-ups from the world.
 ## Menu focus cuts directly between them without restarting the walk.
 const CloseUp := preload("res://presentation/title/breeze/close_up.gd")
-const Lake := preload("res://presentation/title/breeze/lake.gd")
 const Trail := preload("res://presentation/title/breeze/trail.gd")
 const Wayside := preload("res://presentation/title/breeze/wayside.gd")
 const Meadow := preload("res://presentation/title/breeze/meadow.gd")
@@ -18,7 +17,6 @@ var _definition: TitleScreenDefinition
 var _day := Node3D.new()
 var _close_ups: Dictionary[StringName, CloseUp] = {}
 var _outdoor := Environment.new()
-var _lake := Lake.new()
 var _sun := DirectionalLight3D.new()
 var scene: StringName = &"trail"
 var _view := SubViewport.new()
@@ -66,7 +64,6 @@ func _init(definition: TitleScreenDefinition) -> void:
 	_sun.shadow_bias = 0.025
 	_view.add_child(_sun)
 	_view.add_child(_day)
-	_view.add_child(_lake)
 	_landscape()
 	_day.add_child(_meadow)
 	_meadow.plant()
@@ -103,7 +100,6 @@ func _fit() -> void:
 	_crop_height = minf(1.0, ASPECT / maxf(aspect, 0.1))
 	_passage.set_shader_parameter("crop", Vector2(minf(1.0, aspect / ASPECT), _crop_height))
 	_sky_width = minf(2.0, 1.0 / _crop_height)
-	_lake.frame_sky(_sky_width)
 	var screen := Vector2(get_tree().root.size)
 	var height := clampi(roundi(maxf(screen.y, screen.x / ASPECT)), 360, 1080)
 	_view.size = Vector2i(roundi(ASPECT * height), height)
@@ -183,24 +179,18 @@ func cut_to(place: StringName, heroine: bool) -> void:
 	scene = place
 	_day.visible = place == &"trail"
 	_passage.set_shader_parameter("anchor_y", 0.91 if _day.visible else 0.5)
-	_lake.visible = place == &"lake"
-	var traveling := _day.visible or _lake.visible
-	_sun.visible = traveling
-	_heroine.visible = traveling and heroine
-	_hero.visible = traveling and not heroine
+	_sun.visible = _day.visible
+	_heroine.visible = _day.visible and heroine
+	_hero.visible = _day.visible and not heroine
 	for key: StringName in _close_ups:
 		_close_ups[key].visible = key == place
 	_sync_cast()
-	if not traveling:
+	if not _day.visible:
 		_pose()
 		return
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	_camera.environment = _outdoor
-	match place:
-		&"lake":
-			_light("ffe3e5", 0.77, "ffca92", 2.22, Vector3(-0.47, -0.59, 0.94))
-		_:
-			_light("fff9f5", 0.78, "ffedcb", 2.25, Vector3(0.8, -1.0, 0.38))
+	_light("fff9f5", 0.78, "ffedcb", 2.25, Vector3(0.8, -1.0, 0.38))
 	# Focus can arrive after this node's process callback. Present the
 	# correct pose, lights and scenery together even on that first frame.
 	_pose()
@@ -232,30 +222,15 @@ func _pose(delta: float = 0.0) -> void:
 		detail.advance(delta, _camera)
 		return
 	var wind := 0.52 + 0.32 * sin(1.43 * _seconds) + 0.16 * sin(2.61 * _seconds)
-	var heading := 0.0
-	var look_ahead := 0.0
-	var x := 0.64
-	var pan := 0.0
-	var eye_y := EYE.y
-	var fov := 39.0
-	match scene:
-		&"lake":
-			_lake.drift(_seconds, trail.distance)
-			heading = Lake.HEADING
-			look_ahead = -2.5 / Lake.RADIUS
-			x = Lake.FOOT_X
-			pan = 0.15 * sin(trail.distance * 0.24)
-			eye_y = 2.51
-		_:
-			trail.bind(_hills)
-			_pass_verges()
-			_hills.set_shader_parameter("seconds", _seconds)
-			_meadow.sway(_seconds, wind, trail)
-			_air.drift(_seconds, wind)
-			heading = trail.heading(0.0)
-			look_ahead = trail.heading(2.5) - heading
-			x = trail.section(0.0).x
-			pan = 0.32 * sin(trail.progress * Trail.FREQUENCY - 0.7)
+	trail.bind(_hills)
+	_pass_verges()
+	_hills.set_shader_parameter("seconds", _seconds)
+	_meadow.sway(_seconds, wind, trail)
+	_air.drift(_seconds, wind)
+	var heading := trail.heading(0.0)
+	var look_ahead := trail.heading(2.5) - heading
+	var x := trail.section(0.0).x
+	var pan := 0.32 * sin(trail.progress * Trail.FREQUENCY - 0.7)
 	var walker := _heroine if _heroine.visible else _hero
 	walker.rotation.y = heading
 	walker.position = Vector3(x, 0.0, Trail.FOOT_Z)
@@ -263,15 +238,8 @@ func _pose(delta: float = 0.0) -> void:
 	var lead := smoothstep(0.0, 2.8, departure)
 	var arc := 0.09 * sin(0.47 * _seconds)
 	var lift := 0.052 * sin(0.61 * _seconds)
-	var depth := -0.17 - Trail.FOOT_Z
-	if _day.visible:
-		depth = maxf(depth, 4.3 / _crop_height)
-	var pitch := atan(0.76 * tan(deg_to_rad(fov * 0.5))) - atan2(eye_y, depth)
-	_camera.position = Vector3(pan + arc - 0.14, eye_y + lift, Trail.FOOT_Z + depth + 1.15 * lead)
+	var depth := maxf(-0.17 - Trail.FOOT_Z, 4.3 / _crop_height)
+	var pitch := atan(0.76 * tan(deg_to_rad(39.0 * 0.5))) - atan2(EYE.y, depth)
+	_camera.position = Vector3(pan + arc - 0.14, EYE.y + lift, Trail.FOOT_Z + depth + 1.15 * lead)
 	_camera.rotation = Vector3(pitch, heading * 0.027, 0.0)
-	fov += sin(0.27 * _seconds) * 0.39 - lead
-	# Compensate for the vertical crop on wide displays. Keep the full
-	# moon/sun in frame without reallocating the viewport on a menu cut.
-	if not _day.visible and _sky_width > 1.0:
-		fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(fov * 0.5)) * _sky_width))
-	_camera.fov = fov
+	_camera.fov = 39.0 + sin(_seconds * 0.27) * 0.39 - lead
