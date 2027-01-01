@@ -1893,12 +1893,12 @@
 			"scene_mark": "商玦劝过你",
 			"calls": [
 				{
-					"after": 8,
+					"after": 1,
 					"scene": true,
 					"not_mark": "商玦劝过你",
 					"steps": [
 						{
-							"line": "潭口的水面上一响。商玦湿淋淋地站在封坛对面——不是来打的，手垂着。\n", "do": {"act": "face", "toward": "player"}, "shot": "near"
+							"line": "潭口的水面上一响。商玦湿淋淋地站在封坛对面——不是来打的，手垂着。\n", "do": {"act": "surface", "toward": "native.npc.lihong"}, "shot": "near"
 						},
 						{
 							"say": "拔了它。", "shot": {"two": "player"},
@@ -1907,7 +1907,7 @@
 					]
 				},
 				{
-					"after": 13,
+					"after": 6,
 					"scene": true,
 					"not_mark": "商玦劝过你",
 					"present": "native.npc.lihong",
@@ -5224,7 +5224,7 @@
 						},
 						{
 							"emote": "握着阿桂的手腕，把他手里的竹剑往下压了半寸。",
-							"do": {"act": "push", "toward": "native.npc.north_pupil_boy"},
+							"do": {"act": "guide_wrist", "toward": "native.npc.north_pupil_boy"},
 							"shot": {"two": "native.npc.north_pupil_boy"}
 						},
 						{
@@ -5288,7 +5288,7 @@
 						},
 						{
 							"emote": "把圆盾靠在墙根，学着她的样子把竹剑平平递出去。",
-							"do": {"act": "push", "toward": "native.npc.north_pupil_boy"},
+							"do": {"act": "rest_shield", "toward": "native.npc.north_pupil_boy"},
 							"shot": "near"
 						},
 						{
@@ -5316,6 +5316,7 @@
 						},
 						{
 							"emote": "站在廊下，不知已经看了多久。",
+							"do": {"act": "watch_lesson", "toward": "snow.npc.girl"},
 							"shot": "near"
 						},
 						{
@@ -6506,7 +6507,7 @@
 						},
 						{
 							"emote": "从袖子里抽出一张折好的纸，压在茶盏底下，抬眼看了看厅角。",
-							"do": {"act": "face", "toward": "native.npc.annie_yard"},
+							"do": {"act": "press_list", "toward": "native.npc.annie_yard"},
 							"shot": "near"
 						},
 						{
@@ -6536,7 +6537,7 @@
 						},
 						{
 							"emote": "把那张纸翻过来，推到桌子另一头。",
-							"do": {"act": "push", "toward": "native.npc.annie_yard"},
+							"do": {"act": "turn_list", "toward": "native.npc.annie_yard"},
 							"shot": {"two": "native.npc.annie_yard"}
 						},
 						{
@@ -6545,6 +6546,7 @@
 						},
 						{
 							"say": "名单上最后一个名字：安妮儿。",
+							"do": {"act": "name_list", "as": "annie"},
 							"shot": "near"
 						}
 					]
@@ -6608,7 +6610,7 @@
 						},
 						{
 							"emote": "把那张纸翻过来，推到桌子另一头。",
-							"do": {"act": "push", "toward": "native.npc.annie_yard"},
+							"do": {"act": "turn_list", "toward": "native.npc.annie_yard"},
 							"shot": {"two": "native.npc.annie_yard"}
 						},
 						{
@@ -6617,6 +6619,7 @@
 						},
 						{
 							"say": "名单上最后一个名字：安妮儿。",
+							"do": {"act": "name_list", "as": "annie"},
 							"shot": "near"
 						}
 					]
@@ -6711,7 +6714,7 @@
 						},
 						{
 							"emote": "把那张纸翻过来，转过脸看着你。",
-							"do": {"act": "face", "toward": "player"},
+							"do": {"act": "turn_list", "toward": "player"},
 							"shot": "near"
 						},
 						{
@@ -6774,7 +6777,7 @@
 						},
 						{
 							"emote": "把那张纸翻过来，转过脸看着你。",
-							"do": {"act": "face", "toward": "player"},
+							"do": {"act": "turn_list", "toward": "player"},
 							"shot": "near"
 						},
 						{
@@ -6906,7 +6909,7 @@
 						},
 						{
 							"emote": "把那张纸翻过来，推到桌子另一头。",
-							"do": {"act": "push", "toward": "native.npc.annie_yard"},
+							"do": {"act": "turn_list", "toward": "native.npc.annie_yard"},
 							"shot": {"two": "native.npc.annie_yard"}
 						},
 						{
@@ -6915,6 +6918,7 @@
 						},
 						{
 							"say": "名单上最后一个名字：瑷伦。",
+							"do": {"act": "name_list", "as": "ellen"},
 							"shot": "near"
 						}
 					]

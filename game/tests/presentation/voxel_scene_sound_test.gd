@@ -110,6 +110,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check_horses(stage, sound)
 	_check_props(stage, sound)
 	_check_road_and_gate(stage, sound)
+	_check_witnesses(stage, sound)
 	_check_finale(stage, sound)
 	for voice: AudioStreamPlayer in sound.get_children():
 		if voice != wind:
@@ -242,6 +243,46 @@ func _check_props(stage: Stage, sound: VoxelSceneSound) -> void:
 		papers.elapsed = t
 		sound.sync(stage)
 		_check(sound._heard.size() == 1 and sound._heard.has(VoxelSceneSound.SILK), "only one scroll moves at a time")
+
+
+func _check_witnesses(stage: Stage, sound: VoxelSceneSound) -> void:
+	var rise := stage.page(&"surface", 4.0)
+	rise.elapsed = VoxelSceneSound.Surface.SPLASH
+	sound.sync(stage)
+	var water := sound._water
+	_check(water != null and rise.elapsed < VoxelSceneSound.Surface.BREAK, "the pool sounds before the head breaks the surface")
+	var order := stage.page(&"give_order", 1.5)
+	order.elapsed = 0.36
+	sound.sync(stage)
+	_check(sound._water == null and water != null and not water.playing and sound._heard.is_empty(), "a skipped entrance leaves no loop or landing sound")
+	for count: int in 3:
+		var rush := stage.page(&"press_in", 10.4)
+		for i: int in count:
+			rush.guards.append(StringName("guard%d" % i))
+		rush.elapsed = VoxelSceneSound.Unmask.LAND
+		sound.sync(stage)
+		_check(sound._heard.has(VoxelSceneSound.THUD) == (count > 0), "only a living guard lands")
+		rush.elapsed += VoxelSceneSound.Unmask.STAGGER
+		sound.sync(stage)
+		_check(sound._heard.has(VoxelSceneSound.THUD) == (count == 2), "a second footfall needs two guards")
+	var sheet := stage.page(&"press_list", 4.0)
+	sheet.elapsed = VoxelSceneSound.Names.PRESS
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.THOCK), "the cup settles over the folded sheet")
+	for target: StringName in [SceneCue.PLAYER, &"native.npc.annie_yard"]:
+		var turn := stage.page(&"turn_list", 2.8)
+		turn.action = SceneCue.Action.new()
+		turn.action.place = target
+		turn.elapsed = VoxelSceneSound.Names.PUSH
+		sound.sync(stage)
+		_check(sound._heard.has(VoxelSceneSound.BRUSH) == (target != SceneCue.PLAYER), "paper slides only when passed across the table")
+	var shield := stage.page(&"rest_shield", 3.52)
+	shield.elapsed = VoxelSceneSound.Lesson.REST
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.CLANG) and not sound._heard.has(VoxelSceneSound.SLICE), "the shield rests first")
+	shield.elapsed = VoxelSceneSound.Lesson.THRUST
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.SLICE) and not sound._heard.has(VoxelSceneSound.CLANG), "then the bamboo sword moves")
 
 
 func _check_road_and_gate(stage: Stage, sound: VoxelSceneSound) -> void:

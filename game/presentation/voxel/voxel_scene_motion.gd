@@ -34,6 +34,10 @@ var ambush := preload("res://presentation/voxel/voxel_scene_ambush.gd").new()
 var dragons := preload("res://presentation/voxel/voxel_scene_dragons.gd").new()
 var mantle := preload("res://presentation/voxel/voxel_scene_mantle.gd").new()
 var barrow := preload("res://presentation/voxel/voxel_scene_barrow.gd").new()
+var surface := preload("res://presentation/voxel/voxel_scene_surface.gd").new()
+var unmask := preload("res://presentation/voxel/voxel_scene_unmask.gd").new()
+var names := preload("res://presentation/voxel/voxel_scene_list.gd").new()
+var lesson := preload("res://presentation/voxel/voxel_scene_lesson.gd").new()
 var surrender := preload("res://presentation/voxel/voxel_scene_surrender.gd").new()
 var procession := preload("res://presentation/voxel/voxel_scene_procession.gd").new()
 
@@ -58,6 +62,14 @@ func _init() -> void:
 	add_child(mantle)
 	barrow.pose = _pose
 	add_child(barrow)
+	surface.pose = _pose
+	add_child(surface)
+	unmask.pose = _pose
+	add_child(unmask)
+	names.pose = _pose
+	add_child(names)
+	lesson.pose = _pose
+	add_child(lesson)
 	surrender.pose = _pose
 	add_child(surrender)
 	procession.pose = _pose
@@ -84,6 +96,10 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	dragons.sync(view, stage, live)
 	mantle.sync(view, stage, live)
 	barrow.sync(view, stage, live)
+	surface.sync(view, stage, live)
+	unmask.sync(view, stage, live)
+	names.sync(view, stage, live)
+	lesson.sync(view, stage, live)
 	surrender.sync(view, stage, live)
 	procession.sync(view, stage, live)
 	if drops.focus.is_finite():
@@ -121,6 +137,22 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 		focus = barrow.focus
 		size = barrow.size
 		impact = barrow.impact
+	elif surface.focus.is_finite():
+		focus = surface.focus
+		size = surface.size
+		impact = surface.impact
+	elif unmask.focus.is_finite():
+		focus = unmask.focus
+		size = unmask.size
+		impact = unmask.impact
+	elif names.focus.is_finite():
+		focus = names.focus
+		size = names.size
+		impact = names.impact
+	elif lesson.focus.is_finite():
+		focus = lesson.focus
+		size = lesson.size
+		impact = lesson.impact
 	elif surrender.focus.is_finite():
 		focus = surrender.focus
 		size = surrender.size

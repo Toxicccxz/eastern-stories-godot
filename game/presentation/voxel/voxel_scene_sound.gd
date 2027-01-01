@@ -13,12 +13,17 @@ const Ambush := preload("res://presentation/voxel/voxel_scene_ambush.gd")
 const Dragons := preload("res://presentation/voxel/voxel_scene_dragons.gd")
 const Mantle := preload("res://presentation/voxel/voxel_scene_mantle.gd")
 const Barrow := preload("res://presentation/voxel/voxel_scene_barrow.gd")
+const Unmask := preload("res://presentation/voxel/voxel_scene_unmask.gd")
+const Names := preload("res://presentation/voxel/voxel_scene_list.gd")
+const Lesson := preload("res://presentation/voxel/voxel_scene_lesson.gd")
 const Surrender := preload("res://presentation/voxel/voxel_scene_surrender.gd")
 const Procession := preload("res://presentation/voxel/voxel_scene_procession.gd")
 const SOFT := preload("res://assets/audio/footsteps/step_soft_003.ogg")
 const STONE := preload("res://assets/audio/footsteps/step_stone_001.ogg")
 const WOOD := preload("res://assets/audio/footsteps/step_wood_002.ogg")
 const CLAPPER := preload("res://assets/audio/battle/clapper.wav")
+const Surface := preload("res://presentation/voxel/voxel_scene_surface.gd")
+const WATER := preload("res://assets/audio/ambience/stream.ogg")
 const FIRE := preload("res://assets/audio/ambience/stove.ogg")
 const BRUSH := preload("res://assets/audio/battle/brush.wav")
 const SEAL := preload("res://assets/audio/battle/seal.wav")
@@ -49,6 +54,7 @@ var _paused: bool = false
 var _wind: AudioStreamPlayer
 var _neigh: AudioStreamPlayer
 var _wheels: AudioStreamPlayer
+var _water: AudioStreamPlayer
 var _fire: AudioStreamPlayer
 var _hush: AudioEffectAmplify
 
@@ -76,6 +82,7 @@ func sync(stage: WorldMapStaging) -> void:
 	var quiet: float = 0.0
 	var charge: WorldMapStaging.Run
 	var cart: WorldMapStaging.Run
+	var rising: WorldMapStaging.Run
 	var burning: WorldMapStaging.Run
 	for run: WorldMapStaging.Run in stage.takes():
 		if run.elapsed < 0.0:
@@ -86,6 +93,8 @@ func sync(stage: WorldMapStaging) -> void:
 			cart = run
 		elif run.act == &"burn_mantle" and run.progress() < 1.0:
 			burning = run
+		elif run.act == &"surface" and run.progress() < 1.0:
+			rising = run
 		elif run.act == &"warn":
 			quiet = smoothstep(0.75, 1.0, run.progress())
 		elif run.act == &"snatch":
@@ -96,6 +105,14 @@ func sync(stage: WorldMapStaging) -> void:
 		_last[run] = run.elapsed
 	if _hush != null:
 		_hush.volume_db = -16.0 * quiet
+	# Use only a splash from the looping stream, cut short on a page turn.
+	if is_instance_valid(_water):
+		if rising == null or rising.elapsed >= Surface.LAND:
+			_water.stop()
+			_water.queue_free()
+			_water = null
+		else:
+			_water.volume_db = -11.0 - 33.0 * smoothstep(Surface.BREAK + 0.24, Surface.LAND, rising.elapsed)
 	# Burn out with the last fold. Leave a beat of silence under the falling ash.
 	if is_instance_valid(_fire):
 		if burning == null or burning.elapsed >= Mantle.ASH:
@@ -168,6 +185,45 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 				_wheels = _play(HORSE, 1.0, -26.0, 1.82)
 			if run.act == &"cart_in" and _due(run, Cart.COUGH):
 				_play(SILK, 0.79, -12.0)
+		&"surface":
+			if _due(run, Surface.SPLASH):
+				_water = _play(WATER, 0.89, -11.0)
+			if _due(run, Surface.LAND):
+				_play(THUD, 0.94, -15.0)
+		&"wheel_round":
+			if not run.guards.is_empty() and _due(run, Unmask.TURN):
+				_play(SILK, 0.89, -14.0)
+		&"press_in":
+			if run.guards.is_empty():
+				return
+			if _due(run, Unmask.LUNGE):
+				_play(DIVE, 1.03, -10.0)
+			if _due(run, Unmask.LAND):
+				_play(THUD, 0.91, -7.0)
+			if run.guards.size() > 1 and _due(run, Unmask.LAND + Unmask.STAGGER):
+				_play(THUD, 1.12, -14.0)
+		&"press_list":
+			if _due(run, Names.DRAW):
+				_play(BRUSH, 0.89, -13.0)
+			if _due(run, Names.PRESS):
+				_play(THOCK, 1.48, -13.0)
+				_play(CLANG, 1.74, -25.0)
+		&"turn_list":
+			if _due(run, Names.FLIP):
+				_play(SILK, 1.43, -15.0)
+			if run.action.place != SceneCue.PLAYER and _due(run, Names.PUSH):
+				_play(BRUSH, 1.21, -17.0)
+		&"guide_wrist":
+			if _due(run, Lesson.GRIP):
+				_play(SILK, 1.25, -21.0)
+			if _due(run, Lesson.PRESS):
+				_play(SLICE, 0.85, -23.0)
+		&"rest_shield":
+			if _due(run, Lesson.REST):
+				_play(THOCK, 0.79, -11.0)
+				_play(CLANG, 0.87, -24.0)
+			if _due(run, Lesson.THRUST):
+				_play(SLICE, 1.19, -16.0)
 		&"bar_road":
 			if _due(run, Barrow.BAR - 0.15):
 				_play(SLICE, 0.78, -13.0)
@@ -403,6 +459,7 @@ func stop() -> void:
 	_wind = null
 	_neigh = null
 	_wheels = null
+	_water = null
 	_fire = null
 	if _hush != null:
 		var bus: int = AudioServer.get_bus_index(AudioBuses.AMBIENCE)
