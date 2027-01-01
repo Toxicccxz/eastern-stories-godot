@@ -111,6 +111,8 @@ var _beats: Array[Beat] = []
 var _runs: Array[Run] = []
 ## The page's actions, including those now resting at their last pose. Never a second clock.
 var _takes: Array[Run] = []
+## A pose or prop established on an earlier page, even if it passed before a render frame.
+var _latest: Dictionary[StringName, Run] = {}
 ## A lifted prop stays in hand between lines, until taken or carried away.
 var carried: Run
 ## A line can be read without a render frame. Keep what it left in the
@@ -238,7 +240,7 @@ func leave_after(npc: NpcRuntimeState, cue: SceneCue, speaker: NpcRuntimeState, 
 	bound.leaves = true
 	_leaving[npc.character_id] = true
 	# The departure begins on the line describing it.
-	if cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act in [&"chase", &"escort_out", &"cloak_out"]):
+	if cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act in [&"chase", &"escort_out", &"cloak_out", &"lead_children"]):
 		_with_line(bound, beat)
 	else:
 		_queue(bound, beat)
@@ -504,6 +506,7 @@ func _let_go(at_once: bool) -> void:
 		_map.player_body.facing_held = false
 	_held.clear()
 	_takes.clear()
+	_latest.clear()
 	carried = null
 	parked = null
 	table = null
@@ -561,6 +564,10 @@ func _show_props() -> void:
 
 func takes() -> Array[Run]:
 	return _takes
+
+
+func last_take(word: StringName) -> Run:
+	return _latest.get(word)
 
 
 func scene_live() -> bool:
@@ -895,6 +902,8 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			run.spot = _map.player_body.global_position
 			body.face_toward(run.spot)
 		&"hold_sword", &"give_order", &"press_list", &"turn_list", &"guide_wrist", &"rest_shield", &"watch_lesson", \
+		&"escort_kin", &"follow_sheathed", &"set_staff", \
+		&"close_journal", &"flinch_seated", &"show_key", \
 		&"cross_sill", &"still_brush", &"raise_tea", &"approach_desk", \
 		&"greet_at_altar", &"rise_at_altar", &"press_armrest", \
 		&"drop_bundle", &"whittle", &"lift_arm", &"survey_lane", &"lift_wineskin", &"offer_leaf", &"hush_chant", &"lower_beads":
@@ -1090,6 +1099,7 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			reading = run
 		&"ward_flame":
 			mantle = run
+	_latest[run.act] = run
 	_takes.append(run)
 	if run.seconds <= 0.0 and not run.walks:
 		_runs.append(run)

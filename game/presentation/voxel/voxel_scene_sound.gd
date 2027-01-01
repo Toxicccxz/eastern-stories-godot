@@ -26,6 +26,8 @@ const SCRAPE := preload("res://assets/audio/battle/scrape.wav")
 const Lesson := preload("res://presentation/voxel/voxel_scene_lesson.gd")
 const Surrender := preload("res://presentation/voxel/voxel_scene_surrender.gd")
 const Procession := preload("res://presentation/voxel/voxel_scene_procession.gd")
+const Kin := preload("res://presentation/voxel/voxel_scene_kin.gd")
+const Petition := preload("res://presentation/voxel/voxel_scene_petition.gd")
 const Ranks := preload("res://presentation/voxel/voxel_scene_ranks.gd")
 const SOFT := preload("res://assets/audio/footsteps/step_soft_003.ogg")
 const STONE := preload("res://assets/audio/footsteps/step_stone_001.ogg")
@@ -373,6 +375,32 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 		&"lower_beads":
 			if _due(run, Sutra.STILL - 0.22) or _due(run, Sutra.STILL):
 				_play(CLAPPER, 1.29, -21.0)
+		&"escort_kin", &"return_together":
+			for foot: int in 3:
+				if _due(run, (0.21 + 0.24 * foot) * run.seconds):
+					_play(WOOD, 0.73 + foot * 0.053, -18.0 - (foot * 2.5 if run.act == &"return_together" else 0.0))
+		&"grip_token":
+			if _due(run, 0.43 * run.seconds):
+				_play(SILK, 0.92, -18.0)
+		&"shelter_kin":
+			if _due(run, Kin.STEP * run.seconds):
+				_play(WOOD, 0.81, -11.0)
+		&"set_staff":
+			if _due(run, Petition.DOWN * run.seconds):
+				_play(THOCK, 0.82, -11.0)
+				_play(CLANG, 0.87, -22.0)
+		&"close_journal":
+			if _due(run, 0.22 * run.seconds):
+				_play(BRUSH, 0.78, -15.0)
+		&"show_key":
+			if _due(run, 0.40 * run.seconds):
+				_play(CLANG, 1.71, -20.0)
+		&"dim_ice":
+			if _due(run, 0.15 * run.seconds):
+				_play(CRACK, 0.48, -20.0)
+		&"wheel_blade":
+			if _due(run, 0.54 * run.seconds):
+				_play(DRAW, 1.17, -9.0)
 		&"muster_guard":
 			if _due(run, Decree.HEEL * run.seconds):
 				_play(STONE, 0.78, -12.0)

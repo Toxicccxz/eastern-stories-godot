@@ -46,6 +46,11 @@ var sutra := preload("res://presentation/voxel/voxel_scene_sutra.gd").new()
 var decree := preload("res://presentation/voxel/voxel_scene_decree.gd").new()
 var surrender := preload("res://presentation/voxel/voxel_scene_surrender.gd").new()
 var procession := preload("res://presentation/voxel/voxel_scene_procession.gd").new()
+var siblings := preload("res://presentation/voxel/voxel_scene_siblings.gd").new()
+var confidence := preload("res://presentation/voxel/voxel_scene_confidence.gd").new()
+var muster := preload("res://presentation/voxel/voxel_scene_muster.gd").new()
+var petition := preload("res://presentation/voxel/voxel_scene_petition.gd").new()
+var kin := preload("res://presentation/voxel/voxel_scene_kin.gd").new()
 var ranks := preload("res://presentation/voxel/voxel_scene_ranks.gd").new()
 
 
@@ -93,6 +98,16 @@ func _init() -> void:
 	add_child(surrender)
 	procession.pose = _pose
 	add_child(procession)
+	siblings.pose = _pose
+	add_child(siblings)
+	confidence.pose = _pose
+	add_child(confidence)
+	muster.pose = _pose
+	add_child(muster)
+	petition.pose = _pose
+	add_child(petition)
+	kin.pose = _pose
+	add_child(kin)
 	ranks.pose = _pose
 	add_child(ranks)
 
@@ -129,6 +144,11 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	decree.sync(view, stage, live)
 	surrender.sync(view, stage, live)
 	procession.sync(view, stage, live)
+	siblings.sync(view, stage, live)
+	confidence.sync(view, stage, live)
+	muster.sync(view, stage, live)
+	petition.sync(view, stage, live)
+	kin.sync(view, stage, live)
 	ranks.sync(view, stage, live)
 	if drops.focus.is_finite():
 		focus = drops.focus
@@ -210,6 +230,21 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 		focus = procession.focus
 		size = procession.size
 		impact = procession.impact
+	elif siblings.focus.is_finite():
+		focus = siblings.focus
+		size = siblings.size
+	elif confidence.focus.is_finite():
+		focus = confidence.focus
+		size = confidence.size
+	elif muster.focus.is_finite():
+		focus = muster.focus
+		size = muster.size
+	elif petition.focus.is_finite():
+		focus = petition.focus
+		size = petition.size
+	elif kin.focus.is_finite():
+		focus = kin.focus
+		size = kin.size
 	elif ranks.focus.is_finite():
 		focus = ranks.focus
 		size = ranks.size
@@ -231,7 +266,8 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 				&"channel":
 					healing = _channel(run)
 				&"embrace":
-					_embrace(run)
+					if not siblings.focus.is_finite():
+						_embrace(run)
 				&"warn":
 					_warn(run)
 				&"chase":
