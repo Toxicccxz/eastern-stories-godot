@@ -41,10 +41,24 @@
 		"looks": {"full": {}, "pair": {"count": 2}, "watch": {"watch": true}}
 	},
 	"escort_out": {"guard": "canyon.npc.guard1", "via": "canyon.camp7"},
+	"open_ranks": {
+		"ranks": ["native.npc.court_official", "native.npc.yu_zijian_court", "native.npc.feng_ce", "native.npc.wei_zhizhong"],
+		"attendant": "native.npc.fu_an", "exit": "imperial.throne_hall.south",
+		"token": "native:imperial/guard_token", "inscription": "御前侍卫"
+	},
 	"file_out": {"pupil": "native.npc.niling_chanter", "leader": "native.npc.niling_lead_chanter"},
 	"hold_sword": {"looks": {"look_up": {}}},
 	"name_list": {"looks": {"annie": {"name": "安妮儿"}, "ellen": {"name": "瑷伦"}}},
 	"hush_chant": {"monk": "sanyen.npc.bonze"},
+	"press_armrest": {"reader": "native.npc.wei_canglan"},
+	"cross_sill": {"via": "city.xiangguo_yard"},
+	"muster_guard": {"rank": "native.square.white_officers"},
+	"pause_decree": {
+		"looks": {
+			"elon": {"name": "瑷伦"}, "lihong": {"name": "璃虹"},
+			"nan": {"name": "南危水"}, "xiao": {"name": "萧辟尘"}
+		}
+	},
 	"ward_flame": {"looks": {"parry": {}}},
 	"seconds": {
 		"_comment": "face: the turn; bow: down, held, up; kneel / rise / draw / sheathe / fall: into (or out of) the pose, which then stays; startle: the hop; shiver / reach: how long it lasts (with `hold`: until that person's next action); hand / toss: the reach, the flight and the catch together; step_back: the step; punch: the blow out (and back, without `hold`); push: the hand out and back; stumble: the lurch and the standing again; emerge: rising out of the ground; dissolve: thinning away.",
@@ -65,9 +79,21 @@
 		"lift_arm": 6.125,
 		"survey_lane": 6.625,
 		"lift_wineskin": 10.375,
+		"greet_at_altar": 3.0,
+		"rise_at_altar": 4.5,
+		"press_armrest": 10.625,
+		"cross_sill": 12.75,
+		"still_brush": 7.5,
+		"raise_tea": 8.25,
+		"approach_desk": 8.5,
 		"offer_leaf": 8.125,
 		"hush_chant": 4.5,
 		"lower_beads": 5.375,
+		"muster_guard": 10.75,
+		"unroll_decree": 3.75,
+		"read_decree": 5.25,
+		"pause_decree": 7.5,
+		"close_decree": 5.0,
 		"conceal": 0.1,
 		"carry": 2.4,
 		"embrace": 14.0,
@@ -85,6 +111,8 @@
 		"lay_sword": 8.75,
 		"escort_out": 12,
 		"cloak_out": 13.5,
+		"open_ranks": 11.75,
+		"dismiss_ranks": 11.0,
 		"unpack_book": 5,
 		"chant": 19.5,
 		"part_gate": 5,

@@ -128,12 +128,20 @@ var lesson: Run
 var shield: Run
 var watcher: Run
 var firewood: Run
+var audience: Run
+var rising: Run
 var survey: Run
 var wineskin: Run
+var threshold: Run
+var brush: Run
+var tea: Run
+var approach: Run
 var offering: Run
 var hush: Run
 var beads: Run
 var sword: Run
+var receiving: Run
+var dismissal: Run
 var reading: Run
 var mantle: Run
 ## The real dropped item waits unseen for the line that shows it falling.
@@ -510,12 +518,20 @@ func _let_go(at_once: bool) -> void:
 	shield = null
 	watcher = null
 	firewood = null
+	audience = null
+	rising = null
 	survey = null
 	wineskin = null
+	threshold = null
+	brush = null
+	tea = null
+	approach = null
 	offering = null
 	hush = null
 	beads = null
 	sword = null
+	receiving = null
+	dismissal = null
 	reading = null
 	mantle = null
 	suspended_item = &""
@@ -879,6 +895,8 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			run.spot = _map.player_body.global_position
 			body.face_toward(run.spot)
 		&"hold_sword", &"give_order", &"press_list", &"turn_list", &"guide_wrist", &"rest_shield", &"watch_lesson", \
+		&"cross_sill", &"still_brush", &"raise_tea", &"approach_desk", \
+		&"greet_at_altar", &"rise_at_altar", &"press_armrest", \
 		&"drop_bundle", &"whittle", &"lift_arm", &"survey_lane", &"lift_wineskin", &"offer_leaf", &"hush_chant", &"lower_beads":
 			run.other_id = _person(action.place, bound.room)
 			if run.other_id.is_empty():
@@ -894,8 +912,14 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 				&"rest_shield": shield = run
 				&"watch_lesson": watcher = run
 				&"drop_bundle", &"whittle", &"lift_arm": firewood = run
+				&"greet_at_altar", &"press_armrest": audience = run
+				&"rise_at_altar": rising = run
 				&"survey_lane": survey = run
 				&"lift_wineskin": wineskin = run
+				&"cross_sill": threshold = run
+				&"still_brush": brush = run
+				&"raise_tea": tea = run
+				&"approach_desk": approach = run
 				&"offer_leaf": offering = run
 				&"hush_chant": hush = run
 				&"lower_beads": beads = run
@@ -1056,6 +1080,12 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			roadblock = run
 		&"lay_sword":
 			sword = run
+		&"open_ranks", &"dismiss_ranks":
+			run.from = body.global_position
+			if run.act == &"open_ranks":
+				receiving = run
+			else:
+				dismissal = run
 		&"unpack_book", &"chant", &"part_gate", &"file_out", &"welcome":
 			reading = run
 		&"ward_flame":

@@ -62,7 +62,10 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_props(tree, &"cloud.god2", &"", [&"press_list", &"turn_list", &"name_list"])
 	await _check_props(tree, &"choyin.n_gate", &"choyin.n_gate.road_arrival", [&"drop_bundle"])
 	await _check_props(tree, &"choyin.n_gate", &"choyin.n_gate.road_arrival", [&"whittle", &"lift_arm"])
+	await _check_props(tree, &"temple.temple1", &"temple.temple1.square_entry", [&"greet_at_altar", &"rise_at_altar"])
+	await _check_props(tree, &"waterfog.guildhall", &"", [&"press_armrest"])
 	await _check_props(tree, &"choyin.n_street1", &"", [&"survey_lane", &"lift_wineskin"])
+	await _check_props(tree, &"city.xiangguo_hall", &"", [&"cross_sill", &"still_brush", &"raise_tea", &"approach_desk"])
 	await _check_props(tree, &"sanyen.temple", &"sanyen.temple.road1_entry", [&"offer_leaf", &"hush_chant", &"lower_beads"])
 	await _check_props(tree, &"snow.innerhall", &"", [&"guide_wrist", &"rest_shield", &"watch_lesson"])
 	await _check_props(tree, &"canyon.road", &"canyon.road.snow_arrival", [&"bar_road", &"shove_barrow", &"spring_out"])
@@ -74,6 +77,8 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_props(tree, &"choyin.yamen", &"choyin.yamen.hall_entry", [&"stay_block", &"seal_letter"])
 	await _check_props(tree, &"guanbei.steppe_road", &"guanbei.steppe_road.worksite_return", [&"cart_in", &"cart_out"])
 	await _check_props(tree, &"imperial.throne_hall", &"imperial.throne_hall.square_entry", [&"set_table", &"unroll"])
+	await _check_props(tree, &"imperial.throne_hall", &"imperial.throne_hall.square_entry", [&"open_ranks", &"hand", &"dismiss_ranks"])
+	await _check_props(tree, &"imperial.throne_hall", &"imperial.throne_hall.square_entry", [&"dismiss_ranks"])
 	TestFeel.restore()
 	await _check_feel_off(tree)
 	return {"assertions": assertions, "failures": failures}
@@ -1003,11 +1008,25 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 		&"choyin.n_gate":
 			StoryFixtures.sanyen_treated(session, expected.has(&"drop_bundle"))
 			state.marks.erase("老葛谢过你")
+		&"temple.temple1":
+			StoryFixtures.maoshan_booked(session)
+			StoryFixtures._write(state, "faction.maoshan/home")
+			state.marks["林忌看了符箓"] = 1
+			state.marks["花匠离了花园"] = 1
+			StoryFixtures._take(session, &"native:temple/talisman_book")
+		&"waterfog.guildhall":
+			StoryFixtures.celestial_escorted(session)
+			for mark: String in ["潘军禅说了盟主的下落", "替南危水保密", "见过卫沧澜", "卫沧澜出了尚书府"]:
+				state.marks[mark] = 1
 		&"choyin.n_street1":
 			state.marks["击了鼓"] = 1
 			StoryFixtures.huazi_found(session)
 			StoryFixtures.huazi_letter(session)
 			StoryFixtures.huazi_rescued(session, true)
+		&"city.xiangguo_hall":
+			StoryFixtures.buxuan_copied(session)
+			StoryFixtures._write(state, "faction.buxuan/home")
+			state.marks["骆云舟听了抄本的事"] = 1
 		&"sanyen.temple":
 			StoryFixtures.sanyen_treated(session, true)
 			for key: String in ["faction.sanyen/west", "faction.sanyen/leaf"]:
@@ -1043,15 +1062,25 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 		&"guanbei.steppe_road":
 			StoryFixtures.chapter6_site_done(session, false)
 		&"imperial.throne_hall":
-			StoryFixtures.chapter9_compared(session)
-			StoryFixtures._give(session, &"native:city/courier_letter")
-			StoryFixtures._give(session, &"native:niling/tribute_ledger")
-			state.marks["要在朝上揭发"] = 1
+			if expected.has(&"dismiss_ranks"):
+				StoryFixtures.chapter8_done(session, false)
+				StoryFixtures._write(state, "main.chapter9#started")
+				state.marks["宫门放行"] = 1
+				state.marks["进了皇城"] = 1
+				state.marks["候了殿试" if expected.has(&"open_ranks") else "随相国上朝"] = 1
+			else:
+				StoryFixtures.chapter9_compared(session)
+				StoryFixtures._give(session, &"native:city/courier_letter")
+				StoryFixtures._give(session, &"native:niling/tribute_ledger")
+				state.marks["要在朝上揭发"] = 1
 	session.record_journal()
 	var map: WorldMapController
 	if point.is_empty():
 		_check(ChapterStart.place(session, zone).is_empty(), "enter on open ground in %s" % zone)
 		map = session.active_map() as WorldMapController
+		if zone == &"waterfog.guildhall":
+			var door := MapPlaces.doorway(map, &"waterfog.entrance", zone)
+			_check(map.place_player(zone, door.move_toward(MapPlaces.zone_centre(map, zone), 9.0)), "enter at the front of the hall")
 		if zone == &"canyon.camp8":
 			var doorway := MapPlaces.doorway(map, &"canyon.camp7", zone)
 			_check(map.place_player(zone, doorway.move_toward(MapPlaces.zone_centre(map, zone), 6.0)), "the player just crossed into the tent")
@@ -1094,6 +1123,11 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 			concealed = entrant != null and map.staging.unseen(entrant.character_id) and not (view.actors[entrant.character_id] as Node3D).visible
 		if view.staging_show != null:
 			motion = view.staging_show.motion
+		if zone == &"waterfog.guildhall" and map.staging.shot_place() == &"native.npc.wei_canglan":
+			var pair := map.staging.shot_points()
+			var speaker := view.actors[map.staging.shot_speaker()] as Node3D
+			var between := speaker.position.lerp(VoxelMapGeometry.point(pair[1], 0.02), 0.5)
+			_check(is_instance_valid(motion.audience.book) and motion.audience.book.get_child(0).get_child_count() > 0 and motion.audience.focus.distance_to(between) < 1.1, "the two-shot follows the returning master when he is addressed")
 		var act: StringName = &""
 		for run: WorldMapStaging.Run in map.staging.takes():
 			if motion != null and expected.has(run.act):
@@ -1116,6 +1150,15 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 		_press(hud)
 		await _frames(tree, 3)
 		match act:
+			&"open_ranks":
+				var player := view.actors[map.player_body.character_id] as Node3D
+				_check((player.get_child(0) as Person).staged_amount > 0.99 and player.position.distance_to(VoxelMapGeometry.point(stood)) > 4.0, "one press puts the champion on a knee between the ranks")
+			&"hand":
+				_check(not motion.ranks.token.visible and not motion.ranks.tray.visible, "the next shot leaves the tray behind")
+			&"dismiss_ranks":
+				_check(box.line().contains("养心殿") and is_zero_approx(map.staging.left_seconds()), "one press brings the whisper after the last departure")
+				for id: StringName in motion.ranks._file:
+					_check(not (view.actors[id] as Node3D).visible, "the departing figure stays out of the whispered exchange")
 			&"surface":
 				_check(not motion.surface.visible and box.line().contains("拔了它"), "one press lands him and clears the spray")
 			&"press_list":
@@ -1128,6 +1171,15 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 				_check(motion.sutra.leaf != null and motion.sutra.leaf.position.y < 1.0, "the offered leaf stays on the altar")
 			&"lift_wineskin":
 				_check(motion.wineskin.pouch != null and box.line().contains("龙头"), "the offering stays in both hands for the bow")
+			&"cross_sill":
+				var guest := (view.actors[map.staging.threshold.id] as Node3D).get_child(0) as Person
+				var sill := VoxelMapGeometry.point(MapPlaces.doorway(map, &"city.xiangguo_yard", zone))
+				var astride := (guest.sole(0).z - sill.z) * (guest.sole(1).z - sill.z) < 0.0
+				_check(box.line().contains("大哥") and astride, "one press leaves one foot on either side of the sill")
+			&"approach_desk":
+				var entrant := view.actors[map.staging.threshold.id] as Node3D
+				var writer := view.actors[map.staging.threshold.other_id] as Node3D
+				_check(entrant.position.distance_to(writer.position) < 3.5 and motion.reunion.fan != null, "the brothers face each other at the table, the fan still folded")
 			&"guide_wrist":
 				_check(is_zero_approx(motion.lesson.blade.basis.z.y), "one press leaves the pupil's blade level")
 			&"lay_sword":
@@ -1172,8 +1224,13 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 			_check(map.staging.list_press == null and map.staging.list_turn == null and map.staging.list_name == null and motion.names.paper == null, "the table is clear")
 		&"choyin.n_gate":
 			_check(map.staging.firewood == null and motion.firewood.bundle == null and motion.firewood.sling == null and motion.firewood.stool == null and motion.firewood.knife == null, "the gate is clear on either outcome")
+		&"temple.temple1", &"waterfog.guildhall":
+			_check(map.staging.audience == null and map.staging.rising == null and motion.audience.book == null and not motion.audience.focus.is_finite(), "the hall and its camera are released")
 		&"choyin.n_street1":
 			_check(map.staging.survey == null and map.staging.wineskin == null and motion.wineskin.pouch == null, "the flask returns to the belt")
+		&"city.xiangguo_hall":
+			_check(map.staging.threshold == null and map.staging.brush == null and map.staging.tea == null and map.staging.approach == null, "the reunion releases all four cues")
+			_check(motion.reunion.get_child_count() == 0 and state.marks.has("骆家兄弟说完了话"), "the props clear before the choice")
 		&"sanyen.temple":
 			_check(map.staging.offering == null and map.staging.hush == null and map.staging.beads == null and motion.sutra.leaf == null and motion.sutra.beads == null and motion.sutra.monks.is_empty(), "the assembly disperses")
 		&"snow.innerhall":
@@ -1197,7 +1254,15 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 		&"guanbei.steppe_road":
 			_check(state.marks.has("见过车路过") and _npcs(map, &"native.npc.passing_taoist").is_empty(), "both escorts leave with the cart")
 		&"imperial.throne_hall":
-			_check(state.marks.has("揭发过"), "the accusation reaches the drawn swords")
+			if expected.has(&"dismiss_ranks"):
+				_check(map.staging.receiving == null and map.staging.dismissal == null and state.marks.has("见了福安"), "the file is released after 福安 speaks")
+				if expected.has(&"open_ranks"):
+					var added := after.filter(func(id: StringName) -> bool: return not before.has(id))
+					_check(added.size() == 1 and map.item_instance_index().resolve(added[0]).item_definition_id == &"native:imperial/guard_token", "one real token at the audience")
+					for id: StringName in added:
+						after.erase(id)
+			else:
+				_check(state.marks.has("揭发过"), "the accusation reaches the drawn swords")
 	_check(after == before, "%s keeps every original item in hand" % zone)
 	session.queue_free()
 	await _frames(tree, 3)
@@ -1208,6 +1273,26 @@ func _check_prop_motion(tree: SceneTree, map: WorldMapController, motion: VoxelS
 	var stood := body.global_position
 	var view := map.get_node("MapView") as WorldVoxelView
 	match run.act:
+		&"open_ranks":
+			var player := view.actors[map.player_body.character_id] as Node3D
+			var door := player.position
+			map.staging.advance(run.seconds * 0.45 - run.elapsed)
+			await _frames(tree, 2)
+			var figure := player.get_child(0) as Person
+			_check(figure.walking and is_zero_approx(figure.staged_amount) and player.position.distance_to(door) > 1.0, "the champion walks before kneeling")
+		&"hand":
+			_check(motion.ranks.tray != null and motion.ranks.token != null, "the token arrives on the tray")
+			map.staging.advance(run.seconds * 0.55 - run.elapsed)
+			await _frames(tree, 2)
+			var receiver := (view.actors[map.player_body.character_id] as Node3D).get_child(0) as Person
+			_check(receiver.shown_pose != null and receiver.shown_pose.hip.y < -0.3, "the champion receives the token on both knees")
+			_check(not view.staging_show.has_node("Flying"), "only the token on the tray is shown")
+		&"dismiss_ranks":
+			_check(motion.ranks._file.size() == 6, "the four officials and both speakers file out")
+			map.staging.advance(run.seconds * 0.58 - run.elapsed)
+			await _frames(tree, 2)
+			var gone := motion.ranks._file.filter(func(id: StringName) -> bool: return not (view.actors[id] as Node3D).visible)
+			_check(not gone.is_empty() and gone.size() < motion.ranks._file.size(), "the nearest rank leaves before the last")
 		&"surface":
 			_check(motion.surface.visible and motion.surface.pool.is_finite() and not map.staging.unseen(run.id), "a disturbance in the real pool, no longer hidden")
 			map.staging.advance(1.5 - run.elapsed)
@@ -1241,8 +1326,51 @@ func _check_prop_motion(tree: SceneTree, map: WorldMapController, motion: VoxelS
 			map.staging.advance(0.40)
 			await _frames(tree, 2)
 			_check(motion.firewood.sling.position.y < lifted - 0.08, "the failed lift settles into the sling")
+		&"greet_at_altar":
+			var master := view.actors[run.other_id] as Node3D
+			var seat := motion.audience.to_local(master.global_position)
+			var half_width := motion.audience._half.x
+			_check(seat.z < 0.0 and seat.x > half_width and seat.x < half_width + 1.5, "the teacher waits behind the open end of the altar")
+		&"rise_at_altar":
+			var master := (view.actors[run.id] as Node3D).get_child(0) as Person
+			_check(master.fight_pose != null and master.fight_pose.hip.y < -0.3, "still seated when addressed")
+			map.staging.advance(1.44 - run.elapsed)
+			await _frames(tree, 2)
+			_check(master.fight_pose != null and is_zero_approx(master.fight_pose.hip.y) and body.global_position == stood, "the teacher rises in the picture only")
+		&"press_armrest":
+			var claimant := view.actors[run.id] as Node3D
+			var from := claimant.position
+			map.staging.advance(motion.audience.TOUCH + 0.04 - run.elapsed)
+			await _frames(tree, 2)
+			var elder := claimant.get_child(0) as Person
+			var rail := motion.audience.to_local(elder.aim)
+			var palm := elder.fist(elder.leads() if elder.aim_with == &"hand" else 1 - elder.leads())
+			_check(palm.distance_to(elder.aim) < 0.05, "the palm reaches the wood")
+			_check(from.distance_to(claimant.position) > 2.5 and body.global_position == stood, "the elder crosses to the chair without moving his body on the map")
+			_check(rail.is_finite() and absf(rail.x) < 0.7 and rail.y > 1.0 and rail.y < 1.3 and absf(rail.z) < 0.5 and elder.aim_share > 0.99, "one hand on the armrest")
 		&"survey_lane":
 			_check(motion.wineskin.pouch != null and map.staging.wineskin == null, "the elder looks around before he is recognised")
+		&"cross_sill":
+			var arrival := view.actors[run.id] as Node3D
+			var door := VoxelMapGeometry.point(MapPlaces.doorway(map, &"city.xiangguo_yard", run.room))
+			_check(arrival.position.distance_to(door) < 0.6 and arrival.position.z > door.z and motion.reunion.fan != null, "the visitor waits just outside the real door")
+			_check(stood == body.global_position, "only the visitor's picture stands at the door")
+			motion.reunion.sync(view, map.staging, false)
+		&"still_brush":
+			var low := motion.reunion.brush.position.y
+			map.staging.advance(run.seconds * 0.54 - run.elapsed)
+			await _frames(tree, 2)
+			_check(motion.reunion.brush.position.y > low + 0.12 and not motion.reunion.tea.visible, "the brush lifts away from the paper before the tea shot")
+		&"raise_tea":
+			var low := motion.reunion.tea.position.y
+			map.staging.advance(run.seconds * 0.55 - run.elapsed)
+			await _frames(tree, 2)
+			_check(motion.reunion.tea.visible and motion.reunion.tea.position.y > low + 0.13, "the silent witness raises the bowl")
+		&"approach_desk":
+			map.staging.advance(run.seconds * 0.5 - run.elapsed)
+			await _frames(tree, 2)
+			var walker := view.actors[run.id] as Node3D
+			_check(motion.reunion.to_local(walker.global_position).z < -2.0 and stood == body.global_position, "the visitor crosses the floor without moving either NPC body")
 		&"lift_wineskin":
 			var belt := motion.wineskin.pouch.global_position
 			map.staging.advance(3.99 - run.elapsed)

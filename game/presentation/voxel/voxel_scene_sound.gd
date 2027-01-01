@@ -16,13 +16,17 @@ const Barrow := preload("res://presentation/voxel/voxel_scene_barrow.gd")
 const Unmask := preload("res://presentation/voxel/voxel_scene_unmask.gd")
 const Names := preload("res://presentation/voxel/voxel_scene_list.gd")
 const Firewood := preload("res://presentation/voxel/voxel_scene_firewood.gd")
+const Audience := preload("res://presentation/voxel/voxel_scene_audience.gd")
 const Wineskin := preload("res://presentation/voxel/voxel_scene_wineskin.gd")
+const Reunion := preload("res://presentation/voxel/voxel_scene_reunion.gd")
 const Sutra := preload("res://presentation/voxel/voxel_scene_sutra.gd")
+const Decree := preload("res://presentation/voxel/voxel_scene_decree.gd")
 const CHANT := preload("res://assets/audio/scene/chant.wav")
 const SCRAPE := preload("res://assets/audio/battle/scrape.wav")
 const Lesson := preload("res://presentation/voxel/voxel_scene_lesson.gd")
 const Surrender := preload("res://presentation/voxel/voxel_scene_surrender.gd")
 const Procession := preload("res://presentation/voxel/voxel_scene_procession.gd")
+const Ranks := preload("res://presentation/voxel/voxel_scene_ranks.gd")
 const SOFT := preload("res://assets/audio/footsteps/step_soft_003.ogg")
 const STONE := preload("res://assets/audio/footsteps/step_stone_001.ogg")
 const WOOD := preload("res://assets/audio/footsteps/step_wood_002.ogg")
@@ -106,6 +110,10 @@ func sync(stage: WorldMapStaging) -> void:
 			rising = run
 		elif run.act == &"warn":
 			quiet = smoothstep(0.75, 1.0, run.progress())
+		elif run.act == &"pause_decree":
+			quiet = smoothstep(0.0, 0.20, run.progress()) - smoothstep(Decree.TURN, 1.0, run.progress())
+			if quiet > 0.0:
+				_ensure_hush()
 		elif run.act == &"snatch":
 			quiet = 1.0 - smoothstep(0.44, 1.0, run.progress())
 		var last: float = _last.get(run, -1.0)
@@ -288,6 +296,19 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 			for crossing: float in Procession.CROSS:
 				if _due(run, crossing * run.seconds):
 					_play(STONE, 1.19 - 0.48 * crossing, -15.0)
+		&"open_ranks":
+			if _due(run, 0.12 * run.seconds):
+				_play(SILK, 0.67, -19.0)
+			for step: int in 6:
+				if _due(run, lerpf(Ranks.ADVANCE, Ranks.ARRIVE, (step + 1) / 6.0) * run.seconds):
+					_play(STONE, 0.86 + 0.11 * (step % 2), -16.0)
+			if _due(run, (Ranks.KNEEL - 0.04) * run.seconds):
+				_play(SOFT, 0.67, -10.0)
+		&"dismiss_ranks":
+			for beat: int in 13:
+				var at := lerpf(Ranks.DEPART, Ranks.LAST - 0.07, beat / 12.0)
+				if _due(run, at * run.seconds):
+					_play(STONE if beat % 3 else SOFT, 0.78 + 0.12 * (beat % 4), -11.0 - at * 13.0)
 		&"grip_hilt":
 			if _due(run, Ambush.GRIP):
 				_play(SILK, 0.82, -18.0)
@@ -320,12 +341,28 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 		&"lift_arm":
 			if _due(run, Firewood.SINK):
 				_play(SILK, 0.73, -22.0)
+		&"rise_at_altar":
+			if _due(run, Audience.STAND):
+				_play(SILK, 0.76, -20.0)
+		&"press_armrest":
+			if _due(run, Audience.TOUCH):
+				_play(WOOD, 0.70, -9.0)
 		&"lift_wineskin":
 			if _due(run, Wineskin.FOOT):
 				_play(STONE, 0.92, -12.0)
 			if _due(run, Wineskin.FREE):
 				_play(SILK, 1.17, -15.0)
 				_play(BRUSH, 0.62, -21.0)
+		&"cross_sill":
+			if _due(run, Reunion.STEP * run.seconds):
+				_play(WOOD, 0.71, -12.0)
+		&"still_brush":
+			if _due(run, Reunion.STROKE * run.seconds):
+				_play(BRUSH, 1.21, -17.0)
+		&"approach_desk":
+			for step: int in range(2, Reunion.STEPS + 1, 2):
+				if _due(run, lerpf(Reunion.START, Reunion.STOP, float(step) / Reunion.STEPS) * run.seconds):
+					_play(WOOD, 0.82 + 0.044 * (step % 4), -19.0)
 		&"offer_leaf":
 			if not _last.has(run) and run.elapsed < CHANT.get_length():
 				_chant = _play(CHANT, 1.0, -15.0, run.elapsed)
@@ -336,6 +373,15 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 		&"lower_beads":
 			if _due(run, Sutra.STILL - 0.22) or _due(run, Sutra.STILL):
 				_play(CLAPPER, 1.29, -21.0)
+		&"muster_guard":
+			if _due(run, Decree.HEEL * run.seconds):
+				_play(STONE, 0.78, -12.0)
+		&"unroll_decree":
+			if _due(run, Decree.OPEN * run.seconds):
+				_play(SILK, 0.79, -12.0)
+		&"close_decree":
+			if _due(run, Decree.CLOSE * run.seconds):
+				_play(CLAPPER, 0.93, -22.0)
 		&"ward_flame":
 			if _due(run, Mantle.OPEN):
 				_play(SILK, 0.85, -9.0)
@@ -488,6 +534,12 @@ func _start_wind() -> void:
 	_wind.volume_db = -19.5
 	add_child(_wind)
 	_wind.play()
+	_ensure_hush()
+
+
+func _ensure_hush() -> void:
+	if _hush != null:
+		return
 	_hush = AudioEffectAmplify.new()
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(AudioBuses.AMBIENCE), _hush)
 

@@ -282,6 +282,8 @@ var drawn: PackedStringArray = []
 var costume: Costume
 var _gear: PlayerGear
 var _off_hand: OffHand
+## Posing with the fight rig for a scene can require both hands free.
+var _stow_off_hand: bool = false
 var peek: DoorPeek
 var _idle_offset: float = 0.0
 var _sample: TradeSample
@@ -1942,7 +1944,8 @@ func _gesture(act: String, t: float) -> void:
 ## The fight begins for this one: on guard within `seconds` (0: at once), the weapon of `weapon`'s
 ## skill (ARMS; "" bare-handed) in its hand. A look that carries a weapon in its hand already
 ## (OWN_ARMS) fights with that; a hand full of something else leaves the weapon to the other.
-func take_guard(weapon: String, seconds: float = 0.0) -> void:
+func take_guard(weapon: String, seconds: float = 0.0, stow_off_hand: bool = false) -> void:
+	_stow_off_hand = stow_off_hand
 	if not fighting:
 		_drop_pose()
 	fighting = true
@@ -1963,9 +1966,11 @@ func _show_equipment() -> void:
 		return
 	if _gear.primary != null:
 		_gear.primary.visible = _guard <= 0.5 or _weapon == null
+	if _off_hand != null and _off_hand.shield != null:
+		_off_hand.shield.visible = not _stow_off_hand
 	if _gear.secondary != null:
-		_gear.secondary.visible = _guard <= 0.5
-		_off_hand.weapon.visible = _guard > 0.5 and limp < 0.5
+		_gear.secondary.visible = _stow_off_hand or _guard <= 0.5
+		_off_hand.weapon.visible = not _stow_off_hand and _guard > 0.5 and limp < 0.5
 
 
 ## What meets a blow on the player's other arm. A shield takes precedence
@@ -2007,6 +2012,7 @@ func mount(horse: Node3D, high: float) -> void:
 
 ## The fight is over for this one: at ease within `seconds`, the weapon put away.
 func stand_down(seconds: float = 0.0) -> void:
+	_stow_off_hand = false
 	fighting = false
 	if _laid != null:
 		_laid.visible = true
@@ -2247,7 +2253,7 @@ func show_pose(stance: float = 1.0) -> void:
 	_bent = true
 	shown_pose = fight_pose if fight_pose != null else guard_pose()
 	var carried := shown_pose
-	if _off_hand != null:
+	if _off_hand != null and not _stow_off_hand:
 		carried = _off_hand.pose(shown_pose)
 	var p: VoxelFightPose = VoxelFightPose.mix(VoxelFightPose.named(&"rest"), carried, smoothstep(0.0, 1.0, stance))
 	var slack: float = clampf(limp, 0.0, 1.0)
@@ -2331,7 +2337,7 @@ func show_pose(stance: float = 1.0) -> void:
 	if aimed > 0.0 and (aim_with == &"off" or aim_with == &"both"):
 		to = to.lerp(target + (Vector3(PALMS*flip, 0, 0) if aim_with == &"both" else Vector3.ZERO), aimed)
 	var other := _set_arm(1 - _lead, bow, shoulder, to, upper, arm - upper, p.off_elbow*mirror)
-	if _off_hand != null:
+	if _off_hand != null and not _stow_off_hand:
 		_off_hand.turn(other, p.support, awake)
 	if _weapon != null:
 		_weapon.basis = holds.inverse()*Basis(turned)
@@ -2409,7 +2415,7 @@ static func _along_shaft(held: Vector3, way: Vector3, at: float, shoulder: Vecto
 
 ## Whether its other hand holds nothing of its look's (a book, a pot, a lamp).
 func off_hand_free() -> bool:
-	if _off_hand != null:
+	if _off_hand != null and not _stow_off_hand:
 		return false
 	return _right_hand_free() if _lead == 1 else not (look.get("extras", []) as Array).has("lantern")
 

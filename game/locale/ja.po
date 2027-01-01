@@ -6305,6 +6305,9 @@ msgstr "倭刀"
 msgid "大秦圆盾"
 msgstr "大秦の丸盾"
 
+msgid "御前侍卫"
+msgstr "御前侍衛"
+
 msgid "御前侍卫腰牌"
 msgstr "御前侍衛の腰牌"
 

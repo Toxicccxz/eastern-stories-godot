@@ -11174,6 +11174,9 @@ msgstr "katana"
 msgid "大秦圆盾"
 msgstr "Daqin round shield"
 
+msgid "御前侍卫"
+msgstr "Imperial Guard"
+
 msgid "御前侍卫腰牌"
 msgstr "imperial guard's waist token"
 

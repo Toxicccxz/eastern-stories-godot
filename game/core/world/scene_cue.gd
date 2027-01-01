@@ -32,6 +32,8 @@ extends RefCounted
 ## - bar_road and shove_barrow {toward}: block the way and push the cart aside. spring_out
 ##   {toward}: a summoned group leaps from cover. lay_sword: unbuckle a sword and leave it.
 ## - escort_out and cloak_out on a leave: under guard or in a cloak.
+## - open_ranks / dismiss_ranks {toward}: make way for one approaching the
+##   speaker, or file out through the entrance, leaving the aisle clear.
 ## - unpack_book, chant, part_gate, file_out and welcome {toward}: read at a gate and receive
 ##   those who come through it.
 ## - dragon_sweep {as}: dragons rise to watch or sweep the ambushers into a rift.
@@ -42,12 +44,18 @@ extends RefCounted
 ##   keep the sword down. wheel_round / press_in {toward}: the named watchers turn and close in.
 ## - press_list / turn_list {toward}: hold a folded sheet under a cup, turn it over.
 ##   name_list {as}: reveal the name only as it is read out.
+## - greet_at_altar / rise_at_altar {toward}: address the one seated at an altar, stand to answer.
+## - press_armrest {toward}: walk to the chair and claim it with one hand before a witness.
 ## - guide_wrist / rest_shield / watch_lesson {toward}: lower a pupil's blade,
 ##   put a shield down to copy the stroke, watch from a distance.
 ## - drop_bundle / whittle / lift_arm {toward}: put down a load, or try the injured arm.
 ## - survey_lane / lift_wineskin {toward}: look around, unfasten a flask and offer it.
+## - cross_sill / still_brush / raise_tea / approach_desk {toward}: hesitate at the threshold,
+##   pause in writing, watch over a bowl, come the rest of the way into the room.
 ## - offer_leaf {toward, item} / hush_chant / lower_beads {toward}: lay down a leaf,
 ##   look up together, let the last bead fall still.
+## - muster_guard / unroll_decree / read_decree / pause_decree {as} / close_decree:
+##   a rank stands to attention, a silk scroll opens and the reader falters at a name.
 ## - conceal: out of sight until the next action. carry {item}: lift it in both hands.
 ##   snatch {from, item}: plunge down and wrest it away. vault {to, item}: spring away,
 ##   shedding a different thing the act has dropped. chase {by}: rush out on the call to go.
@@ -119,6 +127,8 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"lay_sword": {},
 	&"escort_out": {"on": ["leave"]},
 	&"cloak_out": {"on": ["leave"]},
+	&"open_ranks": {"place": "toward", "needs": true},
+	&"dismiss_ranks": {"place": "toward", "needs": true},
 	&"unpack_book": {"place": "toward", "needs": true},
 	&"chant": {"place": "toward", "needs": true},
 	&"part_gate": {"place": "toward", "needs": true},
@@ -135,6 +145,9 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"press_list": {"place": "toward", "needs": true, "person": true},
 	&"turn_list": {"place": "toward", "needs": true, "person": true},
 	&"name_list": {"prop": true},
+	&"greet_at_altar": {"place": "toward", "needs": true, "person": true},
+	&"rise_at_altar": {"place": "toward", "needs": true, "person": true},
+	&"press_armrest": {"place": "toward", "needs": true, "person": true},
 	&"guide_wrist": {"place": "toward", "needs": true, "person": true},
 	&"rest_shield": {"place": "toward", "needs": true, "person": true},
 	&"watch_lesson": {"place": "toward", "needs": true, "person": true},
@@ -143,9 +156,18 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"lift_arm": {"place": "toward", "needs": true, "person": true},
 	&"survey_lane": {"place": "toward", "needs": true, "person": true},
 	&"lift_wineskin": {"place": "toward", "needs": true, "person": true},
+	&"cross_sill": {"place": "toward", "needs": true, "person": true},
+	&"still_brush": {"place": "toward", "needs": true, "person": true},
+	&"raise_tea": {"place": "toward", "needs": true, "person": true},
+	&"approach_desk": {"place": "toward", "needs": true, "person": true},
 	&"offer_leaf": {"place": "toward", "needs": true, "person": true, "item": true},
 	&"hush_chant": {"place": "toward", "needs": true, "person": true},
 	&"lower_beads": {"place": "toward", "needs": true, "person": true},
+	&"muster_guard": {},
+	&"unroll_decree": {},
+	&"read_decree": {},
+	&"pause_decree": {"prop": true},
+	&"close_decree": {},
 	&"conceal": {},
 	&"carry": {"item": true},
 	&"snatch": {"place": "from", "needs": true, "person": true, "item": true},

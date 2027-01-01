@@ -5542,6 +5542,9 @@ msgstr "Katana"
 msgid "大秦圆盾"
 msgstr "Escudo redondo de Daqin"
 
+msgid "御前侍卫"
+msgstr "Guardia imperial"
+
 msgid "御前侍卫腰牌"
 msgstr "Placa de guardia imperial"
 
