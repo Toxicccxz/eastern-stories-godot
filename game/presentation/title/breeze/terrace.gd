@@ -31,7 +31,7 @@ var _addresses: Array[Vector2] = []
 var _air := Air.new()
 var _passage := ShaderMaterial.new()
 var _crop_height := 1.0
-var _sky_width := 1.0
+var _close_up_scale := 1.0
 var _seconds := 0.0
 var departure := 0.0
 
@@ -98,8 +98,10 @@ func _sync_cast() -> void:
 func _fit() -> void:
 	var aspect := size.x / maxf(1.0, size.y)
 	_crop_height = minf(1.0, ASPECT / maxf(aspect, 0.1))
-	_passage.set_shader_parameter("crop", Vector2(minf(1.0, aspect / ASPECT), _crop_height))
-	_sky_width = minf(2.0, 1.0 / _crop_height)
+	var crop := Vector2(minf(aspect / ASPECT, 1.0), _crop_height)
+	_passage.set_shader_parameter("crop", crop)
+	# Protect the horizontal span on narrow windows and the vertical span on wide ones.
+	_close_up_scale = 1.0 / maxf(0.5, minf(crop.x, crop.y))
 	var screen := Vector2(get_tree().root.size)
 	var height := clampi(roundi(maxf(screen.y, screen.x / ASPECT)), 360, 1080)
 	_view.size = Vector2i(roundi(ASPECT * height), height)
@@ -218,7 +220,7 @@ func _process(delta: float) -> void:
 func _pose(delta: float = 0.0) -> void:
 	if _close_ups.has(scene):
 		var detail: CloseUp = _close_ups[scene]
-		detail.frame(_camera, _sky_width)
+		detail.frame(_camera, _close_up_scale)
 		detail.advance(delta, _camera)
 		return
 	var wind := 0.52 + 0.32 * sin(1.43 * _seconds) + 0.16 * sin(2.61 * _seconds)

@@ -279,6 +279,10 @@ func _test_wide_screens(tree: SceneTree) -> void:
 		road.size = Vector2(1280, 720)
 		road.cut_to(place, false)
 		var half_height := road._camera.size * 0.5
+		road.size = Vector2(960, 720)
+		road.cut_to(place, false)
+		var narrow: Vector2 = road._passage.get_shader_parameter("crop")
+		_check(narrow.x == 0.75 and is_equal_approx(half_height, road._camera.size * 0.5 * narrow.x), "%s keeps its horizontal span on 4:3" % place)
 		road.size = Vector2(2560, 720)
 		road.cut_to(place, false)
 		var crop: Vector2 = road._passage.get_shader_parameter("crop")
