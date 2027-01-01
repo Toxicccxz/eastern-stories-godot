@@ -100,8 +100,10 @@ func _fit() -> void:
 	_crop_height = minf(1.0, ASPECT / maxf(aspect, 0.1))
 	var crop := Vector2(minf(aspect / ASPECT, 1.0), _crop_height)
 	_passage.set_shader_parameter("crop", crop)
-	# Protect the horizontal span on narrow windows and the vertical span on wide ones.
-	_close_up_scale = 1.0 / maxf(0.5, minf(crop.x, crop.y))
+	# The paper and the horizontal crop both take space from a narrow
+	# window. Leave half the lost width as breathing room at the edges.
+	var width := crop.x * lerpf(0.5, 1.0, crop.x)
+	_close_up_scale = 1.0 / maxf(0.5, minf(width, crop.y))
 	var screen := Vector2(get_tree().root.size)
 	var height := clampi(roundi(maxf(screen.y, screen.x / ASPECT)), 360, 1080)
 	_view.size = Vector2i(roundi(ASPECT * height), height)

@@ -64,7 +64,7 @@ func build(spec: TitleScreenDefinition.CloseUp) -> void:
 	if not shot.isolate.is_empty() and light.lamps.size() == 1 and not geometry.water.levels.is_empty():
 		_lantern_reflection()
 	_wind.indoor = geometry.indoor
-	geometry.ambience.observer = shot.focus
+	# There is no walker here. A camera at the shallows must not frighten the birds.
 	geometry.ambience.night = light.amount
 	geometry.ambience.advance(0.0)
 	if layout.has("canopy_light"):

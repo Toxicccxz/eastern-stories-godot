@@ -5,6 +5,7 @@ extends RefCounted
 ## the menu's own buttons switching landscapes without interrupting the walk, and a start going ahead at once while the ink lifts off over it.
 const ShellTests = preload("res://tests/application/application_shell_test.gd")
 const Terrace := preload("res://presentation/title/breeze/terrace.gd")
+const Egret := preload("res://presentation/voxel/props/voxel_egret.gd")
 const Trail := preload("res://presentation/title/breeze/trail.gd")
 const Traveler := preload("res://presentation/title/breeze/traveler.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/application/application_shell.tscn")
@@ -60,7 +61,7 @@ func _test_data() -> void:
 	var definition: TitleScreenDefinition = GameContent.catalog().title_screen()
 	if not _check(definition != null, "title_screen.json is in the catalog"):
 		return
-	_check(definition.rotation == [&"maples", &"pavilion", &"inn", &"market", &"skiff"], "the five close-ups in order, apart from New Game")
+	_check(definition.rotation == [&"maples", &"pavilion", &"inn", &"market", &"skiff", &"egret", &"harbor"], "the seven close-ups in order, apart from New Game")
 	_check(definition.trail_weather in TitleScreenDefinition.WEATHERS, "a known weather for the trail")
 	for place: StringName in definition.rotation:
 		_check(definition.close_ups[place].weather in TitleScreenDefinition.WEATHERS, "%s drifts a known weather" % place)
@@ -282,7 +283,7 @@ func _test_wide_screens(tree: SceneTree) -> void:
 		road.size = Vector2(960, 720)
 		road.cut_to(place, false)
 		var narrow: Vector2 = road._passage.get_shader_parameter("crop")
-		_check(narrow.x == 0.75 and is_equal_approx(half_height, road._camera.size * 0.5 * narrow.x), "%s keeps its horizontal span on 4:3" % place)
+		_check(narrow.x == 0.75 and road._camera.size * 0.5 * narrow.x > half_height, "%s leaves room for the edges of the shot on 4:3" % place)
 		road.size = Vector2(2560, 720)
 		road.cut_to(place, false)
 		var crop: Vector2 = road._passage.get_shader_parameter("crop")
@@ -387,8 +388,26 @@ func _test_shell(tree: SceneTree) -> void:
 	_check(road.visible and shell.ambience.title_scene == &"skiff" and road.trail.distance > distance + 0.96 * Trail.SPEED, "a single stride carries across the cuts")
 	_check(title.menu_fx.stroke_reveal(shell.menu_settings_button) < 0.01 and title.menu_fx.stroke_reveal(quit_button) > 0.99, "only Quit remains stamped")
 	shell.menu_settings_button.grab_focus()
+	var marsh := road._close_ups[&"egret"]
+	_check(marsh.visible and not lake.can_process() and shell.ambience.title_scene == &"egret", "reversing direction follows the lake with the marsh")
+	var wader := marsh.find_child("Egret", true, false) as Egret
+	if _check(wader != null and marsh.shot.frame == "dusk", "the wading bird at dusk"):
+		var head := wader._head.global_position
+		await tree.create_timer(0.5).timeout
+		_check(not wader.flying and not head.is_equal_approx(wader._head.global_position), "the bird hunts undisturbed by the camera")
+	quit_button.grab_focus()
+	var dock := road._close_ups[&"harbor"]
+	_check(dock.visible and not marsh.can_process() and shell.ambience.title_scene == &"harbor", "dawn at the harbor follows the marsh")
+	var boats := dock.geometry.ambience._floating
+	if _check(boats.size() >= 2 and dock.shot.frame == "dawn", "the two moored ships"):
+		var first_ship: Node3D = boats[0]["node"]
+		var second_ship: Node3D = boats[1]["node"]
+		var separation := first_ship.position - second_ship.position
+		await tree.create_timer(0.45).timeout
+		_check(not separation.is_equal_approx(first_ship.position - second_ship.position), "the two ships ride the swell independently")
+	shell.menu_settings_button.grab_focus()
 	var maples := road._close_ups[&"maples"]
-	_check(maples.visible and not lake.can_process(), "reversing direction advances and wraps instead of returning to the market")
+	_check(maples.visible and not dock.can_process(), "the sequence wraps after the harbor")
 	_check(shell.request_settings_from_main_menu() and title.visible, "设置 opens over the title")
 	distance = road.trail.distance
 	await tree.create_timer(0.4).timeout

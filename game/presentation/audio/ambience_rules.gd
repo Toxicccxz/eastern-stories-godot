@@ -209,6 +209,11 @@ func _title(out: AmbienceMix, scene: StringName) -> void:
 		&"skiff":
 			_add(out, _water.get("kinds", {}).get("lake", {}), -6.0, false)
 			_add(out, {"sound": "night_still"}, -22.0, false)
+		&"egret":
+			_add_layers(out, _settings.get("village", {}).get("day", []), -12.0, false, "day")
+		&"harbor":
+			_add_layers(out, _settings.get("harbor", {}).get("day", []), -12.0, false, "day")
+			_add(out, _water.get("kinds", {}).get("river", {}), -12.0, false)
 		&"maples":
 			_add(out, {"sound": "leaves"}, -18.0, false)
 			_add(out, {"sound": "wind_forest"}, -22.0, false)

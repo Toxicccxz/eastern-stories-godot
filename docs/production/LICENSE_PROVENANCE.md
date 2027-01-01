@@ -67,7 +67,9 @@ The facts on file (no conclusion about what they permit is drawn here):
 
 OpenAI ImageGen generated `game/assets/textures/title/snow_terrace.png` from the project's
 own Snow Town concept. Godot renders the traveler, path and meadow in the foreground.
-The five rotating views use the game's existing voxel maps, lighting, actors and effects.
+The seven rotating views use the game's existing voxel maps, lighting, actors and effects.
+The misty marsh draws on ES2's `d/choyin/cloudpool.c`. Its egrets already inhabit the game's
+`choyin.east` map. The dock at dawn is the project's own `native:fanfang/dock`.
 No frames from the video reference are included.
 
 Besides this landscape and the fonts, portraits and baked pictures listed below, tracked image files under `game/`

@@ -29,7 +29,7 @@
 			"es_ES": "res://assets/textures/title/seal_zh_CN.png"
 		},
 		"trail_weather": "petal",
-		"rotation": ["maples", "pavilion", "inn", "market", "skiff"],
+		"rotation": ["maples", "pavilion", "inn", "market", "skiff", "egret", "harbor"],
 		"close_ups": {
 			"market": {
 				"map": "city.main", "cast_zone": "city.bridge", "frame": "night",
@@ -43,7 +43,16 @@
 				"crop": [793, 704, 1813, 1576], "pan_offset_seconds": -2
 			},
 			"inn": {"map": "snow.inn", "weather": "dust", "cast_zone": "snow.inn.main_floor", "frame": "day", "focus": [-241, -102], "height": 52, "span": 169, "yaw": 24, "pitch": 15},
-			"skiff": {"map": "village.midlake", "frame": "night", "focus": [104, 57], "height": 44, "span": 402, "yaw": -33, "pitch": 24, "isolate": "skiff"}
+			"skiff": {"map": "village.midlake", "frame": "night", "focus": [104, 57], "height": 44, "span": 402, "yaw": -33, "pitch": 24, "isolate": "skiff"},
+			"egret": {
+				"map": "choyin.east", "frame": "dusk",
+				"focus": [1032, 295], "height": 25, "span": 190, "yaw": 18, "pitch": 12,
+				"crop": [577, -160, 1487, 750], "pan_offset_seconds": -3
+			},
+			"harbor": {
+				"map": "fanfang.port", "frame": "dawn",
+				"focus": [518, 957], "height": 62, "span": 334, "yaw": -18, "pitch": 15, "pan_offset_seconds": -3
+			}
 		}
 	}
 }
