@@ -12,11 +12,6 @@ const SWARD := preload("res://presentation/voxel/terrain/voxel_sward.gd")
 var _wind := ShaderMaterial.new()
 
 
-static func ground(uv: Vector2) -> Vector3:
-	var span := EYE_HEIGHT / (uv.y - 0.5)
-	return Vector3((uv.x - 0.5) * span * 16.0 / 9.0, 0.0, -span * FOCAL)
-
-
 func plant() -> void:
 	_wind.shader = WIND
 	_wind.set_shader_parameter("eye", EYE)
@@ -58,7 +53,7 @@ func _scatter(rng: RandomNumberGenerator, mesh: ArrayMesh, count: int, bloom: bo
 		batch.set_instance_custom_data(i, Color(0.76 + 0.11 * patch, rng.randf(), float(bloom)))
 	var field := MultiMeshInstance3D.new()
 	field.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	field.custom_aabb = AABB(Vector3(-24, -1, -22), Vector3(48, 4, 25))
+	field.custom_aabb = AABB(Vector3(-24, -10, -34), Vector3(48, 13, 34))
 	field.multimesh = batch
 	field.material_override = _wind
 	add_child(field)

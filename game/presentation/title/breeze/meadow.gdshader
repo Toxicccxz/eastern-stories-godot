@@ -7,14 +7,18 @@ uniform float gust;
 
 void vertex() {
 	vec3 address = MODEL_MATRIX[3].xyz;
-	float ahead = mod(address.z - progress + 12.0, course.y) - 12.0;
-	if (ahead < -4.8 || ahead > 11.8) {
+	float ahead = mod(address.z - progress - course.z, course.y) + course.z;
+	if (ahead < -5.0 || ahead > 24.0) {
 		VERTEX = vec3(0.0, 0.0, 5.0);
 	} else {
 		vec2 path = section_at(ahead);
 		vec3 root = vec3(path.x + sign(address.x) * (path.y + abs(address.x) - 1.0), 0.0, course.x - ahead);
-		float growth = 1.0 - smoothstep(6.3, 11.8, ahead);
-		VERTEX = root + (VERTEX - address) * growth;
+		root.y = hill_height(root.xz) - 0.009;
+		vec3 local = VERTEX - address;
+		// Follow the tangent below each tuft, including blades on its downhill edge.
+		local.y *= mix(0.78, 1.0, smoothstep(1.0, 1.96, abs(address.x)));
+		float tilt = -dot((root - cap.xyz).xz, local.xz) / (root.y - cap.y);
+		VERTEX = root + local;
 		float scale = length(MODEL_MATRIX[1].xyz);
 		float phase = INSTANCE_CUSTOM.y * TAU;
 		float wave = sin(2.3 * seconds - 2.05 * root.x + 0.82 * root.z
@@ -30,7 +34,7 @@ void vertex() {
 		}
 		float bend = lean * (0.32 + 0.68 * smoothstep(0.0, 0.54 * scale, height));
 		VERTEX.x += height * bend;
-		VERTEX.y -= height * (1.0 - sqrt(1.0 - bend * bend));
+		VERTEX.y += tilt - height * (1.0 - sqrt(1.0 - bend * bend));
 		VERTEX.z += height * 0.08 * sin(1.7 * seconds + phase);
 		// The clump retains its colour while the wind sweeps over it.
 		vec3 light = mix(vec3(0.08, 0.17, 0.32), vec3(1.23, 1.21, 1.12),

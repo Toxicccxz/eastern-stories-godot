@@ -18,6 +18,7 @@ var failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary:
 	_test_data()
 	_test_road()
+	_test_crest()
 	_test_logo_blocks()
 	await _test_wide_screens(tree)
 	await _test_shell(tree)
@@ -56,6 +57,25 @@ func _test_road() -> void:
 			smooth = smooth and trail.offset(0.0) < 0.0 and trail.offset(0.0) > -0.06
 	_check(laps >= 3 and smooth, "the feet and visible road keep moving through three seams")
 	_check(turned_left and turned_right, "the traveler follows the bends in both directions")
+
+
+func _test_crest() -> void:
+	var trail := Trail.new()
+	var summit := Trail.ground(Trail.CENTRE.x, Trail.SUMMIT)
+	var foot := Trail.ground(Trail.CENTRE.x, 0.0)
+	var verge := Trail.ground(Trail.CENTRE.x + 4.0, Trail.SUMMIT)
+	_check(summit.y > foot.y and summit.y > verge.y and is_zero_approx(foot.y), "the road rises gently in front and falls away at the sides")
+	var far := Trail.START + Trail.LENGTH
+	var edge := trail.section(far)
+	var post := Trail.ground(edge.x - edge.y - 0.66, far)
+	var top := post + Trail.tangent(post).y * 1.8
+	# The crown must cut the sight line to the lantern before it wraps.
+	var eye := Terrace.EYE + Vector3(0.32, 0.055, -0.17)
+	var ray := eye.lerp(top, (Trail.FOOT_Z - 11.0 - eye.z) / (top.z - eye.z))
+	_check(Trail.ground(ray.x, 11.0).y > ray.y, "the far bank hides the tallest sign at the seam")
+	var crest := trail.section(12.0)
+	var on_axis := is_equal_approx(crest.x / (12.0 - Trail.FOOT_Z), Terrace.Valley.road(36.0) / 36.0)
+	_check(on_axis and is_equal_approx(Terrace.Valley.road(-Trail.GATE.z), Trail.GATE.x), "the near road aims at the far climb and it ends under the arch")
 
 
 func _test_data() -> void:
@@ -288,9 +308,9 @@ func _test_wide_screens(tree: SceneTree) -> void:
 		road.size = Vector2(2560, 720)
 		road.cut_to(place, false)
 		var crop: Vector2 = road._passage.get_shader_parameter("crop")
-		var middle: float = road._passage.get_shader_parameter("anchor_y")
+		var anchor: Vector2 = road._passage.get_shader_parameter("anchor")
 		var wide_height := road._camera.size * 0.5 * crop.y
-		_check(crop.y == 0.5 and middle == 0.5 and is_equal_approx(half_height, wide_height), "%s keeps its vertical composition on an ultrawide screen" % place)
+		_check(crop.y == 0.5 and anchor.y == 0.5 and is_equal_approx(half_height, wide_height), "%s keeps its vertical composition on an ultrawide screen" % place)
 	presenter.set_capability(GodotSafeAreaCapability.new())
 	shell.queue_free()
 	await tree.process_frame
@@ -320,6 +340,8 @@ func _test_shell(tree: SceneTree) -> void:
 	# No map or marker behind the scenery, even briefly when the choice changes.
 	var signpost := title.terrace._posts[0]
 	var first := signpost.position
+	var cloud := title.terrace._skyline._banks[0]
+	var first_cloud := cloud.position
 	var start := title.terrace.trail.distance
 	await tree.create_timer(1.6).timeout
 	_check(title.menu_fx.menu_alpha < 0.01, "the menu waits while the clouds part")
@@ -328,6 +350,12 @@ func _test_shell(tree: SceneTree) -> void:
 	_check(title.terrace._hero.visible and not title.terrace._heroine.visible, "New Game follows the traveler in the hat")
 	var walked := title.terrace.trail.distance - start
 	_check(title.terrace.departure == 0.0 and walked >= (TitleScreen.MENU_UP_SECONDS + 0.85) * Trail.SPEED, "the traveler advances with no menu input")
+	_check(not cloud.position.is_equal_approx(first_cloud) and title.terrace._valley.multimesh.instance_count > 0, "clouds cross the voxel relief while the title rests")
+	var rooted := true
+	for prop: Node3D in title.terrace._posts:
+		var normal := (prop.position - Trail.CENTRE).normalized()
+		rooted = rooted and is_equal_approx(prop.position.distance_to(Trail.CENTRE), Trail.RADIUS) and normal.dot(prop.basis.y.normalized()) > 0.9999
+	_check(rooted, "the signs, fences and flowers share the ground's height and tilt")
 	_check(signpost.visible and signpost.position.z > first.z + 0.7 * walked, "the first landmark approaches before any choice")
 	_check(shell.ambience.title_scene == &"trail" and title.terrace.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the path has wind and never intercepts menu input")
 	_check(title.paper.visible and is_zero_approx(title.logo.lit), "the menu keeps black ink on paper")

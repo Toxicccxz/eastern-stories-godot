@@ -275,7 +275,7 @@ func _draw_leg(s: Shapes, side: float) -> void:
 
 ## Distance sets the phase, including across a cut to the other traveler.
 ## Breathing, looking around and reaching up follow their own slower clocks.
-func pose(seconds: float, gust: float, stride: float, look_ahead: float = 0.0, departure: float = 0.0) -> void:
+func pose(seconds: float, gust: float, stride: float, look_ahead: float = 0.0, departure: float = 0.0, level: Basis = Basis.IDENTITY) -> void:
 	var phase := fposmod(stride, 2.0 * STEP) * PI / STEP
 	var breath := sin(1.47 * seconds) + 0.22 * sin(2.21 * seconds)
 	var weight := cos(phase - 0.18)
@@ -297,11 +297,13 @@ func pose(seconds: float, gust: float, stride: float, look_ahead: float = 0.0, d
 		-0.049 + 0.013 * breath - 0.048 * leaving + 0.012 * rising,
 		-0.207 * sin(phase - 0.21) + 0.30 * gaze,
 		0.064 * weight - 0.043 * reach)
+	# The boots follow the slope, the shoulders balance against gravity.
+	_body.basis = _hips.basis.transposed() * level * _hips.basis * _body.basis
 	# Stabilize the gaze independently of the shoulders and dip the
 	# brim into the wind. The left hand follows the actual head pose.
 	var tilt := (0.096 if _heroine else -0.108) * glance
 	var chest := _hips.basis * _body.basis
-	_head.basis = chest.transposed() * Basis.from_euler(Vector3(
+	_head.basis = chest.transposed() * level * Basis.from_euler(Vector3(
 		tilt + 0.016 * breath - 0.012 * drop, gaze, 0.016 * weight - 0.09 * glance))
 	for i: int in 2:
 		_stride(i, fposmod(phase / TAU + 0.25 + 0.5 * i, 1.0))

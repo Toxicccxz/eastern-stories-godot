@@ -65,15 +65,16 @@ The facts on file (no conclusion about what they permit is drawn here):
 
 ## Other current assets
 
-OpenAI ImageGen generated `game/assets/textures/title/snow_terrace.png` from the project's
-own Snow Town concept. Godot renders the traveler, path and meadow in the foreground.
+Godot builds the title's trail, mountains, clouds and Snow Town from geometry in
+`game/presentation/title/breeze/`. The arch, street and flag take inspiration from
+ES2's `d/goathill/mroad1.c` and `d/snow/mstreet1.c`.
 The nine rotating views use the game's existing voxel maps, lighting, actors and effects.
 The misty marsh draws on ES2's `d/choyin/cloudpool.c`. Its egrets already inhabit the game's
 `choyin.east` map. The dock at dawn, the campfire at night and the inn's hanging pot come
 from the project's own `native:fanfang/dock`, `native:guanbei/camp` and `native:guanbei/inn_hall`.
 No frames from the video reference are included.
 
-Besides this landscape and the fonts, portraits and baked pictures listed below, tracked image files under `game/`
+Besides the fonts, portraits and baked pictures listed below, tracked image files under `game/`
 outside `addons/` are two:
 
 - `game/icon.svg`, the project icon: Godot's default new-project icon (the Godot logo), **not**
