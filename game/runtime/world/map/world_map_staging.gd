@@ -113,6 +113,8 @@ var _runs: Array[Run] = []
 var _takes: Array[Run] = []
 ## A pose or prop established on an earlier page, even if it passed before a render frame.
 var _latest: Dictionary[StringName, Run] = {}
+## Still at time zero until the first page actually starts its action.
+var opening_pose: Run
 ## A lifted prop stays in hand between lines, until taken or carried away.
 var carried: Run
 ## A line can be read without a render frame. Keep what it left in the
@@ -507,6 +509,7 @@ func _let_go(at_once: bool) -> void:
 	_held.clear()
 	_takes.clear()
 	_latest.clear()
+	opening_pose = null
 	carried = null
 	parked = null
 	table = null
@@ -614,7 +617,7 @@ static func mood_pose(npc: NpcRuntimeState) -> StringName:
 	return &"" if mood == null else StringName(mood.pose)
 
 
-## Hide a waiting entrant before even the first line is due. Only unconditional
+## Set the opening tableau before even the first line is due. Only unconditional
 ## directions on the opening line can be known without settling the act early.
 func prepare_opening(act: ScriptedAct, room: StringName, teller: StringName) -> void:
 	if not SceneStage.on() or not GameContent.catalog().pacing().feel.shows_dialogue_box() or act.steps.is_empty():
@@ -623,7 +626,12 @@ func prepare_opening(act: ScriptedAct, room: StringName, teller: StringName) -> 
 	if first.cue == null or first.only_when != null or not first.only_present.is_empty():
 		return
 	for action: SceneCue.Action in first.cue.actions:
-		if action.act == &"cart_in":
+		if action.act in [&"close_journal", &"flinch_seated"]:
+			var reader := teller if action.who.is_empty() else _person(action.who, room)
+			if not reader.is_empty():
+				opening_pose = _new_run(action, reader, room)
+				_directed[reader] = true
+		elif action.act == &"cart_in":
 			var lead := teller if action.who.is_empty() else _person(action.who, room)
 			var escort := _person(action.place, room, lead)
 			if not lead.is_empty() and not escort.is_empty():
@@ -866,6 +874,16 @@ func _doers(action: SceneCue.Action, bound: Bound) -> Array[StringName]:
 	return doers
 
 
+func _new_run(action: SceneCue.Action, id: StringName, room: StringName) -> Run:
+	var run := Run.new()
+	run.act = action.act
+	run.id = id
+	run.action = action
+	run.room = room
+	run.seconds = SceneStage.seconds(action.act)
+	return run
+
+
 ## `id` begins `action`; null when there is nothing to show (nobody there, no way).
 func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 	var body: WorldCharacterBody2D = _body(id)
@@ -884,12 +902,11 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 		body = _body(id)
 		if body == null or (id != _player_id() and _map.npcs.find_resident_npc(id) != null and not _map.npcs.find_resident_npc(id).exists_in_map):
 			return null
-	var run := Run.new()
-	run.act = action.act
-	run.id = id
-	run.action = action
-	run.room = bound.room
-	run.seconds = SceneStage.seconds(action.act)
+	var run := opening_pose
+	if run != null and run.action == action and run.id == id:
+		opening_pose = null
+	else:
+		run = _new_run(action, id, bound.room)
 	run.leaves = bound.leaves and SceneCue.LEAVING.has(action.act) and action.who.is_empty()
 	var place: Vector2 = _spot(action.place, bound.room)
 	run.spot = place

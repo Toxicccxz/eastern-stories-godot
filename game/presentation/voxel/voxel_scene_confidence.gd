@@ -26,7 +26,9 @@ var _side: float
 func sync(view: WorldVoxelView, stage: WorldMapStaging, live: bool) -> void:
 	focus = Vector3.INF
 	size = 0.0
-	var run := stage.last_take(&"close_journal") if live else null
+	var run := stage.opening_pose if live else null
+	if live and run == null:
+		run = stage.last_take(&"close_journal")
 	if live and run == null:
 		run = stage.last_take(&"flinch_seated")
 	var actor: Node3D = view.actors.get(run.id) if run != null else null
@@ -57,6 +59,8 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, live: bool) -> void:
 	var reveal := stage.last_take(&"show_key")
 	var rise := reveal.progress() if reveal != null else 0.0
 	var at := _reader(man, actor.position, visitor, announced, t, rise)
+	if run == stage.opening_pose:
+		return # Wait for the line before directing the camera or dismissing the attendant.
 	var usher: Node3D = view.actors.get(run.other_id) if announced else null
 	if is_instance_valid(usher):
 		_withdraw(usher, view.actors[view.map.player_body.character_id], t)

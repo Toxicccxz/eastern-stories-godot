@@ -1143,9 +1143,14 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 	var seen: Array[StringName] = []
 	var last: String = ""
 	var concealed := false
+	var seated := Vector3.INF
 	for tick: int in 1800:
 		await tree.process_frame
 		if not box.is_open():
+			if zone == &"imperial.front_hall" and map.staging.opening_pose != null and view.staging_show != null:
+				var audience := view.staging_show.motion.confidence
+				if audience.journal != null and not audience.focus.is_finite():
+					seated = (view.actors[map.staging.opening_pose.id] as Node3D).position
 			if zone == &"canyon.road" and last.is_empty() and map.scene_running():
 				var bandit := map.npcs.first_npc_in_zone(&"native.npc.he_ping", zone)
 				concealed = bandit != null and map.staging.unseen(bandit.character_id)
@@ -1161,6 +1166,10 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 			concealed = entrant != null and map.staging.unseen(entrant.character_id) and not (view.actors[entrant.character_id] as Node3D).visible
 		if view.staging_show != null:
 			motion = view.staging_show.motion
+		if zone == &"imperial.front_hall" and seen.is_empty():
+			var reader := map.npcs.first_npc_in_zone(&"native.npc.yulan_zhao_private", zone)
+			var actor := view.actors[reader.character_id] as Node3D
+			_check(seated.is_finite() and seated.is_equal_approx(actor.position) and map.staging.opening_pose == null, "already reading in the chair before the first line, no jump on entry")
 		if zone == &"latemoon.latemoon1" and not expected.has(&"grip_token"):
 			_check(motion.kin.token == null, "the mother never holds a token that went back to the cult")
 		if zone == &"waterfog.guildhall" and map.staging.shot_place() == &"native.npc.wei_canglan":
