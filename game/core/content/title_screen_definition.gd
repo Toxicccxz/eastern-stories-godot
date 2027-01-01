@@ -1,23 +1,32 @@
 class_name TitleScreenDefinition
 extends RefCounted
 
-## The title screen (data/common/title_screen.json; DECISIONS「标题画面」): which place of the
-## 沙盘 each main-menu choice flies the camera to and whose weather drifts out of it, and the
-## logo's baked ink masks per language. TitleScreen shows it.
-
+## Main menu scenery, travelers and weather, plus the logo's baked ink masks per language.
+const SCENES: Array[StringName] = [&"trail", &"skiff", &"market", &"maples", &"pavilion", &"inn", &"egret", &"harbor", &"camp", &"hearth"]
 const WEATHERS: Array[StringName] = [&"snow", &"petal", &"mote", &"needle", &"dust"]
 
 
-class Choice:
-	## The atlas place the camera settles on; "" = the place of the save 继续 would load.
-	var place: StringName = &""
-	var weather: StringName = &"snow"
-	## The camera's zoom there, in percent of the 沙盘's own scale.
-	var zoom_percent: int = 66
+## Camera coordinates and the patch seen around them, in the map's pixels.
+class CloseUp:
+	var map_id: StringName
+	var cast_zone: StringName
+	var isolate: String
+	var weather: StringName
+	var audience: Array[String]
+	var frame: String
+	var focus: Vector2
+	var height: int
+	var span: int
+	var pitch: int
+	var yaw: int
+	var crop: Rect2
+	var pan_offset_seconds: int
 
 
-## By the menu button's name (NewGameButton, ContinueButton, …).
-var choices: Dictionary[StringName, Choice] = {}
+var close_ups: Dictionary[StringName, CloseUp] = {}
+## New Game keeps the trail. The other buttons share this sequence.
+var rotation: Array[StringName] = []
+var trail_weather: StringName = &"petal"
 ## Lettering masks (white = ink) by language code; "default" for any other language.
 var logos: Dictionary[String, String] = {}
 var seals: Dictionary[String, String] = {}
@@ -30,12 +39,6 @@ var sun_percent: Array[int] = [28, 20]
 var logo_percent: Array[int] = [28, 21]
 ## The logo's width in UI pixels.
 var logo_width_px: int = 580
-## Where a new journey begins: the camera dives there as the logo burns.
-var new_game_place: StringName = &"snow.outdoor"
-
-
-func choice(button_name: StringName) -> Choice:
-	return choices.get(button_name)
 
 
 ## The mask for `language`, else the default one ("" when there is none).
@@ -68,26 +71,64 @@ static func from_record(reader: ContentRecordReader) -> TitleScreenDefinition:
 			else:
 				definition.set(key, pair)
 	definition.logo_width_px = reader.integer("logo_width_px", definition.logo_width_px)
-	definition.new_game_place = StringName(reader.text("new_game_place", definition.new_game_place))
 	definition.logos = reader.text_map("logos")
 	definition.seals = reader.text_map("seals")
 	definition.lines = reader.text_map("lines")
-	var choices: ContentRecordReader = reader.child("choices")
-	if choices != null:
-		for name: String in choices.keys():
-			var entry: ContentRecordReader = choices.child(name)
-			var choice := Choice.new()
-			choice.place = StringName(entry.text("place"))
-			choice.weather = StringName(entry.text("weather", "snow"))
-			choice.zoom_percent = entry.integer("zoom_percent", choice.zoom_percent)
-			if choice.weather not in WEATHERS:
-				entry.fail("weather", "expected one of %s" % [WEATHERS])
-			if choice.zoom_percent < 10 or choice.zoom_percent > 300:
-				entry.fail("zoom_percent", "expected 10..300")
-			entry.finish()
-			definition.choices[StringName(name)] = choice
-		choices.finish()
+	if reader.has("close_ups"):
+		var shots := reader.child("close_ups")
+		if shots != null:
+			definition._read_close_ups(shots)
+			shots.finish()
+	definition.trail_weather = StringName(reader.text("trail_weather", "petal"))
+	if definition.trail_weather not in WEATHERS:
+		reader.fail("trail_weather", "unknown weather")
+	for place: String in reader.text_list("rotation"):
+		var key := StringName(place)
+		if not definition.close_ups.has(key) or key in definition.rotation:
+			reader.fail("rotation", "expected distinct close-ups, got %s" % place)
+		else:
+			definition.rotation.append(key)
+	if definition.rotation.is_empty() or definition.rotation.size() != definition.close_ups.size():
+		reader.fail("rotation", "list each close-up once")
 	if definition.logo_width_px < 64:
 		reader.fail("logo_width_px", "must be at least 64")
 	reader.finish()
 	return definition
+
+
+func _read_close_ups(shots: ContentRecordReader) -> void:
+	for name: String in shots.keys():
+		var shot := shots.child(name)
+		if shot == null:
+			continue
+		var view := CloseUp.new()
+		view.map_id = StringName(shot.required_text("map"))
+		view.cast_zone = StringName(shot.text("cast_zone"))
+		view.isolate = shot.text("isolate")
+		view.weather = StringName(shot.text("weather", "mote"))
+		if view.weather not in WEATHERS:
+			shot.fail("weather", "unknown weather")
+		view.audience = shot.text_list("audience")
+		view.frame = shot.required_text("frame")
+		var focus := shot.integer_list("focus")
+		if focus.size() == 2:
+			view.focus = Vector2(focus[0], focus[1])
+		else:
+			shot.fail("focus", "expected map [x, y]")
+		view.height = shot.required_integer("height")
+		view.span = shot.required_integer("span")
+		view.pitch = shot.required_integer("pitch")
+		view.yaw = shot.required_integer("yaw")
+		if shot.has("crop"):
+			var crop := shot.integer_list("crop")
+			if crop.size() == 4 and crop[2] > crop[0] and crop[3] > crop[1]:
+				view.crop = Rect2(crop[0], crop[1], crop[2] - crop[0], crop[3] - crop[1])
+			else:
+				shot.fail("crop", "expected map [left, top, right, bottom]")
+		view.pan_offset_seconds = shot.integer("pan_offset_seconds")
+		if view.span <= 0 or view.pitch <= 0 or view.pitch >= 90:
+			shot.fail("", "expected a positive span and a pitch between 0 and 90")
+		if StringName(name) not in SCENES or name == "trail":
+			shot.fail("", "unknown close-up")
+		shot.finish()
+		close_ups[StringName(name)] = view

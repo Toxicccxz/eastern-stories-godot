@@ -2,9 +2,13 @@ extends RefCounted
 
 ## The title (DECISIONS「标题画面」): title_screen.json in the catalog, the ink lettering from
 ## its baked masks (one language at a time), the title shown while no journey runs and only then,
-## the menu's buttons dressed but still the shell's own, the camera flying to a choice's
-## place, and a start going ahead at once while the ink lifts off over it.
+## the menu's own buttons switching landscapes without interrupting the walk, and a start going ahead at once while the ink lifts off over it.
 const ShellTests = preload("res://tests/application/application_shell_test.gd")
+const Terrace := preload("res://presentation/title/breeze/terrace.gd")
+const Egret := preload("res://presentation/voxel/props/voxel_egret.gd")
+const Cookfire := preload("res://presentation/voxel/props/voxel_cookfire.gd")
+const Trail := preload("res://presentation/title/breeze/trail.gd")
+const Traveler := preload("res://presentation/title/breeze/traveler.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/application/application_shell.tscn")
 
 var assertions: int = 0
@@ -13,6 +17,7 @@ var failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary:
 	_test_data()
+	_test_road()
 	_test_logo_blocks()
 	await _test_wide_screens(tree)
 	await _test_shell(tree)
@@ -26,19 +31,41 @@ func _check(condition: bool, message: String) -> bool:
 	return condition
 
 
+func _test_road() -> void:
+	var trail := Trail.new()
+	var laps := 0
+	var smooth := true
+	var turned_left := false
+	var turned_right := false
+	# Cover more than three complete bends at the menu's walking pace.
+	for i: int in ceili(4.0 * Trail.LENGTH * 30.0 / Trail.SPEED):
+		var at := trail.progress
+		var centre := trail.section(0.0).x
+		var angle := trail.heading(0.0)
+		var verge := trail.section(5.0)
+		var distance := trail.distance
+		trail.advance(1.0 / 30.0, 0.0)
+		turned_left = turned_left or trail.heading(0.0) > 0.12
+		turned_right = turned_right or trail.heading(0.0) < -0.12
+		if trail.progress < at:
+			laps += 1
+			smooth = smooth and absf(centre - trail.section(0.0).x) < 0.02
+			smooth = smooth and absf(angle - trail.heading(0.0)) < 0.02
+			smooth = smooth and verge.distance_to(trail.section(5.0)) < 0.1
+			smooth = smooth and is_equal_approx(trail.distance - distance, Trail.SPEED / 30.0)
+			smooth = smooth and trail.offset(0.0) < 0.0 and trail.offset(0.0) > -0.06
+	_check(laps >= 3 and smooth, "the feet and visible road keep moving through three seams")
+	_check(turned_left and turned_right, "the traveler follows the bends in both directions")
+
+
 func _test_data() -> void:
 	var definition: TitleScreenDefinition = GameContent.catalog().title_screen()
 	if not _check(definition != null, "title_screen.json is in the catalog"):
 		return
-	var atlas: AtlasTable = GameContent.catalog().atlas()
-	for button: StringName in [&"NewGameButton", &"ContinueButton", &"LoadButton", &"RecoveryButton", &"MenuSettingsButton", &"QuitButton"]:
-		var choice: TitleScreenDefinition.Choice = definition.choice(button)
-		if not _check(choice != null, "%s has a place on the 沙盘" % button):
-			continue
-		_check(choice.place == &"" or atlas.cell(choice.place) != null, "%s flies to a place of the atlas: %s" % [button, choice.place])
-		_check(choice.weather in TitleScreenDefinition.WEATHERS, "%s drifts a known weather" % button)
-	_check(definition.choice(&"ContinueButton").place == &"", "继续 flies to the save's own place")
-	_check(atlas.cell(definition.new_game_place) != null, "a new journey's place is on the 沙盘")
+	_check(definition.rotation == [&"maples", &"pavilion", &"inn", &"market", &"skiff", &"egret", &"harbor", &"camp", &"hearth"], "the nine close-ups in order, apart from New Game")
+	_check(definition.trail_weather in TitleScreenDefinition.WEATHERS, "a known weather for the trail")
+	for place: StringName in definition.rotation:
+		_check(definition.close_ups[place].weather in TitleScreenDefinition.WEATHERS, "%s drifts a known weather" % place)
 	for language: String in ["zh_CN", "zh_Hant", "en", "ko", "ja", "ru", "pt_BR", "es", "fr"]:
 		_check(ResourceLoader.exists(definition.logo_for(language)), "a logo mask for %s" % language)
 	_check(definition.logo_for("ko") != definition.logo_for("en") and definition.logo_for("ja") != definition.logo_for("en") and definition.logo_for("ru") != definition.logo_for("en") and definition.logo_for("pt_BR") != definition.logo_for("en") and definition.logo_for("es") != definition.logo_for("en") and definition.own_title("ko") and definition.own_title("ja") and definition.own_title("ru") and definition.own_title("pt_BR") and definition.own_title("es") and definition.own_title("zh_CN") and definition.own_title("zh_Hant") and not definition.own_title("en") and not definition.own_title("fr"), "Chinese, Korean, Japanese, Russian, Portuguese and Spanish lead with titles of their own; English and the rest with the English one")
@@ -48,9 +75,68 @@ func _test_data() -> void:
 		_check(definition.line_for(language) == "东方故事", "%s leads with the English title, the Chinese under it" % language)
 	_check(ResourceLoader.exists(definition.seal_for("zh_CN")) and definition.seal_for("en") == "", "侠 on the Chinese seal; no Chinese on another language's")
 	var errors: Array[String] = []
-	var reader := ContentRecordReader.new({"choices": {"NewGameButton": {"weather": "rain", "zoom_percent": 5}}, "logo_width_px": 10}, "test", errors)
-	TitleScreenDefinition.from_record(reader)
-	_check(errors.size() == 3, "an unknown weather, a zoom out of range and a tiny logo are refused: %s" % [errors])
+	var shot := {"map": "waterfog.mountain", "frame": "dusk", "focus": [8, 8], "height": 20, "span": 150, "yaw": 0, "pitch": 15}
+	var record := {"close_ups": {"pavilion": shot}, "rotation": ["pavilion"]}
+	for order: Array in [[], ["pavilion", "pavilion"], ["pavilion", "atlas"], ["trail"]]:
+		record["rotation"] = order
+		TitleScreenDefinition.from_record(ContentRecordReader.new(record, "test", errors))
+		_check(not errors.is_empty() and "rotation" in errors[0], "invalid scenery order rejected: %s" % [order])
+		errors.clear()
+	record["rotation"] = ["pavilion"]
+	record["logo_width_px"] = 10
+	record["trail_weather"] = "rain"
+	shot["weather"] = "storm"
+	shot["crop"] = [0, 32, 64, 16]
+	TitleScreenDefinition.from_record(ContentRecordReader.new(record, "test", errors))
+	_check(errors.size() == 4, "unknown weather on either view, inverted bounds and a tiny logo are refused: %s" % [errors])
+
+
+func _test_gait(walker: Traveler) -> void:
+	# Measure the mesh pivots in the traveler's frame, not the pose inputs.
+	# The sole rolls from heel to toe, with both feet down at the exchange.
+	var planted := true
+	var both_down := false
+	var lifted: Array[bool] = [false, false]
+	var heel_start := Vector3.ZERO
+	for frame: int in 100:
+		var distance := frame * (2.0 * Traveler.STEP / 100.0)
+		walker.pose(distance / Trail.SPEED, 0.5, distance)
+		var contacts := 0
+		for i: int in 2:
+			var boot := walker.global_transform.affine_inverse() * walker._boots[i].global_transform
+			var heel := boot * Vector3(0, -Traveler.SOLE, Traveler.HEEL)
+			var toe := boot * Vector3(0, -Traveler.SOLE, Traveler.TOE)
+			var bottom := minf(heel.y, toe.y)
+			planted = planted and bottom >= -0.001
+			if bottom < 0.001:
+				contacts += 1
+			elif bottom > 0.025:
+				lifted[i] = true
+			if i == 0 and frame == 0:
+				heel_start = heel
+			if i == 0 and frame == 15:
+				_check(heel.distance_to(heel_start + Vector3.BACK * distance) < 0.001, "the planted heel travels with the paving despite the weight shift")
+		planted = planted and contacts > 0
+		both_down = both_down or contacts == 2
+	_check(planted and both_down and lifted[0] and lifted[1], "both feet take a turn, share the load and clear the ground without sinking")
+	var time := 11.5 if walker._heroine else 5.0
+	var touch := Vector3.ZERO
+	var last := Vector3.ZERO
+	var smooth := true
+	for i: int in 21:
+		var at := time + i / 60.0
+		walker.pose(at, 0.76, at * Trail.SPEED, -0.17)
+		var hand := walker._wrists[0].global_transform * Vector3(0, -0.05, 0)
+		var local := walker._head.to_local(hand)
+		if i == 0:
+			touch = local
+		else:
+			smooth = smooth and local.distance_to(last) < 0.01
+		last = local
+	if walker._heroine:
+		_check(smooth and last.x < -0.15 and last.z > touch.z + 0.045, "the hand brushes back beside the ear")
+	else:
+		_check(smooth and last.distance_to(Vector3(-0.377, 0.24, -0.055)) < 0.035 and last.distance_to(touch) < 0.025, "the hand follows the brim through a step")
 
 
 ## The lettering: a large antialiased mask (ink in red, the ink blurred wide in green) inked by
@@ -147,7 +233,7 @@ func _test_wide_screens(tree: SceneTree) -> void:
 	line_bottoms[Vector2(1920, 1080)] = _letters_bottom(line)
 	for screen: Vector2 in [Vector2(2400, 1080), Vector2(2560, 1080), Vector2(3840, 1080)]:
 		logo.place_for(screen)
-		_check(letters.get_rect().is_equal_approx(sixteen_nine[0]) and line.get_rect().is_equal_approx(sixteen_nine[1]), "%s keeps the 16:9 title at the left, the rest for the 沙盘: %s" % [screen, letters.get_rect()])
+		_check(letters.get_rect().is_equal_approx(sixteen_nine[0]) and line.get_rect().is_equal_approx(sixteen_nine[1]), "%s keeps the 16:9 title at the left, the rest for the landscape: %s" % [screen, letters.get_rect()])
 		line_bottoms[screen] = _letters_bottom(line)
 	logo.free()
 	var shell: ApplicationShellController = SHELL_SCENE.instantiate()
@@ -188,6 +274,23 @@ func _test_wide_screens(tree: SceneTree) -> void:
 			var ink := button.get_node("Letters") as Label
 			_check(button.get_global_rect().grow(0.5).encloses(ink.get_global_rect()), "%s: %s fits the target" % [locale, button.name])
 	_check(is_equal_approx(original, face.size.x), "switching back restores the original ink width")
+	# At the same instant, the top and bottom of each vista should be
+	# identical on 16:9 and 32:9 after the viewport crop.
+	var road := title.terrace
+	for place: StringName in title.definition.rotation:
+		road.size = Vector2(1280, 720)
+		road.cut_to(place, false)
+		var half_height := road._camera.size * 0.5
+		road.size = Vector2(960, 720)
+		road.cut_to(place, false)
+		var narrow: Vector2 = road._passage.get_shader_parameter("crop")
+		_check(narrow.x == 0.75 and road._camera.size * 0.5 * narrow.x > half_height, "%s leaves room for the edges of the shot on 4:3" % place)
+		road.size = Vector2(2560, 720)
+		road.cut_to(place, false)
+		var crop: Vector2 = road._passage.get_shader_parameter("crop")
+		var middle: float = road._passage.get_shader_parameter("anchor_y")
+		var wide_height := road._camera.size * 0.5 * crop.y
+		_check(crop.y == 0.5 and middle == 0.5 and is_equal_approx(half_height, wide_height), "%s keeps its vertical composition on an ultrawide screen" % place)
 	presenter.set_capability(GodotSafeAreaCapability.new())
 	shell.queue_free()
 	await tree.process_frame
@@ -208,37 +311,139 @@ func _test_shell(tree: SceneTree) -> void:
 		shell.queue_free()
 		return
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.MAIN_MENU and title.visible, "the title shows behind the main menu")
+	_check(shell.ambience.playing_layers().size() == 2, "wind and birds are in place before the menu can reflow")
 	_check(title.layer < shell.shell_canvas.layer, "under the shell's dialogs")
 	_check(title.menu_fx.buttons().has(shell.new_game_button) and shell.new_game_button.theme_type_variation == &"TitleMenuItem", "the menu's own buttons, dressed")
 	_check(shell.new_game_button.get_node_or_null("Letters") != null and shell.new_game_button.get_node_or_null("Swash") != null, "with pixel letters and a stroke")
 	var quit_button: Button = shell.get_node("%QuitButton") as Button
 	_check(quit_button != null, "退出游戏 is on the menu")
-	# The first choice's place name waits for the clouds to part (it once rose over them alone),
-	# with a dark title on the unfurled sheet.
+	# No map or marker behind the scenery, even briefly when the choice changes.
+	var signpost := title.terrace._posts[0]
+	var first := signpost.position
+	var start := title.terrace.trail.distance
 	await tree.create_timer(1.6).timeout
-	_check(title.menu_fx.menu_alpha < 0.01 and title.caption.modulate.a < 0.01, "the place's name waits while the clouds part: name %.2f, menu %.2f" % [title.caption.modulate.a, title.menu_fx.menu_alpha])
+	_check(title.menu_fx.menu_alpha < 0.01, "the menu waits while the clouds part")
 	await tree.create_timer(TitleScreen.MENU_UP_SECONDS - 1.6 + 0.9).timeout
-	_check(title.caption.modulate.a > 0.9 and not title.caption.text.is_empty(), "and rises with the menu: %.2f" % title.caption.modulate.a)
+	_check(title.terrace.visible and not title.has_node("Root/TitleSand"), "the title opens on the path without the atlas")
+	_check(title.terrace._hero.visible and not title.terrace._heroine.visible, "New Game follows the traveler in the hat")
+	var walked := title.terrace.trail.distance - start
+	_check(title.terrace.departure == 0.0 and walked >= (TitleScreen.MENU_UP_SECONDS + 0.85) * Trail.SPEED, "the traveler advances with no menu input")
+	_check(signpost.visible and signpost.position.z > first.z + 0.7 * walked, "the first landmark approaches before any choice")
+	_check(shell.ambience.title_scene == &"trail" and title.terrace.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the path has wind and never intercepts menu input")
 	_check(title.paper.visible and is_zero_approx(title.logo.lit), "the menu keeps black ink on paper")
 	_check(shell.new_game_button.get_node("Seal").modulate.a > 0.9, "the first option is stamped")
+	var road := title.terrace
+	_test_gait(road._hero)
+	_test_gait(road._heroine)
+	_check(not road._camera.is_physics_interpolated() and not road._hero.is_physics_interpolated(), "camera and feet stay on the same render frame after world play")
+	var children := road._view.get_child_count()
+	var focus := tree.root.gui_get_focus_owner()
+	var disabled: Array[Button] = [shell.continue_button, shell.load_button, shell.recovery_button]
+	for i: int in disabled.size():
+		var button := disabled[i]
+		button.mouse_entered.emit()
+		button.mouse_entered.emit()
+		var place := title.definition.rotation[i]
+		var detail := road._close_ups[place]
+		_check(detail.visible and detail.can_process() and shell.ambience.title_scene == place, "%s can be previewed without a save" % place)
+		_check(button.disabled and tree.root.gui_get_focus_owner() == focus and not road._hero.visible and not road._heroine.visible, "%s has no traveler and the command stays disabled" % place)
+		if button == shell.load_button:
+			var air := detail.geometry.ambience
+			_check(place == &"pavilion" and detail.shot.map_id == &"waterfog.mountain" and detail.shot.frame == "dusk", "Load looks out from the mountainside at dusk")
+			var roofs := detail.geometry.cutaway_roofs
+			_check(roofs.size() == 1 and roofs[0]["node"].is_visible_in_tree(), "the cropped view keeps the pavilion roof")
+			if _check(not air._birds.is_empty() and not air._veils.is_empty(), "birds above the cloud sea"):
+				var bird: Node3D = air._birds[0]["node"]
+				var start_position := bird.position
+				var drift := air._travel
+				await tree.create_timer(0.25).timeout
+				_check(not bird.position.is_equal_approx(start_position) and not air._travel.is_equal_approx(drift), "birds and clouds move while Load is selected")
+		button.mouse_exited.emit()
+		await tree.create_timer(0.13).timeout
+		_check(not detail.can_process() and road._day.visible and shell.ambience.title_scene == &"trail", "%s sleeps once the pointer leaves" % place)
+	var distance := road.trail.distance
 	# A quick pass over one choice onto the next leaves one stroke (two once stayed out).
 	shell.menu_settings_button.grab_focus()
-	await tree.process_frame
+	var market := road._close_ups[&"market"]
+	_check(market.visible and not road._day.visible, "the night market appears on focus, with no tween")
+	_check(not road._heroine.visible and not road._hero.visible and road.trail.distance == distance, "neither protagonist stands in front of the troupe")
+	_check(market.fair.visible and market.fair.act.balls.size() == 3, "the real three-ball act plays on the menu")
+	_check(market._spectators.size() == 4, "four anonymous passersby watch the fair")
+	for person: Terrace.CloseUp.Person in market._spectators:
+		_check(person.get_parent() == market.fair.act and not person.look.is_empty(), "a spectator wears a local passerby's clothes")
+	var beat := market.fair.act.beat
+	var eye := road._camera.position
+	await tree.create_timer(0.4).timeout
+	_check(market.visible and market.fair.act.beat > beat and eye.distance_to(road._camera.position) > 0.015, "the juggler and camera keep moving")
 	quit_button.grab_focus()
-	await tree.create_timer(0.6).timeout
-	_check(title.menu_fx.stroke_reveal(shell.menu_settings_button) < 0.01 and title.menu_fx.stroke_reveal(quit_button) > 0.99, "a quick pass over 设置 onto 退出游戏 leaves one stroke: %.2f, %.2f" % [title.menu_fx.stroke_reveal(shell.menu_settings_button), title.menu_fx.stroke_reveal(quit_button)])
+	var lake := road._close_ups[&"skiff"]
+	var mist := lake.geometry.ambience
+	_check(lake.visible and not road._day.visible and not market.visible and not road._hero.visible and not road._heroine.visible, "only the lake replaces the market")
+	_check(lake.shot.map_id == &"village.midlake" and lake.shot.frame == "night" and not mist._veils.is_empty(), "night mist over 玉螺湖")
+	_check(lake._reflection != null and lake._reflection.is_visible_in_tree(), "the stern light reaches the lake")
+	if _check(mist._floating.size() == 1 and mist._blinks.is_empty(), "a single boat, without the dive flashes"):
+		var boat: Node3D = mist._floating[0]["node"]
+		var pose := boat.transform
+		await tree.create_timer(0.6).timeout
+		_check(not boat.transform.is_equal_approx(pose), "the fishing boat rocks with the water")
+	_check(road.visible and shell.ambience.title_scene == &"skiff" and road.trail.distance > distance + 0.96 * Trail.SPEED, "a single stride carries across the cuts")
+	_check(title.menu_fx.stroke_reveal(shell.menu_settings_button) < 0.01 and title.menu_fx.stroke_reveal(quit_button) > 0.99, "only Quit remains stamped")
 	shell.menu_settings_button.grab_focus()
-	await tree.process_frame
-	var settings: TitleScreenDefinition.Choice = title.definition.choice(&"MenuSettingsButton")
-	await tree.create_timer(2.0).timeout
-	_check(title.sand.centre.distance_to(title.sand.place_of(settings.place)) < 1.0, "choosing 设置 flies the camera to its place")
-	_check(title.caption.text == TitleSand.place_name(settings.place) and not title.caption.text.is_empty(), "and names it: %s" % title.caption.text)
+	var marsh := road._close_ups[&"egret"]
+	_check(marsh.visible and not lake.can_process() and shell.ambience.title_scene == &"egret", "reversing direction follows the lake with the marsh")
+	var wader := marsh.find_child("Egret", true, false) as Egret
+	if _check(wader != null and marsh.shot.frame == "dusk", "the wading bird at dusk"):
+		var head := wader._head.global_position
+		await tree.create_timer(0.5).timeout
+		_check(not wader.flying and not head.is_equal_approx(wader._head.global_position), "the bird hunts undisturbed by the camera")
+	quit_button.grab_focus()
+	var dock := road._close_ups[&"harbor"]
+	_check(dock.visible and not marsh.can_process() and shell.ambience.title_scene == &"harbor", "dawn at the harbor follows the marsh")
+	var boats := dock.geometry.ambience._floating
+	if _check(boats.size() >= 2 and dock.shot.frame == "dawn", "the two moored ships"):
+		var first_ship: Node3D = boats[0]["node"]
+		var second_ship: Node3D = boats[1]["node"]
+		var separation := first_ship.position - second_ship.position
+		await tree.create_timer(0.45).timeout
+		_check(not separation.is_equal_approx(first_ship.position - second_ship.position), "the two ships ride the swell independently")
+	shell.menu_settings_button.grab_focus()
+	var camp := road._close_ups[&"camp"]
+	_check(camp.visible and not dock.can_process() and shell.ambience.title_scene == &"camp", "the camp follows the harbor")
+	_check(camp.shot.map_id == &"guanbei.yurt_camp" and camp.shot.frame == "night" and not road._hero.visible and not road._heroine.visible, "night by the yurts without a traveler")
+	var fire := camp.geometry.ambience
+	if _check(not fire._flames.is_empty() and not fire._puffs.is_empty(), "the campfire has flame and smoke"):
+		var flame := fire._flames[0]
+		var height := flame.scale.y
+		await tree.create_timer(0.25).timeout
+		_check(not is_equal_approx(height, flame.scale.y), "the flame flickers while the menu rests")
 	_check(shell.request_settings_from_main_menu() and title.visible, "设置 opens over the title")
+	distance = road.trail.distance
+	await tree.create_timer(0.4).timeout
+	_check(road.trail.distance > distance + 0.38 * Trail.SPEED and camp.visible and not road._heroine.visible, "Settings keeps its moving background")
 	shell.cancel_settings()
 	await tree.process_frame
+	_check(camp.visible, "restoring focus after Settings keeps the same view")
+	quit_button.grab_focus()
+	var hearth := road._close_ups[&"hearth"]
+	_check(hearth.visible and not camp.can_process() and shell.ambience.title_scene == &"hearth", "the inn's hearth follows the camp")
+	_check(hearth.shot.map_id == &"guanbei.inn" and hearth.shot.frame == "night" and not road._hero.visible and not road._heroine.visible, "a quiet night at 塞外酒肆 without a traveler")
+	var cookfire := hearth.geometry.find_child("Cookfire", true, false) as Cookfire
+	if _check(cookfire != null and cookfire.is_visible_in_tree(), "the suspended pot is visible"):
+		var fire_frame := cookfire._last
+		await tree.create_timer(0.25).timeout
+		_check(cookfire._last > fire_frame, "the fire and broth keep moving while the menu rests")
+	shell.menu_settings_button.grab_focus()
+	_check(road._close_ups[&"maples"].visible and not hearth.can_process(), "the sequence wraps after the hearth")
+	shell.new_game_button.grab_focus()
+	_check(road._day.visible and shell.ambience.title_scene == &"trail", "New Game always returns to the meadow")
+	quit_button.grab_focus()
+	_check(road._close_ups[&"pavilion"].visible, "New Game neither advances nor resets the sequence")
+	shell.new_game_button.grab_focus()
+	await tree.create_timer(0.4).timeout
+	_check(road._hero.visible and not road._heroine.visible and road._day.visible and road._view.get_child_count() == children, "returning to New Game restores the hillside without rebuilding")
 	_check(shell.request_new_game_from_menu() and title.visible, "新游戏's setup too")
 	var setup: NewGameSetup = shell.new_game_setup_panel
-	_check(not title.paper.visible and not title.logo.visible and not title.caption.visible and not title.sand.marker.visible, "the title leaves only the landscape behind the moon")
+	_check(not title.paper.visible and not title.logo.visible, "the title leaves only the landscape behind the moon")
 	_check(setup._pair.visible and not setup._male.visible and not setup._female.visible, "two portraits before an explicit choice")
 	var field: LineEdit = shell.player_name_edit
 	var paper := field.get_theme_stylebox("focus") as StyleBoxFlat
@@ -260,7 +465,11 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.create_timer(0.1).timeout
 	_check(setup._signature.text == shell.player_name_edit.text and not setup._note.visible, "all 24 characters fit after correction")
 	_check(setup._count.get_theme_color("font_color") != UiPalette.INK_WORSE, "correcting the name clears the count warning")
-	_check(shell.cancel_new_game_setup() and title.paper.visible and title.logo.visible and title.caption.visible and title.sand.marker.visible, "cancel restores the title")
+	_check(shell.cancel_new_game_setup() and title.paper.visible and title.logo.visible, "cancel restores the title")
+	await tree.create_timer(0.9).timeout
+	_check(title.terrace.visible and shell.ambience.title_scene == &"trail", "the path continues when setup closes")
+	_check(title.terrace.trail.distance > distance and title.terrace._posts[0] == signpost, "staying on the same track reuses its landmarks")
+	_check(not title.sky.visible and not title.sky.front().visible, "the sky overlay rests once the path is clear")
 	_check(shell.request_new_game_from_menu(), "open again while the seal was arriving")
 	await tree.create_timer(0.65).timeout
 	_check(setup._pair.visible and setup._pair.position == Vector2.ZERO and setup._pair.modulate.a == 1.0 and not setup._stroke.visible and not setup._seal.visible, "reopening restores both faces without the previous name or seal")
@@ -274,6 +483,7 @@ func _test_shell(tree: SceneTree) -> void:
 	shell.select_new_game_gender(CharacterState.GENDER_FEMALE)
 	_check(shell.submit_new_game_setup(), "a journey starts at once")
 	await tree.process_frame
+	_check(road._heroine.visible and not road._hero.visible, "the departing traveler matches the selected character")
 	_check(title.entering() and title.layer > shell.shell_canvas.layer, "the ink lifts off over the busy note")
 	var started: bool = false
 	for i: int in 2000:
@@ -282,11 +492,16 @@ func _test_shell(tree: SceneTree) -> void:
 			started = true
 			break
 	_check(started, "the world comes up under the title")
+	_check(title.terrace.departure > 0.0 and shell.ambience.title_scene == &"", "the traveler walks as the world opens and the title ambience passes to the world")
 	for i: int in 600:
 		await tree.process_frame
 		if not title.visible:
 			break
 	_check(not title.visible and not title.entering(), "then the title is gone")
+	_check(not title.terrace.visible and not title.sky.visible, "none of the scenic passes remain on screen in play")
+	distance = road.trail.distance
+	await tree.process_frame
+	_check(road.trail.distance == distance, "the title stops moving once hidden")
 	shell.queue_free()
 	await tree.process_frame
 

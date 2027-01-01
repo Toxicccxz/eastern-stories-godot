@@ -155,7 +155,11 @@ func setting_for(place: Dictionary, category: String) -> String:
 func mix(context: AmbienceContext, category: String) -> AmbienceMix:
 	var out := AmbienceMix.new()
 	out.fade_seconds = fade_seconds
-	if context.screen != MusicContext.Screen.WORLD or context.epilogue:
+	if context.epilogue:
+		return out
+	if context.screen != MusicContext.Screen.WORLD:
+		if context.screen == MusicContext.Screen.TITLE and context.title_scene != &"":
+			_title(out, context.title_scene)
 		return out
 	var place: Dictionary = place_for(context.region_id, context.map_id)
 	var night: bool = _night_frames.has(context.frame)
@@ -190,6 +194,37 @@ func mix(context: AmbienceContext, category: String) -> AmbienceMix:
 	if context.paused:
 		out.shift(_menu_db)
 	return out
+
+
+## Borrow the world's loops beneath the theme, without incidental calls or bells.
+func _title(out: AmbienceMix, scene: StringName) -> void:
+	out.fade_seconds = 1.25
+	match scene:
+		&"trail":
+			var hills: Dictionary = _settings.get(setting_for({}, "open"), {})
+			_add_layers(out, hills.get("day", []), -10.0, false, "day")
+		&"market":
+			_add_layers(out, _settings.get("market", {}).get("night", []), -12.0, false, "night")
+			_add(out, {"sound": "town_crowd"}, -16.0, false)
+		&"skiff":
+			_add(out, _water.get("kinds", {}).get("lake", {}), -6.0, false)
+			_add(out, {"sound": "night_still"}, -22.0, false)
+		&"egret":
+			_add_layers(out, _settings.get("village", {}).get("day", []), -12.0, false, "day")
+		&"harbor":
+			_add_layers(out, _settings.get("harbor", {}).get("day", []), -12.0, false, "day")
+			_add(out, _water.get("kinds", {}).get("river", {}), -12.0, false)
+		&"camp":
+			_add_layers(out, _settings.get("steppe", {}).get("night", []), -12.0, false, "night")
+		&"hearth":
+			_add_layers(out, _rooms.get("kitchen", {}).get("layers", []), -12.0, false, "night")
+		&"maples":
+			_add(out, {"sound": "leaves"}, -18.0, false)
+			_add(out, {"sound": "wind_forest"}, -22.0, false)
+		&"pavilion":
+			_add(out, {"sound": "wind_forest"}, -15.0, false)
+		&"inn":
+			_add_layers(out, _rooms.get("inn_hall", {}).get("layers", []), -12.0, false, "day")
 
 
 func _add_layers(out: AmbienceMix, layers: Variant, db: float, muffled: bool, frame_key: String) -> void:

@@ -3,7 +3,6 @@
 		"sun_percent": [81, 7],
 		"logo_percent": [21, 17],
 		"logo_width_px": 391,
-		"new_game_place": "snow.outdoor",
 		"logos": {
 			"zh_CN": "res://assets/textures/title/logo_zh_CN.png",
 			"zh_Hant": "res://assets/textures/title/logo_zh_CN.png",
@@ -29,13 +28,39 @@
 			"es": "res://assets/textures/title/seal_zh_CN.png",
 			"es_ES": "res://assets/textures/title/seal_zh_CN.png"
 		},
-		"choices": {
-			"NewGameButton": {"place": "snow.outdoor", "weather": "snow", "zoom_percent": 66},
-			"ContinueButton": {"place": "", "weather": "petal", "zoom_percent": 70},
-			"LoadButton": {"place": "waterfog.mountain", "weather": "mote", "zoom_percent": 62},
-			"RecoveryButton": {"place": "choyin.town", "weather": "mote", "zoom_percent": 64},
-			"MenuSettingsButton": {"place": "oldpine.outdoor", "weather": "needle", "zoom_percent": 72},
-			"QuitButton": {"place": "canyon.pass", "weather": "dust", "zoom_percent": 60}
+		"trail_weather": "petal",
+		"rotation": ["maples", "pavilion", "inn", "market", "skiff", "egret", "harbor", "camp", "hearth"],
+		"close_ups": {
+			"market": {
+				"map": "city.main", "cast_zone": "city.bridge", "frame": "night",
+				"focus": [1248, 3588], "height": 39, "span": 272, "yaw": 40, "pitch": 33, "crop": [700, 3040, 1796, 4136],
+				"audience": ["woman", "man", "student", "client"]
+			},
+			"maples": {"map": "waterfog.terrace", "frame": "dusk", "weather": "needle", "focus": [449, 289], "height": 81, "span": 235, "yaw": 31, "pitch": 17, "crop": [181, 21, 717, 557]},
+			"pavilion": {
+				"map": "waterfog.mountain", "frame": "dusk",
+				"focus": [1303, 1066], "height": 82, "span": 375, "yaw": -46, "pitch": 16,
+				"crop": [793, 704, 1813, 1576], "pan_offset_seconds": -2
+			},
+			"inn": {"map": "snow.inn", "weather": "dust", "cast_zone": "snow.inn.main_floor", "frame": "day", "focus": [-241, -102], "height": 52, "span": 169, "yaw": 24, "pitch": 15},
+			"skiff": {"map": "village.midlake", "frame": "night", "focus": [104, 57], "height": 44, "span": 402, "yaw": -33, "pitch": 24, "isolate": "skiff"},
+			"egret": {
+				"map": "choyin.east", "frame": "dusk",
+				"focus": [1032, 295], "height": 25, "span": 190, "yaw": 18, "pitch": 12,
+				"crop": [577, -160, 1487, 750], "pan_offset_seconds": -3
+			},
+			"harbor": {
+				"map": "fanfang.port", "frame": "dawn",
+				"focus": [518, 957], "height": 62, "span": 334, "yaw": -18, "pitch": 15, "pan_offset_seconds": -3
+			},
+			"camp": {
+				"map": "guanbei.yurt_camp", "frame": "night",
+				"focus": [557, 513], "height": 40, "span": 271, "yaw": -18, "pitch": 14, "pan_offset_seconds": -4
+			},
+			"hearth": {
+				"map": "guanbei.inn", "frame": "night", "weather": "dust",
+				"focus": [-38, 159], "height": 39, "span": 131, "yaw": 22, "pitch": 20, "pan_offset_seconds": -3
+			}
 		}
 	}
 }
