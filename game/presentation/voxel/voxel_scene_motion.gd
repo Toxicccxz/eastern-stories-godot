@@ -38,6 +38,9 @@ var surface := preload("res://presentation/voxel/voxel_scene_surface.gd").new()
 var unmask := preload("res://presentation/voxel/voxel_scene_unmask.gd").new()
 var names := preload("res://presentation/voxel/voxel_scene_list.gd").new()
 var lesson := preload("res://presentation/voxel/voxel_scene_lesson.gd").new()
+var firewood := preload("res://presentation/voxel/voxel_scene_firewood.gd").new()
+var wineskin := preload("res://presentation/voxel/voxel_scene_wineskin.gd").new()
+var sutra := preload("res://presentation/voxel/voxel_scene_sutra.gd").new()
 var surrender := preload("res://presentation/voxel/voxel_scene_surrender.gd").new()
 var procession := preload("res://presentation/voxel/voxel_scene_procession.gd").new()
 
@@ -70,6 +73,12 @@ func _init() -> void:
 	add_child(names)
 	lesson.pose = _pose
 	add_child(lesson)
+	firewood.pose = _pose
+	add_child(firewood)
+	wineskin.pose = _pose
+	add_child(wineskin)
+	sutra.pose = _pose
+	add_child(sutra)
 	surrender.pose = _pose
 	add_child(surrender)
 	procession.pose = _pose
@@ -100,6 +109,9 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	unmask.sync(view, stage, live)
 	names.sync(view, stage, live)
 	lesson.sync(view, stage, live)
+	firewood.sync(view, stage, live)
+	wineskin.sync(view, stage, live)
+	sutra.sync(view, stage, live)
 	surrender.sync(view, stage, live)
 	procession.sync(view, stage, live)
 	if drops.focus.is_finite():
@@ -153,6 +165,18 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 		focus = lesson.focus
 		size = lesson.size
 		impact = lesson.impact
+	elif firewood.focus.is_finite():
+		focus = firewood.focus
+		size = firewood.size
+		impact = firewood.impact
+	elif wineskin.focus.is_finite():
+		focus = wineskin.focus
+		size = wineskin.size
+		impact = wineskin.impact
+	elif sutra.focus.is_finite():
+		focus = sutra.focus
+		size = sutra.size
+		impact = sutra.impact
 	elif surrender.focus.is_finite():
 		focus = surrender.focus
 		size = surrender.size
@@ -241,6 +265,9 @@ func _pose(id: StringName, at: Vector3, face: Vector3, pose: Pose, weapon: Strin
 		_weapons[id] = weapon
 	_seen[id] = true
 	actor.position = at
+	# A seated idle would otherwise reset the legs and wrists on the same
+	# frame. The view sets at_ease from the resident again before each sync.
+	person.at_ease = false
 	person.walking = false
 	if not face.is_zero_approx():
 		person.rotation.y = atan2(face.x, face.z)

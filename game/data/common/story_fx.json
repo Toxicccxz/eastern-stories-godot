@@ -17,6 +17,7 @@
 			"zoom": [0.5, 0.5, 2.4]
 		},
 		"impaler_pulled": {
+			"interim": {"kind": "seal_altar", "fracture": "exposed"},
 			"_comment": "第八章 拔穿灵: the sword comes out of the seal — the ice's light breaks, and something opens its eyes.",
 			"map": "village.seal_chamber", "present": {"any": [{"mark": "拔了穿灵"}, {"mark": "终章拔了穿灵"}]}, "at": [0, 0],
 			"layers": [

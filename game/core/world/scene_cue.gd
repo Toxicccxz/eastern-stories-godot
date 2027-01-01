@@ -44,6 +44,10 @@ extends RefCounted
 ##   name_list {as}: reveal the name only as it is read out.
 ## - guide_wrist / rest_shield / watch_lesson {toward}: lower a pupil's blade,
 ##   put a shield down to copy the stroke, watch from a distance.
+## - drop_bundle / whittle / lift_arm {toward}: put down a load, or try the injured arm.
+## - survey_lane / lift_wineskin {toward}: look around, unfasten a flask and offer it.
+## - offer_leaf {toward, item} / hush_chant / lower_beads {toward}: lay down a leaf,
+##   look up together, let the last bead fall still.
 ## - conceal: out of sight until the next action. carry {item}: lift it in both hands.
 ##   snatch {from, item}: plunge down and wrest it away. vault {to, item}: spring away,
 ##   shedding a different thing the act has dropped. chase {by}: rush out on the call to go.
@@ -121,7 +125,7 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"file_out": {"place": "toward", "needs": true},
 	&"welcome": {"place": "toward", "needs": true},
 	&"dragon_sweep": {"prop": true},
-	&"ward_flame": {"place": "toward", "needs": true, "item": true},
+	&"ward_flame": {"place": "toward", "needs": true, "item": true, "as": true},
 	&"burn_mantle": {},
 	&"surface": {"place": "toward", "needs": true, "person": true},
 	&"hold_sword": {"place": "toward", "needs": true, "person": true, "as": true},
@@ -134,6 +138,14 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"guide_wrist": {"place": "toward", "needs": true, "person": true},
 	&"rest_shield": {"place": "toward", "needs": true, "person": true},
 	&"watch_lesson": {"place": "toward", "needs": true, "person": true},
+	&"drop_bundle": {"place": "toward", "needs": true, "person": true},
+	&"whittle": {"place": "toward", "needs": true, "person": true},
+	&"lift_arm": {"place": "toward", "needs": true, "person": true},
+	&"survey_lane": {"place": "toward", "needs": true, "person": true},
+	&"lift_wineskin": {"place": "toward", "needs": true, "person": true},
+	&"offer_leaf": {"place": "toward", "needs": true, "person": true, "item": true},
+	&"hush_chant": {"place": "toward", "needs": true, "person": true},
+	&"lower_beads": {"place": "toward", "needs": true, "person": true},
 	&"conceal": {},
 	&"carry": {"item": true},
 	&"snatch": {"place": "from", "needs": true, "person": true, "item": true},

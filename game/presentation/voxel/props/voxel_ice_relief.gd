@@ -61,7 +61,14 @@ static func altar(s: Shapes, root: Node3D, data: Dictionary, w: float, d: float,
 	if state != "empty":
 		_face(s, root, String(data.get("head", "6c4f51")), state)
 	if state.is_empty():
-		_hilt(s, root, String(data.get("guard", "365b72")), String(data.get("hilt", "d1e8f6")))
+		# Reuse the reach and catch used by a blade drawn from the wind.
+		var sword := Node3D.new()
+		sword.name = "Takeable"
+		sword.set_meta(&"grip", Vector3(0, 1.95, 0))
+		root.add_child(sword)
+		s.box(sword, Vector3(0, 0.923, 0), Vector3(0.12, 1.13, 0.043), "a5becd:gloss")
+		s.box(sword, Vector3(0, 0.299, 0), Vector3(0.066, 0.127, 0.036), "e4f6ff")
+		_hilt(s, sword, String(data.get("guard", "365b72")), String(data.get("hilt", "d1e8f6")))
 	elif state == "exposed" and air != null:
 		air.smoke(root, Vector3(0, 1.42, 0), "211828", 5, 0.104)
 

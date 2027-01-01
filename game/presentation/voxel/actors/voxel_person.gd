@@ -262,6 +262,7 @@ var _seat: Node3D
 var pace: float = 0.0
 var clock: float = 0.0
 var torso: Node3D
+var hip_gourd: Node3D
 var arms: Array[Node3D] = []
 var legs: Array[Node3D] = []
 var eyes: Node3D
@@ -840,8 +841,10 @@ func _draw_prop(prop: String) -> void:
 			_held(hand, grip + Vector3(0, 0.3, 0.02), Vector3(0.04, 0.7, 0.04), wood)
 			_held(hand, grip + Vector3(0, 0.7, 0.02), Vector3(0.12, 0.2, 0.12), _hex("prop_color", "b8a070"))
 		"gourd":
-			_box(torso, Vector3(-0.32, 0.6, 0.04), Vector3(0.12, 0.14, 0.12), _hex("prop_color", "c89a4a"))
-			_box(torso, Vector3(-0.32, 0.72, 0.04), Vector3(0.08, 0.09, 0.08), _hex("prop_color", "c89a4a"))
+			hip_gourd = Node3D.new()
+			torso.add_child(hip_gourd)
+			_box(hip_gourd, Vector3(-0.32, 0.6, 0.04), Vector3(0.12, 0.14, 0.12), _hex("prop_color", "c89a4a"))
+			_box(hip_gourd, Vector3(-0.32, 0.72, 0.04), Vector3(0.08, 0.09, 0.08), _hex("prop_color", "c89a4a"))
 		"book":
 			if look.get("turn_pages", false):
 				_open_ledger(hand, grip)

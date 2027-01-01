@@ -120,7 +120,10 @@ func _block(view: WorldVoxelView, actor: Node3D, person: Person, burn: float) ->
 	var face := across * 0.8 + front * 0.6
 	var t := minf(_run.elapsed, _run.seconds)
 	var step := smoothstep(0.02, OPEN, t)
-	var spread := smoothstep(0.32, OPEN + 0.26, t)
+	# The first blast is a parry. Lower the intact hem before combat,
+	# keeping the bearer in front. The last blast keeps it up for ignition.
+	var lower := smoothstep(HIT + 0.83, _run.seconds, t) if _run.action.look == &"parry" else 0.0
+	var spread := smoothstep(0.32, OPEN + 0.26, t) - lower
 	var push := smoothstep(HIT, HIT + 0.29, t)
 	var recoil := push - smoothstep(HIT + 0.34, HIT + 1.16, t)
 	var release := smoothstep(ASH, ASH + 0.99, burn)
@@ -139,7 +142,7 @@ func _block(view: WorldVoxelView, actor: Node3D, person: Person, burn: float) ->
 	body.lean = 0.24 * stride + 0.12 * reach - 0.30 * recoil
 	body.head.x = 0.23 * (step - spread) + 0.15 * recoil + 0.37 * smoothstep(0.0, 1.0, burn) - 0.20 * release
 	body.turn = 0.4 * stride - 0.08 * reach
-	var lift := smoothstep(0.08, OPEN + 0.12, t) - release
+	var lift := smoothstep(0.08, OPEN + 0.12, t) - release - lower
 	body.lead = body.lead.lerp(Vector3(0.55 - 1.10 * spread, 0.43 - 0.29 * recoil, 0.69), lift)
 	body.off = body.off.lerp(Vector3(-0.59 + 1.11 * spread, 0.29 - 0.23 * recoil, 0.75), lift)
 	pose.call(_run.id, foot, face, body)
@@ -158,7 +161,7 @@ func _block(view: WorldVoxelView, actor: Node3D, person: Person, burn: float) ->
 	position = get_parent_node_3d().to_local(person.limb(&"both")[1]) + face * 0.045
 	var hand := to_local(person.fist(1)) + Vector3.BACK * 0.045
 	var pressure := smoothstep(HIT, HIT + 0.14, t) - smoothstep(HIT + 0.14, HIT + 0.65, t)
-	var open := smoothstep(0.23, 0.48, t)
+	var open := smoothstep(0.23, 0.48, t) - lower
 	var clock := t + maxf(0.0, burn)
 	_folds(hand, open, spread, pressure, clock, burn)
 	_wave(transform.affine_inverse() * fire, t)

@@ -60,6 +60,10 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_props(tree, &"village.seal_altar", &"village.seal_altar.pool_arrival", [&"surface"])
 	await _check_props(tree, &"niling.yard", &"niling.yard.hall_return", [&"hold_sword", &"give_order", &"wheel_round", &"press_in"])
 	await _check_props(tree, &"cloud.god2", &"", [&"press_list", &"turn_list", &"name_list"])
+	await _check_props(tree, &"choyin.n_gate", &"choyin.n_gate.road_arrival", [&"drop_bundle"])
+	await _check_props(tree, &"choyin.n_gate", &"choyin.n_gate.road_arrival", [&"whittle", &"lift_arm"])
+	await _check_props(tree, &"choyin.n_street1", &"", [&"survey_lane", &"lift_wineskin"])
+	await _check_props(tree, &"sanyen.temple", &"sanyen.temple.road1_entry", [&"offer_leaf", &"hush_chant", &"lower_beads"])
 	await _check_props(tree, &"snow.innerhall", &"", [&"guide_wrist", &"rest_shield", &"watch_lesson"])
 	await _check_props(tree, &"canyon.road", &"canyon.road.snow_arrival", [&"bar_road", &"shove_barrow", &"spring_out"])
 	await _check_props(tree, &"canyon.camp8", &"", [&"lay_sword", &"escort_out", &"cloak_out"])
@@ -996,6 +1000,20 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 		&"cloud.god2":
 			StoryFixtures.chapter4_kept(session)
 			StoryFixtures.dongfang_coppered(session, true, true)
+		&"choyin.n_gate":
+			StoryFixtures.sanyen_treated(session, expected.has(&"drop_bundle"))
+			state.marks.erase("老葛谢过你")
+		&"choyin.n_street1":
+			state.marks["击了鼓"] = 1
+			StoryFixtures.huazi_found(session)
+			StoryFixtures.huazi_letter(session)
+			StoryFixtures.huazi_rescued(session, true)
+		&"sanyen.temple":
+			StoryFixtures.sanyen_treated(session, true)
+			for key: String in ["faction.sanyen/west", "faction.sanyen/leaf"]:
+				StoryFixtures._write(state, key)
+			for mark: String in ["龙若说了三十年前", "龙若说了玄尘", "头陀上了大殿"]:
+				state.marks[mark] = 1
 		&"snow.innerhall":
 			StoryFixtures.fonxan_book_given(session, true)
 			state.marks["大秦人留下了"] = 1
@@ -1104,6 +1122,12 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 				_check(motion.names.paper.visible and motion.names.cup.position.distance_to(motion.names.paper.position) < 0.5, "the cup holds the folded sheet after a cut")
 			&"turn_list":
 				_check(motion.names.cup.position.distance_to(motion.names.paper.position) > 1.0 and motion.names._name == null, "the sheet reaches the far side before a name is legible")
+			&"drop_bundle":
+				_check(motion.firewood.bundle != null and is_equal_approx(motion.firewood.bundle.position.y, 0.23), "one press leaves the bundle on the street")
+			&"offer_leaf":
+				_check(motion.sutra.leaf != null and motion.sutra.leaf.position.y < 1.0, "the offered leaf stays on the altar")
+			&"lift_wineskin":
+				_check(motion.wineskin.pouch != null and box.line().contains("龙头"), "the offering stays in both hands for the bow")
 			&"guide_wrist":
 				_check(is_zero_approx(motion.lesson.blade.basis.z.y), "one press leaves the pupil's blade level")
 			&"lay_sword":
@@ -1146,6 +1170,12 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 			_check(map.staging.order == null and state.marks.has("被识破"), "the order passes to the fight")
 		&"cloud.god2":
 			_check(map.staging.list_press == null and map.staging.list_turn == null and map.staging.list_name == null and motion.names.paper == null, "the table is clear")
+		&"choyin.n_gate":
+			_check(map.staging.firewood == null and motion.firewood.bundle == null and motion.firewood.sling == null and motion.firewood.stool == null and motion.firewood.knife == null, "the gate is clear on either outcome")
+		&"choyin.n_street1":
+			_check(map.staging.survey == null and map.staging.wineskin == null and motion.wineskin.pouch == null, "the flask returns to the belt")
+		&"sanyen.temple":
+			_check(map.staging.offering == null and map.staging.hush == null and map.staging.beads == null and motion.sutra.leaf == null and motion.sutra.beads == null and motion.sutra.monks.is_empty(), "the assembly disperses")
 		&"snow.innerhall":
 			_check(map.staging.lesson == null and map.staging.shield == null and map.staging.watcher == null and motion.lesson.blade == null and motion.lesson.shield == null, "the class and its weapons disperse")
 		&"canyon.road":
@@ -1200,6 +1230,37 @@ func _check_prop_motion(tree: SceneTree, map: WorldMapController, motion: VoxelS
 			_check(motion.names.paper.position.y > 0.28 and motion.names._name == null, "the sheet lifts and turns, still anonymous")
 		&"name_list":
 			_check(motion.names._name != null and motion.names._name.text == tr("瑷伦"), "the guardian's name arrives with the line")
+		&"drop_bundle":
+			_check(motion.firewood.bundle != null and motion.firewood.bundle.position.y > 1.1, "the load starts on the shoulder")
+		&"whittle":
+			_check(motion.firewood.knife != null and motion.firewood.sling != null and motion.firewood.stool != null and motion.firewood.bundle == null, "the wounded man sits to carve instead")
+		&"lift_arm":
+			map.staging.advance(1.05 - run.elapsed)
+			await _frames(tree, 2)
+			var lifted := motion.firewood.sling.position.y
+			map.staging.advance(0.40)
+			await _frames(tree, 2)
+			_check(motion.firewood.sling.position.y < lifted - 0.08, "the failed lift settles into the sling")
+		&"survey_lane":
+			_check(motion.wineskin.pouch != null and map.staging.wineskin == null, "the elder looks around before he is recognised")
+		&"lift_wineskin":
+			var belt := motion.wineskin.pouch.global_position
+			map.staging.advance(3.99 - run.elapsed)
+			await _frames(tree, 2)
+			var keeper := (view.actors[run.id] as Node3D).get_child(0) as Person
+			_check(motion.wineskin.pouch.global_position.y > belt.y + 0.2 and not keeper.hip_gourd.visible, "one wineskin, lifted off the belt")
+		&"offer_leaf":
+			_check(motion.sutra.leaf != null and motion.sutra.leaf.position.y > 1.0 and motion.sutra.monks.size() == 5, "the guest carries the leaf past the seated monks")
+		&"hush_chant":
+			map.staging.advance(0.91 - run.elapsed)
+			await _frames(tree, 2)
+			var row := motion.sutra.monks
+			_check(row.size() == 5 and row[0].shown_pose.head.x > 0.6 and row[-1].shown_pose.head.x < 0.0, "the monks look up in succession")
+		&"lower_beads":
+			var raised := motion.sutra.beads.position.y
+			map.staging.advance(1.45 - run.elapsed)
+			await _frames(tree, 2)
+			_check(motion.sutra.beads.position.y < raised - 0.2, "the beads descend after the hall falls quiet")
 		&"guide_wrist":
 			var teacher := (view.actors[run.id] as Node3D).get_child(0) as Person
 			var pupil := (view.actors[run.other_id] as Node3D).get_child(0) as Person

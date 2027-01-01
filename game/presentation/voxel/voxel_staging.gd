@@ -351,10 +351,32 @@ func _fx(view: WorldVoxelView, stage: WorldMapStaging) -> void:
 		return
 	for name: String in stage.take_fx():
 		var scenes: Dictionary = VoxelStoryFx.data().get("scenes", {})
+		# A second effect may still be holding the final stage. Show only
+		# this prop's intermediate finish, never the flame at the same spot.
+		if stage.props_wait() and scenes.get(name) is Dictionary and scenes[name].has("interim"):
+			_interim(view, scenes[name])
 		# Under a shot the scene's own push-in is left out: the shot frames it.
 		if scenes.get(name) is Dictionary and story.play_named(name, scenes[name], view if stage.shot_frame().is_empty() else null):
 			begun["fx"] = int(begun.get("fx", 0)) + 1
 			_take_prop(view, stage, scenes[name])
+
+
+func _interim(view: WorldVoxelView, scene: Dictionary) -> void:
+	if view.geometry == null:
+		return
+	var interim: Dictionary = scene["interim"]
+	var variants: Array[Node3D] = []
+	var selected: Node3D
+	for entry: Dictionary in view.geometry.staged_props:
+		var look: Dictionary = entry["look"]
+		if look.get("kind") != interim["kind"] or look.get("at") != scene["at"]:
+			continue
+		variants.append(entry["node"])
+		if look.merged(interim, true) == look:
+			selected = entry["node"]
+	if selected != null:
+		for variant: Node3D in variants:
+			variant.visible = variant == selected
 
 
 ## The old prop is hidden as the effect starts. Copy its moving part at the very angle

@@ -127,6 +127,12 @@ var list_name: Run
 var lesson: Run
 var shield: Run
 var watcher: Run
+var firewood: Run
+var survey: Run
+var wineskin: Run
+var offering: Run
+var hush: Run
+var beads: Run
 var sword: Run
 var reading: Run
 var mantle: Run
@@ -503,6 +509,12 @@ func _let_go(at_once: bool) -> void:
 	lesson = null
 	shield = null
 	watcher = null
+	firewood = null
+	survey = null
+	wineskin = null
+	offering = null
+	hush = null
+	beads = null
 	sword = null
 	reading = null
 	mantle = null
@@ -866,7 +878,8 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			run.from = body.global_position
 			run.spot = _map.player_body.global_position
 			body.face_toward(run.spot)
-		&"hold_sword", &"give_order", &"press_list", &"turn_list", &"guide_wrist", &"rest_shield", &"watch_lesson":
+		&"hold_sword", &"give_order", &"press_list", &"turn_list", &"guide_wrist", &"rest_shield", &"watch_lesson", \
+		&"drop_bundle", &"whittle", &"lift_arm", &"survey_lane", &"lift_wineskin", &"offer_leaf", &"hush_chant", &"lower_beads":
 			run.other_id = _person(action.place, bound.room)
 			if run.other_id.is_empty():
 				return null
@@ -880,6 +893,12 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 				&"guide_wrist": lesson = run
 				&"rest_shield": shield = run
 				&"watch_lesson": watcher = run
+				&"drop_bundle", &"whittle", &"lift_arm": firewood = run
+				&"survey_lane": survey = run
+				&"lift_wineskin": wineskin = run
+				&"offer_leaf": offering = run
+				&"hush_chant": hush = run
+				&"lower_beads": beads = run
 		&"wheel_round", &"press_in":
 			var previous: StringName = &""
 			for i: int in 2:
