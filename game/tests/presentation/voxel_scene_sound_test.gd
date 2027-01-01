@@ -111,6 +111,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check_props(stage, sound)
 	_check_road_and_gate(stage, sound)
 	_check_witnesses(stage, sound)
+	_check_offerings(stage, sound)
 	_check_finale(stage, sound)
 	for voice: AudioStreamPlayer in sound.get_children():
 		if voice != wind:
@@ -318,6 +319,39 @@ func _check_road_and_gate(stage: Stage, sound: VoxelSceneSound) -> void:
 	gate.elapsed = VoxelSceneSound.Procession.HINGE * gate.seconds
 	sound.sync(stage)
 	_check(sound._heard.has(VoxelSceneSound.WOOD) and not sound._heard.has(VoxelSceneSound.CLAPPER), "the door opens without another knock")
+
+
+func _check_offerings(stage: Stage, sound: VoxelSceneSound) -> void:
+	var load := stage.page(&"drop_bundle", 3.3)
+	load.elapsed = 2.46
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.WOOD) and sound._heard.has(VoxelSceneSound.THUD), "wood meets stone")
+	var shave := stage.page(&"whittle", 3.2)
+	for cut: float in [0.74, 1.86]:
+		shave.elapsed = cut
+		sound.sync(stage)
+		_check(sound._heard.has(VoxelSceneSound.SCRAPE), "a shaving drops")
+	var skin := stage.page(&"lift_wineskin", 4.15)
+	skin.elapsed = 0.59
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.STONE), "his foot stops")
+	skin.elapsed = 2.09
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.SILK), "the knot comes free")
+	var offering := stage.page(&"offer_leaf", 3.25)
+	sound.sync(stage)
+	var choir := sound._chant
+	_check(choir != null and choir.playing, "chanting under the approach")
+	offering.elapsed = 1.81
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.BRUSH) and choir == sound._chant, "the leaf touches down without restarting the chorus")
+	stage.page(&"hush_chant", 1.8)
+	sound.sync(stage)
+	_check(sound._chant == null and choir != null and not choir.playing, "a page turn cuts the chorus")
+	var beads := stage.page(&"lower_beads", 2.15)
+	beads.elapsed = 0.57
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.CLAPPER), "the last bead clicks")
 
 
 func _check_finale(stage: Stage, sound: VoxelSceneSound) -> void:

@@ -36,6 +36,7 @@ const NAIL: Dictionary = {"zone": ALTAR, "service": &"village.seal_altar.nail", 
 
 ## Each scene: where it is played, the command, whether it asks first, the 主线场面 it names, and
 ## a word of its first and of its last line.
+const PROTECTED: Dictionary = {"zone": ALTAR, "service": &"village.seal_altar.face", "asks": true, "fx": ["demon_formed"], "first": "你走上封坛", "last": "宝衣的下摆一展"}
 const CASES: Dictionary[String, Dictionary] = {
 	"pull8": {"zone": ALTAR, "service": &"village.seal_altar.pull", "asks": true, "fx": ["impaler_pulled"], "first": "你握住剑柄。霜化在手心里", "last": "带我上岸"},
 	"keep8": {"zone": ALTAR, "service": &"village.seal_altar.keep", "asks": false, "fx": ["feather_given"], "first": "你围着封坛走了一圈", "last": "商玦化作一股黑烟"},
@@ -44,6 +45,8 @@ const CASES: Dictionary[String, Dictionary] = {
 	"xiao": {"zone": WHIRL, "service": &"lancheng.whirl.xiao", "asks": true, "fx": ["xuanmang_out"], "first": "岚翁接过风铃", "last": "萧辟尘不见了"},
 	"pull_finale": {"zone": ALTAR, "service": &"village.seal_altar.pull", "asks": true, "fx": ["impaler_pulled", "demon_formed"], "first": "冰柱里的光只剩一线", "last": "宝衣的下摆一展"},
 	"face": {"zone": ALTAR, "service": &"village.seal_altar.face", "asks": true, "fx": ["demon_formed"], "first": "你走上封坛", "last": "没有宝衣挡着"},
+	"face_elon": PROTECTED,
+	"face_player": PROTECTED,
 	"nail": NAIL,
 	"nail_bag": NAIL,
 }
@@ -196,7 +199,7 @@ func _check_first_page(label: String, key: String, session: WorldSessionControll
 			_check(stage.fx_claimed().has("impaler_pulled"), "%s: its 主线场面 is the scene's to play" % label)
 		"keep8":
 			_check(state.marks.get("查清了封物", 0) == 1 and not _carried(map, FEATHER).is_empty() and _first(map, ALTAR, SHANG) != null, "%s: marked, the feather in the bag, 商玦 still standing" % label)
-		"pull_finale", "face":
+		"pull_finale", "face", "face_elon", "face_player":
 			var demon: NpcRuntimeState = _demon(map)
 			_check(state.marks.get("侮天鬼成形", 0) == 1 and demon != null and stage.unseen(demon.character_id), "%s: 侮天鬼 summoned by the rule, unseen until its line" % label)
 			_check(stage.props_wait() and stage.fx_claimed().has("demon_formed"), "%s: the black flame over the 封坛 waits for its line" % label)
@@ -234,7 +237,7 @@ func _check_pages(label: String, key: String, pages: Array[Array]) -> void:
 			_check(lit.size() == 1 and (lit[0][2] as Array).has("京师") and (lit[0][2] as Array).has("岚城"), "%s: where to go next is lit: %s" % [label, lit])
 		"pull_finale":
 			_check(pages.size() == 4 and String(pages[1][1]).contains("穿灵握在你手里"), "%s: four lines, the gift's own among them: %s" % [label, pages])
-		"face":
+		"face", "face_elon", "face_player":
 			_check(pages.size() == 3, "%s: three lines, then the fight: %s" % [label, pages])
 		"self":
 			_check(names == ["岚翁"], "%s: 岚翁 speaks: %s" % [label, names])
@@ -292,6 +295,34 @@ func _read_through(tree: SceneTree, session: WorldSessionController, map: WorldM
 			if blade != null and blade.visible and blade.get_child_count() > 0:
 				var grip: Vector3 = blade.get_meta(&"grip")
 				caught = (blade.transform * grip).distance_to(show._hand(view, taker, 0)) < 0.08
+		if key == "pull_finale" and pages.size() <= 2:
+			if pages.size() == 1:
+				map.staging.advance(SceneStage.seconds(&"reach") * 0.45)
+			await _settle(tree)
+			var view := map.get_node("MapView") as WorldVoxelView
+			_check(_staged_shown(map, "seal_altar") == [false, true, false, false] and _staged_shown(map, "flames") == [false], "the broken ice has no hilt, but no demon yet on page %d" % pages.size())
+			if pages.size() == 1:
+				blade = view.staging_show.get_node_or_null("Takeable") as Node3D
+				_check(blade != null and (blade.transform * Vector3(blade.get_meta(&"grip"))).distance_to(view.staging_show._hand(view, map.player_body.character_id, 0)) < 0.08, "穿灵 reaches the player's hand")
+		if key in ["face", "face_elon", "face_player", "pull_finale"] and box.line().contains("卷到跟前"):
+			var bearer := map.player_body.character_id
+			if key != "face_player":
+				var npc := _first(map, ALTAR, &"native.npc.elon_altar" if key == "face_elon" else &"native.npc.annie_altar")
+				bearer = npc.character_id if npc != null else &""
+			var ward := map.staging.mantle
+			_check(ward != null and ward.id == bearer and ward.action.look == &"parry", "%s steps in before the fight" % key)
+			map.staging.advance(1.6)
+			await _settle(tree)
+			var view := map.get_node("MapView") as WorldVoxelView
+			var mantle := view.staging_show.motion.mantle
+			var cloth := mantle.get_node_or_null("Cloth") as MultiMeshInstance3D
+			_check(mantle.focus.is_finite() and cloth != null and cloth.multimesh.visible_instance_count == cloth.multimesh.instance_count, "the first blast meets the intact hem in frame")
+			map.staging.advance(2.0)
+			await _settle(tree)
+			var ash := mantle.get_node_or_null("Ash") as MultiMeshInstance3D
+			_check(is_instance_valid(cloth) and cloth.multimesh.visible_instance_count == 0 and ash != null and ash.multimesh.visible_instance_count == 0, "the robe is lowered, never burned before combat")
+		if key == "face" and box.line().contains("没有宝衣"):
+			_check(map.staging.mantle == null, "no one blocks when the robe is absent")
 		if key in ["nail", "nail_bag"] and SceneStage.on():
 			await _check_mantle(tree, map, box.line())
 		var before: int = box.pages_left()
@@ -494,9 +525,11 @@ func _start(tree: SceneTree, session: WorldSessionController, key: String) -> Wo
 			StoryFixtures.finale_dived(session, "self", "expose", false)
 			marks.assign(DEPTHS + ["宝衣给了安妮儿"])
 			given = [XUANMANG, FEATHER]
-		"face":
+		"face", "face_elon", "face_player":
 			StoryFixtures.finale_dived(session, "self", "expose", true)
-			marks = DEPTHS
+			marks.assign(DEPTHS)
+			if key == "face_elon":
+				marks.append("叫来了瑷伦")
 			given = [XUANMANG, SWORD]
 		"nail":
 			StoryFixtures.finale_fought(session, "uncle", "expose", false)
@@ -517,6 +550,13 @@ func _start(tree: SceneTree, session: WorldSessionController, key: String) -> Wo
 		map = MapPlaces.enter(session, up.destination_zone_id, up.destination_spawn_point_id) # TEST-ONLY
 	if map == null:
 		return null
+	if key == "face_player":
+		var armor := session.player_runtime().armor
+		for slot: StringName in armor.occupied_slots():
+			var before := armor.equipped_ref_in_slot(slot)
+			if before != null and before.armor_type == &"cloth":
+				session.remove_player_item(before.item_instance_id)
+		_check(session.wear_player_item(map.give_new_item_to_player(&"native:latemoon/cold_robe")).succeeded, "the player wears the robe before approaching")
 	for item_id: StringName in given:
 		map.give_new_item_to_player(item_id) # TEST-ONLY: what the ledger has in hand
 	await _settle(tree)

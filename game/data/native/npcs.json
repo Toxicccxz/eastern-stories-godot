@@ -9047,6 +9047,7 @@
 						},
 						{
 							"emote": "盘腿坐在福林大街当中，四下看了看。",
+							"do": {"act": "survey_lane", "toward": "common.npc.beggar.master"},
 							"shot": "near"
 						},
 						{
@@ -9095,7 +9096,7 @@
 						},
 						{
 							"emote": "看见了他，站住了。半天，把腰里那只皮酒囊解下来，捧在手上。",
-							"do": {"act": "face", "toward": "native.npc.lu_decai_home"},
+							"do": {"act": "lift_wineskin", "toward": "native.npc.lu_decai_home"},
 							"shot": {"two": "native.npc.lu_decai_home"}
 						},
 						{
@@ -9251,7 +9252,7 @@
 						},
 						{
 							"line": "（认二十三个结，问真龙头「龙头」；认这些年管事的人，问陆得财「龙头」。）\n", "keys": ["龙头"],
-							"shot": {"two": "common.npc.beggar.master"}
+							"shot": "wide"
 						},
 						{
 							"mark": "两个陆得财说完了话"
@@ -11464,7 +11465,7 @@
 					"steps": [
 						{
 							"emote": "扛着一捆柴从北门外进来，看见你，把柴往地上一扔。",
-							"do": {"act": "face", "toward": "player"},
+							"do": {"act": "drop_bundle", "toward": "player"},
 							"shot": {"two": "player"}
 						},
 						{
@@ -11473,6 +11474,7 @@
 						},
 						{
 							"say": "……他那只眼睛，你见过吗？瞎的那只，眼皮底下是红的，像烧过。",
+							"do": {"act": "face", "toward": "player"},
 							"shot": "near"
 						},
 						{
@@ -11488,6 +11490,7 @@
 					"steps": [
 						{
 							"emote": "坐在北门边的石墩上，右手吊在胸前，左手拿着柴刀，削一根木棍。",
+							"do": {"act": "whittle", "toward": "player"},
 							"shot": "near"
 						},
 						{
@@ -11497,10 +11500,12 @@
 						},
 						{
 							"emote": "抬了抬那只吊着的右手，抬不起来。",
+							"do": {"act": "lift_arm", "toward": "player"},
 							"shot": "near"
 						},
 						{
 							"say": "……这只手，抡不动斧头了。往后砍柴，用左手。",
+							"do": {"act": "face", "toward": "player"},
 							"shot": "near"
 						},
 						{
@@ -12480,11 +12485,12 @@
 					"steps": [
 						{
 							"emote": "站在佛前，把那片贝叶放在香案上，退后一步。",
-							"do": {"act": "step_back", "from": "common.npc.bonze.master"},
+							"do": {"act": "offer_leaf", "item": "native:fanfang/sutra_leaf", "toward": "common.npc.bonze.master"},
 							"shot": "near"
 						},
 						{
 							"line": "大殿里念经的声音停了。几个僧人从蒲团上抬起头来，看着这个从金门外进来的人。\n",
+							"do": {"who": "native.npc.toutuo_hall", "act": "hush_chant", "toward": "common.npc.bonze.master"},
 							"shot": "wide"
 						}
 					]
@@ -12522,7 +12528,7 @@
 						},
 						{
 							"emote": "放下念珠，看着香案上那片贝叶，很久没有说话。",
-							"do": {"act": "face", "toward": "native.npc.toutuo_hall"},
+							"do": {"act": "lower_beads", "toward": "native.npc.toutuo_hall"},
 							"shot": "near"
 						},
 						{

@@ -102,6 +102,11 @@ This inventory is not a guarantee about future content.
   checkout (git-ignored). FFmpeg encoded the renders with libvorbis at quality 6.
   No external recordings or samples went into these six sounds.
 
+- `game/assets/audio/scene/chant.wav` is a wordless chorus for the temple offering.
+  [The audio script](../../tools/audio/synth_battle_sounds.py) synthesizes five voices
+  with harmonics, vowel resonances and delayed reflections at 44.1 kHz. All sounds
+  are project-made without external samples.
+
 ## Music (AI-assisted)
 
 - `game/assets/audio/music/snow_town_day.ogg` — 雪亭镇's day theme (DECISIONS「声音底座」), 75.79 s,

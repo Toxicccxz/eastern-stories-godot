@@ -15,6 +15,11 @@ const Mantle := preload("res://presentation/voxel/voxel_scene_mantle.gd")
 const Barrow := preload("res://presentation/voxel/voxel_scene_barrow.gd")
 const Unmask := preload("res://presentation/voxel/voxel_scene_unmask.gd")
 const Names := preload("res://presentation/voxel/voxel_scene_list.gd")
+const Firewood := preload("res://presentation/voxel/voxel_scene_firewood.gd")
+const Wineskin := preload("res://presentation/voxel/voxel_scene_wineskin.gd")
+const Sutra := preload("res://presentation/voxel/voxel_scene_sutra.gd")
+const CHANT := preload("res://assets/audio/scene/chant.wav")
+const SCRAPE := preload("res://assets/audio/battle/scrape.wav")
 const Lesson := preload("res://presentation/voxel/voxel_scene_lesson.gd")
 const Surrender := preload("res://presentation/voxel/voxel_scene_surrender.gd")
 const Procession := preload("res://presentation/voxel/voxel_scene_procession.gd")
@@ -56,6 +61,7 @@ var _neigh: AudioStreamPlayer
 var _wheels: AudioStreamPlayer
 var _water: AudioStreamPlayer
 var _fire: AudioStreamPlayer
+var _chant: AudioStreamPlayer
 var _hush: AudioEffectAmplify
 
 
@@ -84,6 +90,7 @@ func sync(stage: WorldMapStaging) -> void:
 	var cart: WorldMapStaging.Run
 	var rising: WorldMapStaging.Run
 	var burning: WorldMapStaging.Run
+	var chanting := false
 	for run: WorldMapStaging.Run in stage.takes():
 		if run.elapsed < 0.0:
 			continue
@@ -93,6 +100,8 @@ func sync(stage: WorldMapStaging) -> void:
 			cart = run
 		elif run.act == &"burn_mantle" and run.progress() < 1.0:
 			burning = run
+		elif run.act == &"offer_leaf":
+			chanting = true
 		elif run.act == &"surface" and run.progress() < 1.0:
 			rising = run
 		elif run.act == &"warn":
@@ -113,6 +122,12 @@ func sync(stage: WorldMapStaging) -> void:
 			_water = null
 		else:
 			_water.volume_db = -11.0 - 33.0 * smoothstep(Surface.BREAK + 0.24, Surface.LAND, rising.elapsed)
+	# Hold the voices through the retreat. Cut on the first look up,
+	# including when the player turns the page during the offering.
+	if is_instance_valid(_chant) and not chanting:
+		_chant.stop()
+		_chant.queue_free()
+		_chant = null
 	# Burn out with the last fold. Leave a beat of silence under the falling ash.
 	if is_instance_valid(_fire):
 		if burning == null or burning.elapsed >= Mantle.ASH:
@@ -293,6 +308,34 @@ func _action(stage: WorldMapStaging, run: WorldMapStaging.Run) -> void:
 				_play(IMPACT, 0.81, -5.0)
 			if _due(run, Dragons.LAND * run.seconds):
 				_play(THOCK, 1.28, -18.0)
+		&"drop_bundle":
+			if _due(run, Firewood.DROP):
+				_play(THUD, 0.86, -8.5)
+				_play(WOOD, 0.77, -10.0)
+			if _due(run, Firewood.DROP + 0.15):
+				_play(THOCK, 1.18, -16.0)
+		&"whittle":
+			if _due(run, Firewood.SHAVE) or _due(run, Firewood.SHAVE_AGAIN):
+				_play(SCRAPE, 1.21 if run.elapsed < 1.0 else 1.04, -19.0)
+		&"lift_arm":
+			if _due(run, Firewood.SINK):
+				_play(SILK, 0.73, -22.0)
+		&"lift_wineskin":
+			if _due(run, Wineskin.FOOT):
+				_play(STONE, 0.92, -12.0)
+			if _due(run, Wineskin.FREE):
+				_play(SILK, 1.17, -15.0)
+				_play(BRUSH, 0.62, -21.0)
+		&"offer_leaf":
+			if not _last.has(run) and run.elapsed < CHANT.get_length():
+				_chant = _play(CHANT, 1.0, -15.0, run.elapsed)
+			if _due(run, Sutra.SET_DOWN):
+				_play(BRUSH, 0.84, -11.0)
+			if _due(run, Sutra.STEP):
+				_play(SOFT, 0.89, -14.0)
+		&"lower_beads":
+			if _due(run, Sutra.STILL - 0.22) or _due(run, Sutra.STILL):
+				_play(CLAPPER, 1.29, -21.0)
 		&"ward_flame":
 			if _due(run, Mantle.OPEN):
 				_play(SILK, 0.85, -9.0)
@@ -461,6 +504,7 @@ func stop() -> void:
 	_wheels = null
 	_water = null
 	_fire = null
+	_chant = null
 	if _hush != null:
 		var bus: int = AudioServer.get_bus_index(AudioBuses.AMBIENCE)
 		if bus >= 0:

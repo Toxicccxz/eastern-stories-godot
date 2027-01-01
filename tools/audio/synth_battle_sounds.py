@@ -280,7 +280,42 @@ def street_chimes() -> None:
     write(folder / "gate_drums.wav", beats)
 
 
+def chant() -> None:
+    """Wordless unison under the offering. VoxelSceneSound cuts it on the monks' page."""
+    # Each voice opens from a nasal hum to a vowel, a little out of step with
+    # its neighbours. Broad resonances give the harmonics their vowel colour.
+    rng = random.Random("chant")
+    samples = [0.0] * (RATE * 5)
+    for voice, pitch in enumerate((100.0, 102.7, 103.2, 105.5, 153.1)):
+        start = voice * 0.027
+        for step, vowel in enumerate((420, 590, 345, 475, 550, 365, 480, 380)):
+            hz = pitch * (1.0, 1.0, 0.939, 1.0, 1.0, 0.89, 0.939, 1.0)[step]
+            length = rng.uniform(0.51, 0.56)
+            phase = rng.uniform(0, math.tau)
+            tone = []
+            for harmonic in range(1, 17):
+                f = harmonic * hz
+                weight = (0.9 / harmonic + 0.46 * math.exp(-((f - vowel) / 117)**2)
+                          + 0.19 * math.exp(-((f - 930) / 179)**2))
+                tone.append((harmonic, weight))
+            offset = int(start * RATE)
+            for i in range(int((length + 0.085) * RATE)):
+                t = i / RATE
+                phase += math.tau * hz / RATE * (1 - 0.061 * math.exp(-22 * t) - 0.018 * t)
+                mouth = min(1.0, t * 9, max(0.0, length - t) * 6)
+                wavelet = sum(w * math.sin(h * phase) for h, w in tone)
+                envelope = min(1.0, t * 20, (length + 0.085 - t) * 9)
+                samples[offset + i] += envelope * (0.78 * math.sin(phase) + wavelet * mouth)
+            start += length
+    for delay, weight in [(0.042, 0.33), (0.091, 0.24), (0.155, 0.22)]:
+        lag = round(RATE * delay)
+        for i in range(lag, len(samples)):
+            samples[i] += weight * samples[i - lag]
+    write(OUT.parent / "scene" / "chant.wav", samples)
+
+
 def main() -> None:
+    chant()
     street_chimes()
     OUT.mkdir(parents=True, exist_ok=True)
     for name, recipe in RECIPES.items():
