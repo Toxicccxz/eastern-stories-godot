@@ -188,6 +188,17 @@ func _check_off_hand(tree: SceneTree) -> void:
 	items[PlayerOutfit.SECONDARY] = SHORT
 	player.dress_player(items)
 	_check(player.off_guard() == &"shield" and player.elbows[1].has_node("SecondWeapon"), "forearm strap leaves the second grip intact")
+	var shield_model := player.elbows[1].get_node("Shield") as Node3D
+	var other_blade := player.elbows[1].get_node("SecondWeapon") as Node3D
+	player.take_guard("", 0.0, true)
+	player._process(0.1)
+	_check(player.off_hand_free() and not shield_model.visible and not other_blade.visible and (player.torso.get_node("Stowed/Secondary") as Node3D).visible, "two empty hands can accept a token without drawing a second blade")
+	player.stand_down()
+	player._process(0.1)
+	_check(shield_model.visible and not other_blade.visible, "the shield returns at rest")
+	player.take_guard("sword")
+	player._process(0.1)
+	_check(not player.off_hand_free() and shield_model.visible and other_blade.visible, "a fight uses both hands again")
 	player.dress_player({&"shield": SHIELD})
 	player.take_guard("")
 	_check(player.striking_hand().is_equal_approx(player.lead_hand()) and player.off_guard() == &"shield", "a shield leaves only the leading fist free")

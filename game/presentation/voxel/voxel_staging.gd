@@ -175,6 +175,9 @@ func _flights(view: WorldVoxelView, stage: WorldMapStaging) -> void:
 	var look: Dictionary = SceneStage.part("flight")
 	var seen: Dictionary[String, bool] = {}
 	for flight: Array in stage.flights():
+		# The same hand action is shown on a tray during the audience.
+		if stage.receiving != null and flight[2] == StringName(SceneStage.part("open_ranks")["token"]):
+			continue
 		var key: String = "%s>%s:%s" % [flight[0], flight[1], flight[2]]
 		var from: Vector3 = _hand(view, flight[0], 0)
 		var to: Vector3 = _hand(view, flight[1], 1)

@@ -97245,6 +97245,10 @@ msgstr ""
 msgid "拿人"
 msgstr ""
 
+#: data/common/scene_stage.json
+msgid "御前侍卫"
+msgstr ""
+
 #: data/common/outlooks.json
 msgid "酒楼回廊"
 msgstr ""

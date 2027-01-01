@@ -6434,6 +6434,9 @@ msgstr "왜도"
 msgid "大秦圆盾"
 msgstr "대진 둥근 방패"
 
+msgid "御前侍卫"
+msgstr "어전 시위"
+
 msgid "御前侍卫腰牌"
 msgstr "어전 시위 요패"
 

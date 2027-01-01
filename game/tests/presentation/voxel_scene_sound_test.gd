@@ -112,6 +112,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check_road_and_gate(stage, sound)
 	_check_witnesses(stage, sound)
 	_check_offerings(stage, sound)
+	_check_reunion(stage, sound)
+	_check_ranks(stage, sound)
 	_check_finale(stage, sound)
 	for voice: AudioStreamPlayer in sound.get_children():
 		if voice != wind:
@@ -122,6 +124,19 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await tree.process_frame
 	_check(sound.get_child_count() == 0, "all voices released at the end")
 	stage.live = true
+	var unroll := stage.page(&"unroll_decree", 1.5)
+	unroll.elapsed = 0.41
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.SILK), "the decree opens with one rustle")
+	var pause := stage.page(&"pause_decree", 3.0)
+	pause.elapsed = 1.15
+	sound.sync(stage)
+	_check(sound._wind == null and sound._hush != null and sound._hush.volume_db < -12.0, "the reader falters without starting a second wind")
+	stage.page(&"read_decree", 2.1)
+	sound.sync(stage)
+	_check(sound._hush != null and is_zero_approx(sound._hush.volume_db), "a press restores ambience on the next line")
+	sound.stop()
+	_check(AudioServer.get_bus_effect_count(bus) == slots, "cutting the decree releases its gain")
 	stage.page(&"carry", 0.96)
 	sound.sync(stage)
 	sound.free()
@@ -321,6 +336,24 @@ func _check_road_and_gate(stage: Stage, sound: VoxelSceneSound) -> void:
 	_check(sound._heard.has(VoxelSceneSound.WOOD) and not sound._heard.has(VoxelSceneSound.CLAPPER), "the door opens without another knock")
 
 
+func _check_reunion(stage: Stage, sound: VoxelSceneSound) -> void:
+	var step := stage.page(&"cross_sill", 4.6)
+	step.elapsed = step.seconds * 0.4
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "no footfall during the hesitation")
+	step.elapsed = step.seconds * VoxelSceneSound.Reunion.STEP
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.WOOD), "one shoe crosses onto the boards")
+	var stroke := stage.page(&"still_brush", 2.7)
+	stroke.elapsed = VoxelSceneSound.Reunion.STROKE * stroke.seconds
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.BRUSH), "one short stroke before the hand stops")
+	var walk := stage.page(&"approach_desk", 3.1)
+	walk.elapsed = walk.seconds
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "a press skips the walk quietly")
+
+
 func _check_offerings(stage: Stage, sound: VoxelSceneSound) -> void:
 	var load := stage.page(&"drop_bundle", 3.3)
 	load.elapsed = 2.46
@@ -352,6 +385,23 @@ func _check_offerings(stage: Stage, sound: VoxelSceneSound) -> void:
 	beads.elapsed = 0.57
 	sound.sync(stage)
 	_check(sound._heard.has(VoxelSceneSound.CLAPPER), "the last bead clicks")
+
+
+func _check_ranks(stage: Stage, sound: VoxelSceneSound) -> void:
+	var entry := stage.page(&"open_ranks", 4.7)
+	entry.elapsed = VoxelSceneSound.Ranks.ARRIVE * entry.seconds
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.STONE), "the last footfall before kneeling")
+	entry.elapsed = (VoxelSceneSound.Ranks.KNEEL - 0.04) * entry.seconds
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.SOFT), "the knee meets the floor")
+	var exit := stage.page(&"dismiss_ranks", 4.4)
+	exit.elapsed = VoxelSceneSound.Ranks.DEPART * exit.seconds
+	sound.sync(stage)
+	_check(sound._heard.has(VoxelSceneSound.SOFT), "the ranks turn out")
+	exit.elapsed = VoxelSceneSound.Ranks.LAST * exit.seconds
+	sound.sync(stage)
+	_check(sound._heard.is_empty(), "the hall has fallen silent before the whisper")
 
 
 func _check_finale(stage: Stage, sound: VoxelSceneSound) -> void:

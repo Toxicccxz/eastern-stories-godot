@@ -61,6 +61,21 @@ func _test_data() -> void:
 	_check(wait != null and wait.act.verb == "候旨" and wait.act.acts.size() == 4, "午门 · 候旨: open, the 殿试, the 早朝, nothing")
 	var emperor: NpcDefinition = catalog.npc(&"native.npc.yulan_zhao")
 	_check(emperor != null and emperor.hooks().scene_mark == "殿试过" and emperor.dealings().is_fight_deferred() and emperor.age == 16 if emperor != null else false, "於兰昭: sixteen, the 殿试's scene, not to be fought")
+	var audiences := 0
+	for teller: NpcDefinition in [emperor, catalog.npc(&"native.npc.court_herald")]:
+		for call: NpcHooks.Call in teller.hooks().calls:
+			if not call.scene:
+				continue
+			var filed_out := false
+			for step: ScriptedAct.Step in call.act.steps:
+				if step.line == null:
+					continue
+				if step.line.whisper:
+					_check(filed_out and step.cue.actions.is_empty(), "福安 reaches the listener before speaking in private")
+					audiences += 1
+				if step.line.text.contains("鱼贯而出"):
+					filed_out = step.cue.actions.any(func(action: SceneCue.Action) -> bool: return action.act == &"dismiss_ranks")
+	_check(audiences == 3, "the exam and both memorials leave the aisle clear")
 
 
 func _test_exam(tree: SceneTree, session: WorldSessionController) -> void:

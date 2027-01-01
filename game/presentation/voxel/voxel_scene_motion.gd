@@ -39,10 +39,14 @@ var unmask := preload("res://presentation/voxel/voxel_scene_unmask.gd").new()
 var names := preload("res://presentation/voxel/voxel_scene_list.gd").new()
 var lesson := preload("res://presentation/voxel/voxel_scene_lesson.gd").new()
 var firewood := preload("res://presentation/voxel/voxel_scene_firewood.gd").new()
+var audience := preload("res://presentation/voxel/voxel_scene_audience.gd").new()
 var wineskin := preload("res://presentation/voxel/voxel_scene_wineskin.gd").new()
+var reunion := preload("res://presentation/voxel/voxel_scene_reunion.gd").new()
 var sutra := preload("res://presentation/voxel/voxel_scene_sutra.gd").new()
+var decree := preload("res://presentation/voxel/voxel_scene_decree.gd").new()
 var surrender := preload("res://presentation/voxel/voxel_scene_surrender.gd").new()
 var procession := preload("res://presentation/voxel/voxel_scene_procession.gd").new()
+var ranks := preload("res://presentation/voxel/voxel_scene_ranks.gd").new()
 
 
 func _init() -> void:
@@ -75,14 +79,22 @@ func _init() -> void:
 	add_child(lesson)
 	firewood.pose = _pose
 	add_child(firewood)
+	audience.pose = _pose
+	add_child(audience)
 	wineskin.pose = _pose
 	add_child(wineskin)
+	reunion.pose = _pose
+	add_child(reunion)
 	sutra.pose = _pose
 	add_child(sutra)
+	decree.pose = _pose
+	add_child(decree)
 	surrender.pose = _pose
 	add_child(surrender)
 	procession.pose = _pose
 	add_child(procession)
+	ranks.pose = _pose
+	add_child(ranks)
 
 
 func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
@@ -110,10 +122,14 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	names.sync(view, stage, live)
 	lesson.sync(view, stage, live)
 	firewood.sync(view, stage, live)
+	audience.sync(view, stage, live)
 	wineskin.sync(view, stage, live)
+	reunion.sync(view, stage, live)
 	sutra.sync(view, stage, live)
+	decree.sync(view, stage, live)
 	surrender.sync(view, stage, live)
 	procession.sync(view, stage, live)
+	ranks.sync(view, stage, live)
 	if drops.focus.is_finite():
 		focus = drops.focus
 		size = drops.size
@@ -169,14 +185,23 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 		focus = firewood.focus
 		size = firewood.size
 		impact = firewood.impact
+	elif audience.focus.is_finite():
+		focus = audience.focus
+		size = audience.size
 	elif wineskin.focus.is_finite():
 		focus = wineskin.focus
 		size = wineskin.size
 		impact = wineskin.impact
+	elif reunion.focus.is_finite():
+		focus = reunion.focus
+		size = reunion.size
 	elif sutra.focus.is_finite():
 		focus = sutra.focus
 		size = sutra.size
 		impact = sutra.impact
+	elif decree.focus.is_finite():
+		focus = decree.focus
+		size = decree.size
 	elif surrender.focus.is_finite():
 		focus = surrender.focus
 		size = surrender.size
@@ -185,6 +210,9 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 		focus = procession.focus
 		size = procession.size
 		impact = procession.impact
+	elif ranks.focus.is_finite():
+		focus = ranks.focus
+		size = ranks.size
 	var healing: bool = false
 	if live:
 		var escape: WorldMapStaging.Run
@@ -260,7 +288,7 @@ func _pose(id: StringName, at: Vector3, face: Vector3, pose: Pose, weapon: Strin
 	if person == null or not person.stone.is_empty() or person.limp > 0.0:
 		return
 	if _posed.get(id) != person or not person.fighting or _weapons.get(id) != weapon:
-		person.take_guard(weapon)
+		person.take_guard(weapon, 0.0, weapon.is_empty())
 		_posed[id] = person
 		_weapons[id] = weapon
 	_seen[id] = true

@@ -4634,73 +4634,73 @@
 					"not_mark": "宣过诏",
 					"steps": [
 						{
-							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "shot": {"two": "player"},
+							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "do": "muster_guard", "shot": {"two": "player"},
 							"color": "HIW"
 						},
 						{
-							"say": "奉旨。", "shot": "near"
+							"say": "奉旨。", "do": "unroll_decree", "shot": "near"
 						},
 						{
-							"line": "「……玉螺湖妖氛已靖。寻剑令，到此为止。」\n", "shot": "near",
+							"line": "「……玉螺湖妖氛已靖。寻剑令，到此为止。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "侮天鬼灭了"
 							}
 						},
 						{
-							"line": "「……玉螺湖患暂平。湖底守者，朝廷记其名。」\n", "shot": "near",
+							"line": "「……玉螺湖患暂平。湖底守者，朝廷记其名。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "再封了侮天鬼"
 							}
 						},
 						{
-							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "elon"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "瑷伦留在了冰里"
 							}
 						},
 						{
-							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "lihong"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "璃虹留在了冰里"
 							}
 						},
 						{
-							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "nan"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "南危水留在了冰里"
 							}
 						},
 						{
-							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "xiao"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "萧辟尘留在了冰里"
 							}
 						},
 						{
-							"line": "「……前兵部尚书庾子建，伪造诏令，扰民拿人，即日问罪。」\n", "shot": "near",
+							"line": "「……前兵部尚书庾子建，伪造诏令，扰民拿人，即日问罪。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "庾子建下狱"
 							}
 						},
 						{
-							"line": "「……兵部尚书庾子建，寻回旋芒，功在社稷。」\n", "shot": "near",
+							"line": "「……兵部尚书庾子建，寻回旋芒，功在社稷。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "旋芒交给了庾子建"
 							}
 						},
 						{
-							"line": "「……皇叔於兰天武，复其爵位。」\n", "shot": "near",
+							"line": "「……皇叔於兰天武，复其爵位。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "皇叔入朝"
 							}
 						},
 						{
-							"say": "江湖上的人，各回各家。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
+							"say": "江湖上的人，各回各家。", "do": [{"act": "face", "toward": "player"}, "close_decree"], "shot": {"two": "player"}
 						},
 						{
 							"mark": "宣过诏"
@@ -4759,73 +4759,73 @@
 					"not_mark": "宣过诏",
 					"steps": [
 						{
-							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "shot": {"two": "player"},
+							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "do": "muster_guard", "shot": {"two": "player"},
 							"color": "HIW"
 						},
 						{
-							"say": "老夫替陛下念。", "shot": "near"
+							"say": "老夫替陛下念。", "do": "unroll_decree", "shot": "near"
 						},
 						{
-							"line": "「……玉螺湖妖氛已靖。寻剑令，到此为止。」\n", "shot": "near",
+							"line": "「……玉螺湖妖氛已靖。寻剑令，到此为止。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "侮天鬼灭了"
 							}
 						},
 						{
-							"line": "「……玉螺湖患暂平。湖底守者，朝廷记其名。」\n", "shot": "near",
+							"line": "「……玉螺湖患暂平。湖底守者，朝廷记其名。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "再封了侮天鬼"
 							}
 						},
 						{
-							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "elon"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "瑷伦留在了冰里"
 							}
 						},
 						{
-							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "lihong"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "璃虹留在了冰里"
 							}
 						},
 						{
-							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "nan"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "南危水留在了冰里"
 							}
 						},
 						{
-							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "xiao"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "萧辟尘留在了冰里"
 							}
 						},
 						{
-							"line": "「……前兵部尚书庾子建，伪造诏令，扰民拿人，即日问罪。」\n", "shot": "near",
+							"line": "「……前兵部尚书庾子建，伪造诏令，扰民拿人，即日问罪。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "庾子建下狱"
 							}
 						},
 						{
-							"line": "「……兵部尚书庾子建，寻回旋芒，功在社稷。」\n", "shot": "near",
+							"line": "「……兵部尚书庾子建，寻回旋芒，功在社稷。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "旋芒交给了庾子建"
 							}
 						},
 						{
-							"line": "「……皇叔於兰天武，复其爵位。」\n", "shot": "near",
+							"line": "「……皇叔於兰天武，复其爵位。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "皇叔入朝"
 							}
 						},
 						{
-							"say": "江湖上的人，各回各家。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
+							"say": "江湖上的人，各回各家。", "do": [{"act": "face", "toward": "player"}, "close_decree"], "shot": {"two": "player"}
 						},
 						{
 							"mark": "宣过诏"
@@ -4876,73 +4876,73 @@
 					"not_mark": "宣过诏",
 					"steps": [
 						{
-							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "shot": {"two": "player"},
+							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "do": "muster_guard", "shot": {"two": "player"},
 							"color": "HIW"
 						},
 						{
-							"say": "兵部奉旨，宣——", "shot": "near"
+							"say": "兵部奉旨，宣——", "do": "unroll_decree", "shot": "near"
 						},
 						{
-							"line": "「……玉螺湖妖氛已靖。寻剑令，到此为止。」\n", "shot": "near",
+							"line": "「……玉螺湖妖氛已靖。寻剑令，到此为止。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "侮天鬼灭了"
 							}
 						},
 						{
-							"line": "「……玉螺湖患暂平。湖底守者，朝廷记其名。」\n", "shot": "near",
+							"line": "「……玉螺湖患暂平。湖底守者，朝廷记其名。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "再封了侮天鬼"
 							}
 						},
 						{
-							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "elon"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "瑷伦留在了冰里"
 							}
 						},
 						{
-							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "lihong"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "璃虹留在了冰里"
 							}
 						},
 						{
-							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "nan"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "南危水留在了冰里"
 							}
 						},
 						{
-							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
+							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "do": {"act": "pause_decree", "as": "xiao"}, "shot": {"look": "player"},
 							"when": {
 								"mark": "萧辟尘留在了冰里"
 							}
 						},
 						{
-							"line": "「……前兵部尚书庾子建，伪造诏令，扰民拿人，即日问罪。」\n", "shot": "near",
+							"line": "「……前兵部尚书庾子建，伪造诏令，扰民拿人，即日问罪。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "庾子建下狱"
 							}
 						},
 						{
-							"line": "「……兵部尚书庾子建，寻回旋芒，功在社稷。」\n", "shot": "near",
+							"line": "「……兵部尚书庾子建，寻回旋芒，功在社稷。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "旋芒交给了庾子建"
 							}
 						},
 						{
-							"line": "「……皇叔於兰天武，复其爵位。」\n", "shot": "near",
+							"line": "「……皇叔於兰天武，复其爵位。」\n", "do": "read_decree", "shot": "near",
 							"color": "HIW",
 							"when": {
 								"mark": "皇叔入朝"
 							}
 						},
 						{
-							"say": "江湖上的人，各回各家。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
+							"say": "江湖上的人，各回各家。", "do": [{"act": "face", "toward": "player"}, "close_decree"], "shot": {"two": "player"}
 						},
 						{
 							"mark": "宣过诏"
@@ -9783,6 +9783,7 @@
 					"steps": [
 						{
 							"emote": "站在殿门里，背贴着门框。二十年没跨过的门槛，就在他脚后跟。",
+							"do": {"act": "greet_at_altar", "toward": "common.npc.taoist.taolord"},
 							"shot": "near"
 						},
 						{
@@ -9825,7 +9826,7 @@
 						},
 						{
 							"emote": "从香案后头站起来，金色的那只眼睛看了他很久。",
-							"do": {"act": "face", "toward": "native.npc.maoshan_gardener"},
+							"do": {"act": "rise_at_altar", "toward": "native.npc.maoshan_gardener"},
 							"shot": "near"
 						},
 						{
@@ -10989,12 +10990,12 @@
 					"steps": [
 						{
 							"emote": "站在厅门里，扇子没有打开。十年没回京城，他在门槛外头站了很久，才跨进来。",
-							"do": {"act": "face", "toward": "native.npc.luo_jianzhang"},
+							"do": {"act": "cross_sill", "toward": "native.npc.luo_jianzhang"},
 							"shot": "near"
 						},
 						{
 							"say": "大哥。",
-							"shot": {"two": "native.npc.luo_jianzhang"}
+							"shot": "near"
 						}
 					]
 				},
@@ -11031,12 +11032,12 @@
 						},
 						{
 							"emote": "从案边抬起头，手里的笔停在半空。",
-							"do": {"act": "face", "toward": "native.npc.luo_yunzhou_capital"},
+							"do": {"act": "still_brush", "toward": "native.npc.luo_yunzhou_capital"},
 							"shot": "near"
 						},
 						{
 							"say": "建炎。……你还是那么站，一只脚在门外。",
-							"shot": {"two": "native.npc.luo_yunzhou_capital"}
+							"shot": {"look": "native.npc.luo_yunzhou_capital"}
 						}
 					]
 				},
@@ -11073,7 +11074,7 @@
 						},
 						{
 							"emote": "坐在上首，端着一碗茶，看了兄弟俩一眼，没有说话。",
-							"do": {"act": "face", "toward": "native.npc.luo_yunzhou_capital"},
+							"do": {"act": "raise_tea", "toward": "native.npc.luo_yunzhou_capital"},
 							"shot": "near"
 						}
 					]
@@ -11108,6 +11109,7 @@
 					"steps": [
 						{
 							"say": "抄本上那三句，是你的字。",
+							"do": {"act": "approach_desk", "toward": "native.npc.luo_jianzhang"},
 							"shot": {"two": "native.npc.luo_jianzhang"}
 						},
 						{

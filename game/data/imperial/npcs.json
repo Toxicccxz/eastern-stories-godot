@@ -876,7 +876,8 @@
 					"present": ["native.npc.yu_zijian_court", "native.npc.feng_ce", "native.npc.fu_an"],
 					"steps": [
 						{
-							"line": "太监尖着嗓子喊：「武状元上殿——」百官分成两列，你从当中走过去，跪下。\n", "do": {"who": "player", "act": "kneel"}, "shot": "wide"
+							"line": "太监尖着嗓子喊：「武状元上殿——」百官分成两列，你从当中走过去，跪下。\n", "shot": "wide",
+							"do": [{"act": "open_ranks", "toward": "imperial.throne_hall.square_entry"}, {"who": "player", "act": "kneel"}]
 						},
 						{
 							"say": "你……你就是今年的武状元？抬起头来。", "shot": "near",
@@ -933,7 +934,8 @@
 							"emote": "笑了笑，没有再说话。", "shot": {"two": "native.npc.fu_an"}
 						},
 						{
-							"line": "太监喊：「退朝——」百官鱼贯而出。\n", "do": {"who": "player", "act": "rise"}, "shot": "wide"
+							"line": "太监喊：「退朝——」百官鱼贯而出。\n", "shot": "wide",
+							"do": [{"act": "dismiss_ranks", "who": "native.npc.yulan_zhao", "toward": "imperial.throne_hall.square_entry"}, {"who": "player", "act": "rise"}]
 						},
 						{
 							"by": "native.npc.fu_an"
@@ -1166,13 +1168,14 @@
 							"do": {"act": "face", "toward": "native.npc.yu_zijian_court"}
 						},
 						{
-							"line": "太监喊：「退朝——」百官鱼贯而出。\n", "shot": "wide"
+							"line": "太监喊：「退朝——」百官鱼贯而出。\n", "shot": "wide",
+							"do": [{"act": "dismiss_ranks", "toward": "imperial.throne_hall.square_entry"}, {"who": "native.npc.fu_an", "act": "walk", "to": "player"}]
 						},
 						{
 							"by": "native.npc.fu_an"
 						},
 						{
-							"whisper": "皇上请相国的随员到养心殿说话。皇上说……先别出宫。", "keys": ["养心殿"], "do": {"act": "walk", "to": "player"}, "shot": {"two": "player"}
+							"whisper": "皇上请相国的随员到养心殿说话。皇上说……先别出宫。", "keys": ["养心殿"], "shot": {"two": "player"}
 						},
 						{
 							"mark": "见了福安"
@@ -1217,13 +1220,14 @@
 							"do": {"act": "face", "toward": "native.npc.yu_zijian_court"}
 						},
 						{
-							"line": "太监喊：「退朝——」百官鱼贯而出。\n", "shot": "wide"
+							"line": "太监喊：「退朝——」百官鱼贯而出。\n", "shot": "wide",
+							"do": [{"act": "dismiss_ranks", "toward": "imperial.throne_hall.square_entry"}, {"who": "native.npc.fu_an", "act": "walk", "to": "player"}]
 						},
 						{
 							"by": "native.npc.fu_an"
 						},
 						{
-							"whisper": "皇上请相国的随员到养心殿说话。皇上说……先别出宫。", "keys": ["养心殿"], "do": {"act": "walk", "to": "player"}, "shot": {"two": "player"}
+							"whisper": "皇上请相国的随员到养心殿说话。皇上说……先别出宫。", "keys": ["养心殿"], "shot": {"two": "player"}
 						},
 						{
 							"mark": "见了福安"

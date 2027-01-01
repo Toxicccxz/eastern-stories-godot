@@ -21,7 +21,8 @@ var _failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_data()
-	await _test_auto_decree(tree)
+	await _test_auto_decree(tree, false)
+	await _test_auto_decree(tree, true)
 	for kind: String in ["slay", "seal", "self"]:
 		var session: WorldSessionController = await _session(tree)
 		match kind:
@@ -41,28 +42,67 @@ func _test_data() -> void:
 	for herald: StringName in [&"native.square.herald_feng_ce", &"native.square.herald_uncle", &"native.square.herald_ministry"]:
 		var spawn: NpcSpawnDefinition = catalog.spawn(herald)
 		_check(spawn != null and spawn.zone_id == &"snow.square" and spawn.until != null and spawn.until.key == "宣过诏", "%s on the square until the edict is read" % herald)
+		var names: Array[String] = []
+		for step: ScriptedAct.Step in catalog.npc(spawn.npc_definition_id).hooks().calls[0].act.steps:
+			if step.cue == null or step.line == null:
+				continue
+			for action: SceneCue.Action in step.cue.actions:
+				if action.act == &"pause_decree":
+					var keeper: String = SceneStage.look_of("pause_decree", action.look)["name"]
+					_check(step.line.text.contains(keeper) and step.only_when.key == keeper + "留在了冰里", "%s hesitates at the keeper actually named in the decree" % herald)
+					names.append(keeper)
+		_check(names.size() == 4, "%s has a pause for each possible keeper" % herald)
 	var quest: StoryQuestDefinition = catalog.story_quest(&"main.finale")
 	_check(quest.reward.milestone and quest.reward.marks == ["终章"] and quest.step(&"home").condition.key == "宣过诏", "the finale ends with the edict: 终章 and the milestone")
 
 
 ## The ending waits for the last turn and line. No key should be needed to release either.
-func _test_auto_decree(tree: SceneTree) -> void:
+func _test_auto_decree(tree: SceneTree, sealed: bool) -> void:
 	var session := await _session(tree)
 	var hud := session.shared_ui()
 	var box := hud.dialogue_box
 	var auto := DialogueAuto.on
 	GameContent.catalog().pacing().feel = TestFeel.production.but({"map_loading_slice_ms": 0, "dialogue_press_guard_ms": 0})
 	DialogueAuto.on = true
-	_ledger(session, "self", "expose", false, ["能灭它"], "slay")
+	if sealed:
+		_ledger(session, "uncle", "uncle", false, ["瑷伦守到决战", "叫来了瑷伦"], "seal_elon")
+	else:
+		_ledger(session, "self", "expose", false, ["能灭它"], "slay")
 	var square := MapPlaces.enter(session, &"snow.square", &"snow.square.inn_entry")
+	var stood := square.player_body.global_position
+	var view := square.get_node("MapView") as WorldVoxelView
+	var seen: Array[StringName] = []
 	for beat: int in 32:
 		await _settle(tree)
-		if box.is_open() and box.line().contains("各回各家"):
-			break
 		if box.is_open():
+			for run: WorldMapStaging.Run in square.staging.takes():
+				if run.act == &"face" or view.staging_show == null:
+					continue
+				seen.append(run.act)
+				var show := view.staging_show.motion.decree
+				match run.act:
+					&"muster_guard":
+						_check(show.guards.size() == 3 and _first(session, &"snow.square", &"native.npc.white_officer") == null, "the old rank stands again without spawning NPCs")
+					&"unroll_decree":
+						show.sync(view, square.staging, false) # The opening frame may be skipped altogether.
+					&"read_decree":
+						_check(show.silk != null and show.silk.visible and (show.name_ink == null or not show.name_ink.visible), "a press leaves the silk open without giving away a name")
+					&"pause_decree":
+						_check(show.name_ink != null and show.name_ink.text == tr("瑷伦"), "the name appears only on its own page")
+						var close := show.focus
+						square.staging.advance(0.75 * run.seconds - run.elapsed)
+						await _settle(tree)
+						var player: Node3D = view.actors[square.player_body.character_id]
+						_check(close.is_finite() and close.distance_to(show.focus) > 3.0 and show.focus.distance_to(player.position) < 1.4, "the reader hesitates before the cut to the player")
+			if box.line().contains("各回各家"):
+				break
 			box.advance()
 		else:
 			session.advance_npc_heartbeat(1.0)
+	var expected: Array[StringName] = [&"muster_guard", &"unroll_decree", &"read_decree", &"read_decree", &"close_decree"]
+	if sealed:
+		expected.insert(3, &"pause_decree")
+	_check(seen == expected, "a pause only on the seal route: %s" % [seen])
 	_check(box.is_open() and box.line().contains("各回各家") and hud.epilogue.active() and not hud.epilogue.visible, "the epilogue waits for the last line")
 	session.hold_presentation(&"test_card", true)
 	_check(square.staging.paused(), "a card still stops the turn")
@@ -73,6 +113,9 @@ func _test_auto_decree(tree: SceneTree) -> void:
 			break
 		await tree.process_frame
 	_check(not box.is_open() and hud.epilogue.readable(), "the edict gives way to the first card automatically")
+	_check(square.player_body.global_position.is_equal_approx(stood), "framing the listener never moves the player")
+	_check(view.staging_show != null and view.staging_show.motion.decree.silk == null and view.staging_show.motion.decree.guards.is_empty(), "the card leaves no silk or figures behind")
+	_check(view.occlusion.show.is_empty() and not view.occlusion.lending(), "birds over the square return with the ending")
 	session.free()
 	DialogueAuto.on = auto
 	TestFeel.restore()
