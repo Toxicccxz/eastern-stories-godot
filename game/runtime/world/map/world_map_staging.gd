@@ -111,6 +111,10 @@ var _beats: Array[Beat] = []
 var _runs: Array[Run] = []
 ## The page's actions, including those now resting at their last pose. Never a second clock.
 var _takes: Array[Run] = []
+## A pose or prop established on an earlier page, even if it passed before a render frame.
+var _latest: Dictionary[StringName, Run] = {}
+## Still at time zero until the first page actually starts its action.
+var opening_pose: Run
 ## A lifted prop stays in hand between lines, until taken or carried away.
 var carried: Run
 ## A line can be read without a render frame. Keep what it left in the
@@ -238,7 +242,7 @@ func leave_after(npc: NpcRuntimeState, cue: SceneCue, speaker: NpcRuntimeState, 
 	bound.leaves = true
 	_leaving[npc.character_id] = true
 	# The departure begins on the line describing it.
-	if cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act in [&"chase", &"escort_out", &"cloak_out"]):
+	if cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act in [&"chase", &"escort_out", &"cloak_out", &"lead_children"]):
 		_with_line(bound, beat)
 	else:
 		_queue(bound, beat)
@@ -504,6 +508,8 @@ func _let_go(at_once: bool) -> void:
 		_map.player_body.facing_held = false
 	_held.clear()
 	_takes.clear()
+	_latest.clear()
+	opening_pose = null
 	carried = null
 	parked = null
 	table = null
@@ -563,6 +569,10 @@ func takes() -> Array[Run]:
 	return _takes
 
 
+func last_take(word: StringName) -> Run:
+	return _latest.get(word)
+
+
 func scene_live() -> bool:
 	return _map != null and _map.scene_running() and SceneStage.on() and not _cut_short()
 
@@ -607,7 +617,7 @@ static func mood_pose(npc: NpcRuntimeState) -> StringName:
 	return &"" if mood == null else StringName(mood.pose)
 
 
-## Hide a waiting entrant before even the first line is due. Only unconditional
+## Set the opening tableau before even the first line is due. Only unconditional
 ## directions on the opening line can be known without settling the act early.
 func prepare_opening(act: ScriptedAct, room: StringName, teller: StringName) -> void:
 	if not SceneStage.on() or not GameContent.catalog().pacing().feel.shows_dialogue_box() or act.steps.is_empty():
@@ -616,7 +626,12 @@ func prepare_opening(act: ScriptedAct, room: StringName, teller: StringName) -> 
 	if first.cue == null or first.only_when != null or not first.only_present.is_empty():
 		return
 	for action: SceneCue.Action in first.cue.actions:
-		if action.act == &"cart_in":
+		if action.act in [&"close_journal", &"flinch_seated"]:
+			var reader := teller if action.who.is_empty() else _person(action.who, room)
+			if not reader.is_empty():
+				opening_pose = _new_run(action, reader, room)
+				_directed[reader] = true
+		elif action.act == &"cart_in":
 			var lead := teller if action.who.is_empty() else _person(action.who, room)
 			var escort := _person(action.place, room, lead)
 			if not lead.is_empty() and not escort.is_empty():
@@ -859,6 +874,16 @@ func _doers(action: SceneCue.Action, bound: Bound) -> Array[StringName]:
 	return doers
 
 
+func _new_run(action: SceneCue.Action, id: StringName, room: StringName) -> Run:
+	var run := Run.new()
+	run.act = action.act
+	run.id = id
+	run.action = action
+	run.room = room
+	run.seconds = SceneStage.seconds(action.act)
+	return run
+
+
 ## `id` begins `action`; null when there is nothing to show (nobody there, no way).
 func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 	var body: WorldCharacterBody2D = _body(id)
@@ -877,12 +902,11 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 		body = _body(id)
 		if body == null or (id != _player_id() and _map.npcs.find_resident_npc(id) != null and not _map.npcs.find_resident_npc(id).exists_in_map):
 			return null
-	var run := Run.new()
-	run.act = action.act
-	run.id = id
-	run.action = action
-	run.room = bound.room
-	run.seconds = SceneStage.seconds(action.act)
+	var run := opening_pose
+	if run != null and run.action == action and run.id == id:
+		opening_pose = null
+	else:
+		run = _new_run(action, id, bound.room)
 	run.leaves = bound.leaves and SceneCue.LEAVING.has(action.act) and action.who.is_empty()
 	var place: Vector2 = _spot(action.place, bound.room)
 	run.spot = place
@@ -895,6 +919,8 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			run.spot = _map.player_body.global_position
 			body.face_toward(run.spot)
 		&"hold_sword", &"give_order", &"press_list", &"turn_list", &"guide_wrist", &"rest_shield", &"watch_lesson", \
+		&"escort_kin", &"follow_sheathed", &"set_staff", \
+		&"close_journal", &"flinch_seated", &"show_key", \
 		&"cross_sill", &"still_brush", &"raise_tea", &"approach_desk", \
 		&"greet_at_altar", &"rise_at_altar", &"press_armrest", \
 		&"drop_bundle", &"whittle", &"lift_arm", &"survey_lane", &"lift_wineskin", &"offer_leaf", &"hush_chant", &"lower_beads":
@@ -1090,6 +1116,7 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			reading = run
 		&"ward_flame":
 			mantle = run
+	_latest[run.act] = run
 	_takes.append(run)
 	if run.seconds <= 0.0 and not run.walks:
 		_runs.append(run)

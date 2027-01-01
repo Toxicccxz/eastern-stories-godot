@@ -1813,7 +1813,7 @@
 					"when": {"not": {"mark": "见了福安"}},
 					"steps": [
 						{
-							"emote": "听见响动，抬起头，往后缩了一下，又坐直了。", "do": "startle", "shot": "near"
+							"emote": "听见响动，抬起头，往后缩了一下，又坐直了。", "do": {"act": "flinch_seated", "toward": "player"}, "shot": "near"
 						},
 						{
 							"say": "你……你不是来杀朕的。杀朕的人不翻窗。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
@@ -1828,7 +1828,7 @@
 							"say": "庾尚书说，皇叔勾结水烟阁谋反，朕的布告是他拟的。朕……信了一半。", "shot": {"two": "player"}
 						},
 						{
-							"say": "御书房里有父皇的匣子。钥匙在朕这里。你去看——朕跟你去。", "keys": ["御书房"], "do": {"act": "walk", "to": "player", "stay": true}, "shot": "near"
+							"say": "御书房里有父皇的匣子。钥匙在朕这里。你去看——朕跟你去。", "keys": ["御书房"], "do": [{"act": "show_key", "toward": "player"}, {"act": "walk", "to": "player", "stay": true}], "shot": "near"
 						}
 					]
 				},
@@ -1840,7 +1840,7 @@
 					"steps": [
 						{
 							"emote": "把手札合上，示意福安退到门外。", "shot": "near",
-							"do": {"act": "face", "toward": "native.npc.fu_an"}
+							"do": {"act": "close_journal", "toward": "native.npc.fu_an"}
 						},
 						{
 							"say": "坐。……白天殿上，朕不敢说话。你也看见了。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
@@ -1852,7 +1852,7 @@
 							"say": "庾尚书说，皇叔勾结水烟阁谋反，朕的布告是他拟的。朕……信了一半。", "shot": {"two": "player"}
 						},
 						{
-							"say": "御书房里有父皇的匣子。钥匙在朕这里。你去看——朕跟你去。", "keys": ["御书房"], "do": {"act": "walk", "to": "player", "stay": true}, "shot": "near"
+							"say": "御书房里有父皇的匣子。钥匙在朕这里。你去看——朕跟你去。", "keys": ["御书房"], "do": [{"act": "show_key", "toward": "player"}, {"act": "walk", "to": "player", "stay": true}], "shot": "near"
 						}
 					]
 				},

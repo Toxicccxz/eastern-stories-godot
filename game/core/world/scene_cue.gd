@@ -32,6 +32,9 @@ extends RefCounted
 ## - bar_road and shove_barrow {toward}: block the way and push the cart aside. spring_out
 ##   {toward}: a summoned group leaps from cover. lay_sword: unbuckle a sword and leave it.
 ## - escort_out and cloak_out on a leave: under guard or in a cloak.
+## - lead_children {by} on a leave: take the children home hand in hand.
+## - close_journal / flinch_seated / show_key {toward}: receive a visitor and stand to guide them.
+## - gather_watch / dim_ice / answer_watch / wheel_blade: watch the failing light, then reveal the sword.
 ## - open_ranks / dismiss_ranks {toward}: make way for one approaching the
 ##   speaker, or file out through the entrance, leaving the aisle clear.
 ## - unpack_book, chant, part_gate, file_out and welcome {toward}: read at a gate and receive
@@ -44,6 +47,9 @@ extends RefCounted
 ##   keep the sword down. wheel_round / press_in {toward}: the named watchers turn and close in.
 ## - press_list / turn_list {toward}: hold a folded sheet under a cup, turn it over.
 ##   name_list {as}: reveal the name only as it is read out.
+## - escort_kin / follow_sheathed {toward}, grip_token, shelter_kin and return_together:
+##   lead someone in, step between them and their judge, and lead them away.
+## - set_staff {toward}, prostrate and open_eyes: a pupil's petition and the master's answer.
 ## - greet_at_altar / rise_at_altar {toward}: address the one seated at an altar, stand to answer.
 ## - press_armrest {toward}: walk to the chair and claim it with one hand before a witness.
 ## - guide_wrist / rest_shield / watch_lesson {toward}: lower a pupil's blade,
@@ -125,6 +131,14 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"shove_barrow": {"place": "toward", "needs": true, "person": true},
 	&"spring_out": {"place": "toward", "needs": true, "person": true, "on": ["summon"]},
 	&"lay_sword": {},
+	&"lead_children": {"place": "by", "needs": true, "on": ["leave"]},
+	&"close_journal": {"place": "toward", "needs": true, "person": true},
+	&"flinch_seated": {"place": "toward", "needs": true, "person": true},
+	&"show_key": {"place": "toward", "needs": true, "person": true},
+	&"gather_watch": {},
+	&"dim_ice": {},
+	&"answer_watch": {},
+	&"wheel_blade": {},
 	&"escort_out": {"on": ["leave"]},
 	&"cloak_out": {"on": ["leave"]},
 	&"open_ranks": {"place": "toward", "needs": true},
@@ -145,6 +159,14 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"press_list": {"place": "toward", "needs": true, "person": true},
 	&"turn_list": {"place": "toward", "needs": true, "person": true},
 	&"name_list": {"prop": true},
+	&"escort_kin": {"place": "toward", "needs": true, "person": true},
+	&"follow_sheathed": {"place": "toward", "needs": true, "person": true},
+	&"grip_token": {},
+	&"shelter_kin": {},
+	&"return_together": {},
+	&"set_staff": {"place": "toward", "needs": true, "person": true},
+	&"prostrate": {},
+	&"open_eyes": {},
 	&"greet_at_altar": {"place": "toward", "needs": true, "person": true},
 	&"rise_at_altar": {"place": "toward", "needs": true, "person": true},
 	&"press_armrest": {"place": "toward", "needs": true, "person": true},
@@ -190,7 +212,7 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 ## What the player's own figure may be told to do.
 const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push", &"slash", &"thrust", &"pierce", &"hand", &"unroll", &"ward_flame", &"burn_mantle"]
 ## The words after which the one who leaves is gone (a `leave` step waits for them).
-const LEAVING: Array[StringName] = [&"exit", &"dissolve", &"chase", &"escort_out", &"cloak_out"]
+const LEAVING: Array[StringName] = [&"exit", &"dissolve", &"chase", &"escort_out", &"cloak_out", &"lead_children"]
 const FRAMES: Array[StringName] = [&"near", &"wide", &"two", &"look"]
 ## The kinds of step that show nothing of their own: one that waits on the player (what follows
 ## their answer is told outside the scene's pages) and one that takes them elsewhere.

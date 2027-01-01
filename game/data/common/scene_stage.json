@@ -1,6 +1,10 @@
 {
 	"_comment": "过场动作 (过场演出 B; DECISIONS「过场动作」): how a scene's actions and shots (SceneCue: a step's `do`, `shot`, `fx`) are timed and framed. Positions are the 2D map's (a walk moves the body); poses, the flying thing and the camera are the picture only. Off with the feel's scene_action_ms at 0 (the suites). seconds: each word's time in units of scene_action_ms (a walk takes what its way takes at walk_speed).",
 	"walk_speed": 105,
+	"gather_watch": {
+		"company": "village.lakeside.finale.",
+		"bearers": ["native.npc.yulan_tianwu_lake", "native.npc.xiao_pichen_lake"]
+	},
 	"reading": {"vault": 0.65},
 	"strike": {
 		"_comment": "Aerial cuts and downward stabs at a raised landmark. Height of the point to meet, gap between feet and target at contact (voxel units).",
@@ -52,6 +56,7 @@
 	"hush_chant": {"monk": "sanyen.npc.bonze"},
 	"press_armrest": {"reader": "native.npc.wei_canglan"},
 	"cross_sill": {"via": "city.xiangguo_yard"},
+	"close_journal": {"via": "imperial.yangxin_yard"},
 	"muster_guard": {"rank": "native.square.white_officers"},
 	"pause_decree": {
 		"looks": {
@@ -79,6 +84,14 @@
 		"lift_arm": 6.125,
 		"survey_lane": 6.625,
 		"lift_wineskin": 10.375,
+		"escort_kin": 7.5,
+		"follow_sheathed": 8,
+		"grip_token": 6.5,
+		"shelter_kin": 3.75,
+		"return_together": 8,
+		"set_staff": 10.25,
+		"prostrate": 5.5,
+		"open_eyes": 7.25,
 		"greet_at_altar": 3.0,
 		"rise_at_altar": 4.5,
 		"press_armrest": 10.625,
@@ -86,9 +99,16 @@
 		"still_brush": 7.5,
 		"raise_tea": 8.25,
 		"approach_desk": 8.5,
+		"close_journal": 7.5,
+		"flinch_seated": 6.75,
+		"show_key": 10.25,
 		"offer_leaf": 8.125,
 		"hush_chant": 4.5,
 		"lower_beads": 5.375,
+		"gather_watch": 4.0,
+		"dim_ice": 10.5,
+		"answer_watch": 4.75,
+		"wheel_blade": 7.0,
 		"muster_guard": 10.75,
 		"unroll_decree": 3.75,
 		"read_decree": 5.25,
@@ -97,6 +117,7 @@
 		"conceal": 0.1,
 		"carry": 2.4,
 		"embrace": 14.0,
+		"lead_children": 7.0,
 		"pierce": 8.2,
 		"channel": 12.5,
 		"fumble": 4.5,

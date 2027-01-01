@@ -2088,18 +2088,18 @@
 							"when": {
 								"mark": "查清了封物"
 							},
-							"say": "你回来了。湖底那盏灯，这几夜一夜比一夜暗。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
+							"say": "你回来了。湖底那盏灯，这几夜一夜比一夜暗。", "do": "gather_watch", "shot": {"two": "player"}
 						},
 						{
 							"when": {
 								"mark": "拔了穿灵"
 							},
-							"say": "你回来了。湖里那东西，这几夜一夜比一夜近。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
+							"say": "你回来了。湖里那东西，这几夜一夜比一夜近。", "do": "gather_watch", "shot": {"two": "player"}
 						},
 						{
 							"line": "湖面平得像一块铁，结着一层黑冰。冰底下有光，一下一下地暗下去。\n", "shot": {"look": "village.lakeside.boat_return"},
 							"color": "HIW",
-							"do": {"act": "face", "toward": "village.lakeside.boat_return"}
+							"do": "dim_ice"
 						},
 						{
 							"say": "这几天岸上来了好些人。都说是来等你的。", "shot": "near"
@@ -2115,7 +2115,7 @@
 							"when": {
 								"mark": "霍铮回了寨"
 							},
-							"do": {"act": "face", "toward": "player"}
+							"do": "answer_watch"
 						},
 						{
 							"when": {
@@ -2141,7 +2141,7 @@
 							"when": {
 								"mark": "大秦人留下了"
 							},
-							"do": {"act": "face", "toward": "player"}
+							"do": "answer_watch"
 						},
 						{
 							"when": {
@@ -2154,7 +2154,7 @@
 							"when": {
 								"mark": "冯策随你下湖"
 							},
-							"do": {"act": "face", "toward": "village.lakeside.boat_return"}
+							"do": "answer_watch"
 						},
 						{
 							"when": {
@@ -2163,7 +2163,7 @@
 							"by": "native.npc.annie_lake"
 						},
 						{
-							"say": "宝衣在我身上。东方神教守了三百年——三器齐了，我们就不必再守。", "shot": "near",
+							"say": "宝衣在我身上。东方神教守了三百年——三器齐了，我们就不必再守。", "do": "answer_watch", "shot": "near",
 							"when": {
 								"all": [
 									{
@@ -2178,7 +2178,7 @@
 							}
 						},
 						{
-							"say": "宝衣在我身上。我不是替神教来的——衣守的是湖底，不是谁家的香火。", "shot": "near",
+							"say": "宝衣在我身上。我不是替神教来的——衣守的是湖底，不是谁家的香火。", "do": "answer_watch", "shot": "near",
 							"when": {
 								"all": [
 									{
@@ -2191,7 +2191,7 @@
 							}
 						},
 						{
-							"say": "宝衣不在我身上。可神教的教主令在——湖底的事，神教守潭口。", "shot": "near",
+							"say": "宝衣不在我身上。可神教的教主令在——湖底的事，神教守潭口。", "do": "answer_watch", "shot": "near",
 							"when": {
 								"all": [
 									{
@@ -2234,7 +2234,7 @@
 							"by": "native.npc.wei_canglan_lake"
 						},
 						{
-							"say": "水烟阁来了。关了二十年的人，今天也出门了。", "shot": "near",
+							"say": "水烟阁来了。关了二十年的人，今天也出门了。", "do": "answer_watch", "shot": "near",
 							"when": {
 								"all": [
 									{
@@ -2269,7 +2269,7 @@
 							"by": "native.npc.pan_junchan_lake"
 						},
 						{
-							"say": "水烟阁来了。盟主不在，执法使替他来——这道潭口，红衣武士守。", "shot": "near",
+							"say": "水烟阁来了。盟主不在，执法使替他来——这道潭口，红衣武士守。", "do": "answer_watch", "shot": "near",
 							"when": {
 								"all": [
 									{
@@ -2299,7 +2299,7 @@
 							"when": {
 								"mark": "旋芒在皇叔手里"
 							},
-							"do": {"act": "face", "toward": "player"}
+							"do": "wheel_blade"
 						},
 						{
 							"say": "老夫说过会回来。剑在这儿。", "shot": "near",
@@ -2318,7 +2318,7 @@
 							"when": {
 								"mark": "旋芒在萧辟尘手里"
 							},
-							"do": {"act": "face", "toward": "player"}
+							"do": "answer_watch"
 						},
 						{
 							"when": {
@@ -11773,11 +11773,11 @@
 						},
 						{
 							"leave": "native.npc.green_cave_kid",
-							"do": {"act": "exit", "by": "green.path0.mother.1"}
+							"do": {"act": "lead_children", "by": "green.path3.house0_return"}
 						},
 						{
 							"leave": true,
-							"do": {"act": "exit", "by": "green.path0.mother.1"}
+							"do": {"act": "lead_children", "by": "green.path3.house0_return"}
 						}
 					]
 				},
@@ -13044,7 +13044,7 @@
 					"steps": [
 						{
 							"line": "了尘走到佛像前，跪了下来，把那根金刚杖横放在身前的地上。\n",
-							"do": [{"act": "face", "toward": "common.npc.juechen.master"}, "kneel"],
+							"do": {"act": "set_staff", "toward": "common.npc.juechen.master"},
 							"shot": {"two": "common.npc.juechen.master"}
 						},
 						{
@@ -13277,7 +13277,7 @@
 					"present": "common.npc.juechen.master",
 					"steps": [
 						{
-							"emote": "伏在地上，没有起来。",
+							"emote": "伏在地上，没有起来。", "do": "prostrate",
 							"shot": "near"
 						},
 						{
@@ -13318,7 +13318,7 @@
 							"by": "common.npc.juechen.master"
 						},
 						{
-							"emote": "睁开眼睛，看着跪在地上的了尘，又转过头来看着你。",
+							"emote": "睁开眼睛，看着跪在地上的了尘，又转过头来看着你。", "do": "open_eyes",
 							"shot": {"two": "native.npc.liaochen_kneel"}
 						},
 						{

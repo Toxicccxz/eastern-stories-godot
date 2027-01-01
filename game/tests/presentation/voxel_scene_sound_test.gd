@@ -113,6 +113,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check_witnesses(stage, sound)
 	_check_offerings(stage, sound)
 	_check_reunion(stage, sound)
+	_check_gestures(stage, sound)
 	_check_ranks(stage, sound)
 	_check_finale(stage, sound)
 	for voice: AudioStreamPlayer in sound.get_children():
@@ -334,6 +335,31 @@ func _check_road_and_gate(stage: Stage, sound: VoxelSceneSound) -> void:
 	gate.elapsed = VoxelSceneSound.Procession.HINGE * gate.seconds
 	sound.sync(stage)
 	_check(sound._heard.has(VoxelSceneSound.WOOD) and not sound._heard.has(VoxelSceneSound.CLAPPER), "the door opens without another knock")
+
+
+func _check_gestures(stage: Stage, sound: VoxelSceneSound) -> void:
+	var at: Dictionary[StringName, float] = {
+		&"close_journal": 0.22, &"show_key": 0.40, &"dim_ice": 0.15, &"wheel_blade": 0.54,
+		&"grip_token": 0.43, &"shelter_kin": VoxelSceneSound.Kin.STEP, &"set_staff": VoxelSceneSound.Petition.DOWN,
+	}
+	for word: StringName in at:
+		var run := stage.page(word, 2.0)
+		sound.sync(stage)
+		_check(sound._heard.is_empty(), "%s waits for the gesture" % word)
+		run.elapsed = at[word] * run.seconds
+		sound.sync(stage)
+		_check(not sound._heard.is_empty(), "%s accents the gesture" % word)
+		sound.sync(stage)
+		_check(sound._heard.is_empty(), "%s never rings twice on a held frame" % word)
+		var skipped := stage.page(word, 2.0)
+		skipped.elapsed = skipped.seconds
+		sound.sync(stage)
+		_check(sound._heard.is_empty(), "%s skips quietly" % word)
+	for word: StringName in [&"answer_watch", &"open_eyes", &"prostrate"]:
+		var silence := stage.page(word, 2.0)
+		silence.elapsed = 1.8
+		sound.sync(stage)
+		_check(sound._heard.is_empty(), "%s leaves the pause quiet" % word)
 
 
 func _check_reunion(stage: Stage, sound: VoxelSceneSound) -> void:

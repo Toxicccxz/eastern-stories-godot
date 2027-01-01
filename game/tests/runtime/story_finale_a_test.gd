@@ -32,6 +32,8 @@ var _failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_data()
+	await _test_muster(tree, "uncle")
+	await _test_muster(tree, "xiao")
 	for kind: String in ["kind", "hard", "uncle"]:
 		var session: WorldSessionController = await _session(tree)
 		match kind:
@@ -41,6 +43,56 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		session.free()
 		await tree.process_frame
 	return {"assertions": _count, "failures": _failures.duplicate()}
+
+
+## Preserve the marked ledger through a whole roll call, including presses
+## before a page has had time to finish its own gesture.
+func _test_muster(tree: SceneTree, who: String) -> void:
+	var session := await _session(tree)
+	var box := session.shared_ui().dialogue_box
+	GameContent.catalog().pacing().feel = TestFeel.production.but({"map_loading_slice_ms": 0, "dialogue_press_guard_ms": 0})
+	_ledger(session, who, "uncle" if who == "uncle" else "expose", false, ["霍铮回了寨"] if who == "uncle" else KIND)
+	var lake := MapPlaces.enter(session, LAKESIDE, ARRIVAL)
+	var stood := lake.player_body.global_position
+	var view := lake.get_node("MapView") as WorldVoxelView
+	var seen: Array[StringName] = []
+	for beat: int in 32:
+		await _settle(tree)
+		if not box.is_open():
+			if not seen.is_empty() and not lake.scene_running():
+				break
+			session.advance_npc_heartbeat(1.0)
+			continue
+		var show := view.staging_show.motion.muster
+		for run: WorldMapStaging.Run in lake.staging.takes():
+			seen.append(run.act)
+			match run.act:
+				&"gather_watch":
+					_check(show.company.size() == (2 if who == "uncle" else 8), "%s: actual guard at the landing (%d)" % [who, show.company.size()])
+				&"dim_ice":
+					_check(show.lamp != null and show.ice.is_finite() and show.focus == show.ice and show.focus.distance_to(VoxelMapGeometry.point(stood)) > 4.0, "look at the lit ice away from the landing")
+					if show.lamp != null:
+						lake.staging.advance(0.12 * run.seconds - run.elapsed)
+						await _settle(tree)
+						var bright := show.lamp.light_energy
+						lake.staging.advance(0.95 * run.seconds - run.elapsed)
+						await _settle(tree)
+						_check(show.lamp.light_energy < bright * 0.5, "the light dwindles (%f to %f at %f)" % [bright, show.lamp.light_energy, run.progress()])
+				&"answer_watch", &"bow":
+					var speaker: Node3D = view.actors[run.id]
+					_check(show.company.has(run.id) and show.focus.distance_to(speaker.position) < 1.65, "frame this reply")
+				&"wheel_blade":
+					lake.staging.advance(0.54 * run.seconds - run.elapsed)
+					await _settle(tree)
+					_check(show.bearer == run.id and show.gleam != null and show.gleam.visible, "the light catches the turned blade")
+		box.advance()
+	_check(seen.slice(0, 2) == [&"gather_watch", &"dim_ice"] and seen.has(&"answer_watch") and seen.has(&"wheel_blade") == (who == "uncle"), "%s: only the uncle turns the sword (%s)" % [who, seen])
+	_check(lake.player_body.global_position.is_equal_approx(stood) and session.player_runtime().state.marks.has("点过将"), "the watch leaves the player where the boat lands")
+	var motion := view.staging_show.motion.muster
+	_check(motion.lamp == null and motion.gleam == null and motion.company.is_empty() and view.occlusion.show.is_empty(), "all marks and lights released")
+	session.free()
+	TestFeel.restore()
+	await tree.process_frame
 
 
 func _test_data() -> void:

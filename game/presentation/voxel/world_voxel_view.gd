@@ -2636,6 +2636,7 @@ func _plant_contacts() -> PackedVector3Array:
 			contacts.append(actors[id].position)
 	if is_instance_valid(staging_show):
 		staging_show.motion.drops.bend_grass(contacts, camera.basis.x)
+		staging_show.motion.siblings.bend_grass(contacts)
 	if geometry.foliage.sward != null:
 		for animal: Node3D in geometry.critters:
 			contacts.append(animal.position)

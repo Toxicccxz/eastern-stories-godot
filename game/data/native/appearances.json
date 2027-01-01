@@ -792,10 +792,10 @@
       "height": "standard", "build": "standard", "shoes": "dark"
     },
     "native.npc.yulan_zhao_private": {
-      "note": "夜版天子，与朝服版同脸；手札记book；立绘 Muse 2026-11-07",
+      "note": "夜版天子，与朝服版同脸；养心殿演出里双手捧手札，合上后亮钥匙；立绘 Muse 2026-11-07",
       "coat": "ede7d7", "pants": "17181b", "skin": "e4b67d", "hair": "17181b",
-      "hair_style": "topknot", "headwear": "none", "beard": "none", "waist": "sash", "prop": "book",
-      "prop_color": "faf4e2", "accent": "343333", "height": "standard", "build": "standard",
+      "hair_style": "topknot", "headwear": "none", "beard": "none", "waist": "sash", "prop": "none",
+      "accent": "343333", "height": "standard", "build": "standard",
       "shoes": "dark"
     },
     "native.npc.palace_eunuch": {
@@ -977,7 +977,7 @@
     "native.npc.woodcutter_home": {"same_as": "native.npc.sick_woodcutter"},
     "native.npc.toutuo_hall": {"same_as": "sanyen.npc.monk"},
     "native.npc.toutuo_liuyun": {"same_as": "sanyen.npc.monk"},
-    "native.npc.green_cave_kid": {"note": "阿牛：青石村妇人家的男孩，八九岁，晒黑、瘦，短褂草鞋，背上背着妹妹小翠（势力线 绝尘 A）", "coat": "8a6a48", "pants": "5a4434", "skin": "e2a878", "hair": "241a16", "hair_style": "short", "headwear": "none", "beard": "none", "waist": "sash", "prop": "bundle_back", "bundle_color": "b06a6a", "accent": "6a4e3a", "height": "child", "build": "slim", "shoes": "straw"},
+    "native.npc.green_cave_kid": {"note": "阿牛：青石村妇人家的男孩，八九岁，晒黑、瘦，短褂草鞋，背上背着妹妹小翠（势力线 绝尘 A）", "coat": "8a6a48", "pants": "5a4434", "skin": "e2a878", "hair": "241a16", "hair_style": "short", "headwear": "none", "beard": "none", "waist": "sash", "prop": "piggyback", "prop_color": "cf6463", "accent": "6a4e3a", "height": "child", "build": "slim", "shoes": "straw"},
     "native.npc.green_mother": {"same_as": "green.npc.woman2"},
     "native.npc.juechen_liaochen": {"note": "了尘：绝尘子的大弟子，四十来岁，剃过又蓄起的短发挽小髻，洗白的浅灰道袍，腕上佛珠，手持金刚杖（势力线 绝尘 A；三十年前山烟寺的小沙弥）", "coat": "b4b8b0", "pants": "5e5a52", "skin": "e8b88a", "hair": "1e1c1a", "hair_style": "topknot", "headwear": "none", "beard": "none", "waist": "sash", "prop": "staff", "prop_color": "9f6297", "accent": "8a7a5a", "height": "standard", "build": "standard", "shoes": "dark"},
     "native.npc.liaochen_kneel": {"same_as": "native.npc.juechen_liaochen"},

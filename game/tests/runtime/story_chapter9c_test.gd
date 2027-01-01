@@ -46,6 +46,8 @@ func _test_data() -> void:
 	_check(quest.steps.size() >= 4 and quest.steps[2].step_id == &"decree" and quest.steps[3].step_id == &"choice", "第九章: way, audience, decree, choice")
 	var desk: ServiceDefinition = catalog.service(&"imperial.study.desk")
 	_check(desk != null and desk.act.verb == "比对" and desk.act.acts.size() == 6, "御案 · 比对: done, nothing yet, 印色, 印模, 钟嬷嬷, none of them")
+	var reader := NpcLifeBook.entry(&"native.npc.yulan_zhao_private")
+	_check(reader != null and reader.mode == NpcLifeBook.Mode.STILL and reader.pose == "stand", "after either audience the guide remains standing where the walk left him")
 	for id: StringName in [&"native.npc.night_guard_lanes", &"native.npc.night_guard_gate", &"native.npc.night_guard_garden"]:
 		var watch: NpcWatch = catalog.npc(id).dealings().watch
 		_check(watch.dim_when != null and watch.dim_scale_percent == 60, "%s: the 障眼符 shortens his eye" % id)

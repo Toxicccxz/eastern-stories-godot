@@ -34,7 +34,7 @@ const HAIR_STYLES: Array[String] = ["topknot", "ponytail", "double_bun", "long",
 const HEADWEAR: Array[String] = ["none", "straw_hat", "cloth_cap", "headscarf", "crown", "official_cap", "helmet"]
 const BEARDS: Array[String] = ["none", "moustache", "chin_three", "full", "long"]
 const WAISTS: Array[String] = ["belt", "sash", "apron", "none"]
-const PROPS: Array[String] = ["none", "sword_waist", "sword_back", "blade_back", "staff", "spear", "fan", "teapot", "basket_back", "umbrella", "gourd", "book", "needle", "lute", "hammer", "axe", "glaive", "whisk", "cleaver", "blade_waist", "blade_sword_waist", "bundle_back", "haw_pole", "hoe", "dipper", "flower_basket", "pick", "broom", "rod", "barrow"]
+const PROPS: Array[String] = ["none", "sword_waist", "sword_back", "blade_back", "staff", "spear", "fan", "teapot", "basket_back", "umbrella", "gourd", "book", "needle", "lute", "hammer", "axe", "glaive", "whisk", "cleaver", "blade_waist", "blade_sword_waist", "bundle_back", "piggyback", "haw_pole", "hoe", "dipper", "flower_basket", "pick", "broom", "rod", "barrow"]
 ## The tool a gesture (NpcLifeBook.GESTURES, DECISIONS「街上的人会动」) puts in a hand that holds
 ## nothing by its look.
 const GESTURE_TOOLS: Dictionary[String, String] = {
@@ -263,6 +263,8 @@ var pace: float = 0.0
 var clock: float = 0.0
 var torso: Node3D
 var hip_gourd: Node3D
+## A passenger shares the carrier's walk, fall and visibility. It has no map body.
+var passenger: Node3D
 var arms: Array[Node3D] = []
 var legs: Array[Node3D] = []
 var eyes: Node3D
@@ -300,6 +302,8 @@ var _plume: Node3D
 var _attention := 0.0
 var _palms := false
 var _shade_eyes := false
+## A held look takes precedence over the idle blink until the scene lets go.
+var staged_lids: float = -1.0
 var _incline := 0.0
 var _basket: Node3D
 var _sprig: Node3D
@@ -733,6 +737,38 @@ func _apron() -> void:
 	drawn.append("apron")
 
 
+## The smaller child is a figure in its own right but never a second follower.
+## Reuse the same rig when the passenger lets go and comes down.
+func _passenger() -> void:
+	var little := new()
+	little.configure({
+		"height": "child", "build": "slim", "hair_style": "double_bun",
+		"hair": _hex("hair", "241a16"), "coat": _hex("prop_color", "cf6463"),
+		"pants": "543840", "skin": _hex("skin", "e2a878"), "shoes": "straw",
+		"accent": "f1c788", "waist": "sash",
+	})
+	passenger = little
+	torso.add_child(little)
+	little.set_process(false)
+	little.take_guard("")
+	little.rest_on_back()
+
+
+func rest_on_back() -> void:
+	position = Vector3(0.09, 0.37, -0.34)
+	rotation = Vector3.ZERO
+	scale = Vector3.ONE * 0.81
+	var cling := VoxelFightPose.named(&"rest").copy()
+	cling.head = Vector2(0.22, 0.36)
+	cling.side = -0.10
+	cling.lead = Vector3(-0.12, -0.24, 0.90)
+	cling.off = Vector3(0.06, -0.24, 0.90)
+	cling.foot_lead = Vector3(-0.43, 0.22, 0.31)
+	cling.foot_off = Vector3(0.43, 0.22, 0.31)
+	seize_pose(cling)
+	show_pose()
+
+
 ## The one thing carried: in the right hand (arms[0], the figure's right), at the left hip or on
 ## the back.
 func _prop() -> void:
@@ -792,6 +828,8 @@ func _draw_prop(prop: String) -> void:
 			# 左佩刀，右佩剑 (严廷殷): the sabre at the left hip, the sword at the right.
 			_at_hip(0.3, 0.7, 0.11, metal, wood, "")
 			_at_hip(-0.3, 0.82, 0.06, metal, wood, tassel)
+		"piggyback":
+			_passenger()
 		"bundle_back":
 			# A long cloth-wrapped bundle across the back, tied near each end.
 			var cloth: String = _hex("bundle_color", "8a7a5a")
@@ -1800,6 +1838,8 @@ func _blink() -> void:
 	var lids: float = 0.12 if fmod(clock + _idle_offset,4.3)<0.13 else 1.0
 	if _lap_sword != null and _lap_sword.visible and torso.rotation.x > 0.15:
 		lids = 0.12
+	if staged_lids >= 0.0:
+		lids = staged_lids
 	if not is_equal_approx(eyes.scale.y, lids):
 		eyes.scale.y = lids
 
