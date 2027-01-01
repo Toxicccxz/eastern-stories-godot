@@ -8,7 +8,9 @@ const Wayside := preload("res://presentation/title/breeze/wayside.gd")
 const Meadow := preload("res://presentation/title/breeze/meadow.gd")
 const Traveler := preload("res://presentation/title/breeze/traveler.gd")
 const Air := preload("res://presentation/title/breeze/air.gd")
-const LAND := preload("res://assets/textures/title/snow_terrace.png")
+const Hamlet := preload("res://presentation/title/breeze/hamlet.gd")
+const Skyline := preload("res://presentation/title/breeze/skyline.gd")
+const Valley := preload("res://presentation/title/breeze/valley.gd")
 const LIGHT := preload("res://presentation/title/breeze/sunlight.gdshader")
 const EYE := Meadow.EYE
 const ASPECT := 16.0 / 9.0
@@ -29,6 +31,8 @@ var _heroine := Traveler.new(true)
 var _posts: Array[Node3D] = []
 var _addresses: Array[Vector2] = []
 var _air := Air.new()
+var _skyline := Skyline.new()
+var _valley := Valley.new()
 var _passage := ShaderMaterial.new()
 var _crop_height := 1.0
 var _close_up_scale := 1.0
@@ -55,7 +59,7 @@ func _init(definition: TitleScreenDefinition) -> void:
 	texture = _view.get_texture()
 	_camera.environment = _outdoor
 	_camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_camera.far = 130.0
+	_camera.far = 230.0
 	_view.add_child(_camera)
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -71,8 +75,6 @@ func _init(definition: TitleScreenDefinition) -> void:
 	_view.add_child(_hero)
 	_heroine.visible = false
 	_view.add_child(_heroine)
-	_day.add_child(_air)
-	_air.build(EYE, Vector2(ASPECT, 1.0) / Meadow.FOCAL)
 	cut_to(&"trail", false)
 
 
@@ -109,29 +111,27 @@ func _fit() -> void:
 	_view.size = Vector2i(roundi(ASPECT * height), height)
 
 
-static func _on_hill(uv: Vector2) -> Vector3:
-	if uv.y >= 0.64:
-		return Meadow.ground(uv)
-	var depth := lerpf(68.0, -Meadow.ground(Vector2(0.5, 0.64)).z, smoothstep(0.28, 0.64, uv.y))
-	var span := depth / Meadow.FOCAL
-	return EYE + Vector3((uv.x - 0.5) * ASPECT * span, (0.5 - uv.y) * span, -depth)
-
-
 func _landscape() -> void:
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Extend past the frame so the near ground still fills the shot when
-	# the camera drops behind the traveler at the end of character creation.
-	for row: int in range(-2, 116):
-		for corner: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]:
-			var uv := Vector2(lerpf(-0.10, 1.10, corner.x), (row + corner.y) / 100.0)
-			surface.set_normal(Vector3.UP)
-			surface.add_vertex(_on_hill(uv))
+	_day.add_child(_skyline)
+	_skyline.build()
+	_day.add_child(_valley)
+	_valley.build()
+	var town := Hamlet.new()
+	_day.add_child(town)
+	town.position = Trail.GATE
+	town.build()
+	_day.add_child(_air)
+	_air.build(town.position + town.banner, town.position + town.chimney)
+	var cap := PlaneMesh.new()
+	cap.size = Vector2(50.0, 36.0)
+	cap.subdivide_width = 124
+	cap.subdivide_depth = 95
 	var hillside := MeshInstance3D.new()
-	hillside.mesh = surface.commit()
+	hillside.mesh = cap
+	hillside.position.z = -18.0
+	hillside.custom_aabb = AABB(Vector3(-25, -13, -18), Vector3(50, 14, 36))
 	hillside.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_hills.shader = LIGHT
-	_hills.set_shader_parameter("hills", LAND)
 	_hills.set_shader_parameter("eye", EYE)
 	_hills.set_shader_parameter("focal_length", Meadow.FOCAL)
 	hillside.material_override = _hills
@@ -169,20 +169,16 @@ func _pass_verges() -> void:
 		var address := _addresses[i]
 		var ahead := trail.offset(address.x)
 		var prop := _posts[i]
-		prop.visible = ahead > -6.5 and ahead < 11.9
-		if not prop.visible:
-			continue
 		var path := trail.section(ahead)
 		var bank := signf(address.y) * path.y + address.y
-		var rise := -2.0 * smoothstep(8.3, 11.9, ahead)
-		prop.position = Vector3(path.x + bank, rise, Trail.FOOT_Z - ahead)
-		prop.rotation.y = trail.heading(ahead)
+		prop.position = Trail.ground(path.x + bank, ahead)
+		prop.quaternion = (Trail.tangent(prop.position) * Basis(Vector3.UP, trail.heading(ahead))).get_rotation_quaternion()
 
 
 func cut_to(place: StringName, heroine: bool) -> void:
 	scene = place
 	_day.visible = place == &"trail"
-	_passage.set_shader_parameter("anchor_y", 0.91 if _day.visible else 0.5)
+	_passage.set_shader_parameter("anchor", Vector2(0.43, 0.91) if _day.visible else Vector2(0.22, 0.5))
 	_sun.visible = _day.visible
 	_heroine.visible = _day.visible and heroine
 	_hero.visible = _day.visible and not heroine
@@ -231,19 +227,26 @@ func _pose(delta: float = 0.0) -> void:
 	_hills.set_shader_parameter("seconds", _seconds)
 	_meadow.sway(_seconds, wind, trail)
 	_air.drift(_seconds, wind)
+	_skyline.drift(_seconds)
+	_valley.drift(_seconds)
 	var heading := trail.heading(0.0)
 	var look_ahead := trail.heading(2.5) - heading
 	var x := trail.section(0.0).x
 	var pan := 0.32 * sin(trail.progress * Trail.FREQUENCY - 0.7)
 	var walker := _heroine if _heroine.visible else _hero
-	walker.rotation.y = heading
-	walker.position = Vector3(x, 0.0, Trail.FOOT_Z)
-	walker.pose(_seconds, wind, trail.distance, look_ahead, departure)
+	walker.position = Trail.ground(x, 0.0)
+	var turn := Basis(Vector3.UP, heading)
+	walker.basis = Trail.tangent(walker.position) * turn
+	walker.pose(_seconds, wind, trail.distance, look_ahead, departure, walker.basis.transposed() * turn)
 	var lead := smoothstep(0.0, 2.8, departure)
 	var arc := 0.09 * sin(0.47 * _seconds)
 	var lift := 0.052 * sin(0.61 * _seconds)
-	var depth := maxf(-0.17 - Trail.FOOT_Z, 4.3 / _crop_height)
-	var pitch := atan(0.76 * tan(deg_to_rad(39.0 * 0.5))) - atan2(EYE.y, depth)
+	# Pull back on wide screens to hold the silhouette of the roofs above
+	# the hat. Preserve the height of the planted foot after vertical cropping.
+	var wide := clampf(1.0 / _crop_height - 1.0, 0.0, 1.0)
+	var depth := -0.17 - Trail.FOOT_Z + 3.35 * wide
+	var half_span := tan(deg_to_rad(39.0 * 0.5)) * (1.0 + 0.32 * wide)
+	var pitch := atan((0.82 - 0.06 * _crop_height) * half_span) - atan2(EYE.y, depth)
 	_camera.position = Vector3(pan + arc - 0.14, EYE.y + lift, Trail.FOOT_Z + depth + 1.15 * lead)
 	_camera.rotation = Vector3(pitch, heading * 0.027, 0.0)
-	_camera.fov = 39.0 + sin(_seconds * 0.27) * 0.39 - lead
+	_camera.fov = rad_to_deg(2.0 * atan(half_span)) + sin(_seconds * 0.27) * 0.39 - lead

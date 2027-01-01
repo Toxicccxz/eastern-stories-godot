@@ -11,5 +11,5 @@ void fragment() {
 	float width = 0.017 + h * 0.22;
 	float opacity = 1.0 - smoothstep(0.0, width, abs(UV.x - centre + (n - 0.5) * width));
 	ALBEDO = mix(vec3(0.68, 0.8, 0.9), vec3(1.0, 0.93, 0.79), n);
-	ALPHA = opacity * (1.0 - smoothstep(0.16, 0.97, h)) * (0.34 + 0.74 * n) * (1.0 - smoothstep(22.0, 42.0, -VERTEX.z));
+	ALPHA = opacity * (1.0 - smoothstep(0.16, 0.97, h)) * (0.34 + 0.74 * n);
 }
