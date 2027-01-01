@@ -26,6 +26,7 @@ var failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary:
 	_check_cards()
 	_check_portrait_files()
+	_check_night_busts()
 	_check_player_busts()
 	_check_changes()
 	_check_resolve()
@@ -184,6 +185,23 @@ func _check_portrait_files() -> void:
 	_check(PersonPortraits.full("nobody.npc.at_all") == null, "someone without a picture shows none")
 	_check(PersonPortraits.fitted(PersonPortraits.BUST_SIZE, Vector2(300, 300), 1.5) == Vector2(128, 128) * 2 / 1.5, "two whole multiples in 300 screen pixels")
 	_check(PersonPortraits.fitted(PersonPortraits.FULL_SIZE, Vector2(1000, 100), 1.0) == Vector2(128, 256), "never under one")
+
+
+## The hair on 回眸 used to put the face far to the left even though the whole
+## silhouette was centred. Check the crown above the shoulders separately.
+func _check_night_busts() -> void:
+	for id: String in ["latemoon.npc.room.elon.turn", "native.npc.pei_lingyi.echo",
+			"native.npc.rong_suzhen.night", "native.npc.rong_suzhen.well", "native.npc.xie_zhaowei.array"]:
+		var texture := PersonPortraits.bust(id)
+		if texture == null:
+			_check(false, "%s has a dialogue bust" % id)
+			continue
+		var image := texture.get_image()
+		var silhouette := image.get_used_rect()
+		var size := image.get_size()
+		_check(silhouette.position.x > 0 and silhouette.end.x < size.x and silhouette.end.y == size.y, "%s clears both sides and meets the scroll" % id)
+		var head := image.get_region(Rect2i(0, 0, size.x, size.y / 4)).get_used_rect()
+		_check(head.has_area() and absf(head.get_center().x - size.x * 0.5) <= size.x / 8.0, "%s keeps the head in the middle quarter: %s" % [id, head])
 
 
 ## Other clothes for a while (`changes`): 沈疏雨 wears her night clothes, card and pictures, only at

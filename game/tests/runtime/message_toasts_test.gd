@@ -162,6 +162,7 @@ func _test_hud(tree: SceneTree) -> void:
 	hud.visible = true
 	hud.append_log_lines(["一句场景里的话"])
 	_check(hud.toasts().latest_text() == "一句场景里的话", "a scene line is a toast")
+	await _test_portrait(tree, session)
 	hud.open_inventory()
 	await tree.process_frame
 	_check(hud.inventory_is_open() and not hud.toasts().is_suppressed(), "背包 open: toasts still come (it shows no lines of its own)")
@@ -237,6 +238,36 @@ func _test_hud(tree: SceneTree) -> void:
 	hud.message_log.clear()
 	_check(ledger.entries.is_empty(), "clear empties all records")
 	session.free()
+	await tree.process_frame
+
+
+## At 720p two three-line messages reach the feet of the person on 查看.
+func _test_portrait(tree: SceneTree, session: WorldSessionController) -> void:
+	var before := tree.root.size
+	tree.root.size = Vector2i(1280, 720)
+	var hud := session.shared_ui()
+	var stack := hud.toasts()
+	var inn := session.active_map() as WorldMapController
+	var waiter := MapPlaces.npc_at(session, &"snow.inn.main_floor.inn.waiter.1")
+	_check(inn.place_player(&"snow.inn.main_floor", Vector2(0, -105)), "beside the waiter")
+	for frame: int in 20:
+		await tree.process_frame
+	stack.clear()
+	var lines: Array[String] = ["先来的" + "字".repeat(57), "后来的" + "字".repeat(57)]
+	hud.append_log_lines(lines)
+	_frames(stack, 0.05, 20)
+	_check(stack.shown_texts() == lines and stack.standing_rect().has_area(), "two long messages at the foot")
+	_check(waiter != null and hud.interact_with(waiter.character_id), "look at the waiter")
+	await tree.process_frame
+	hud.append_log_lines(["查看时又来的一句"])
+	stack._process(30.0)
+	_check(hud.interaction_panel.portrait() != null and not stack.standing_rect().has_area(), "nothing covers the portrait")
+	hud.dismiss_current_panel()
+	_check(stack.visible and stack.shown_texts() == lines and stack.has_waiting(), "both messages resume with the new one in line")
+	_frames(stack, 0.25, 32)
+	_check(stack.shown_texts().has("查看时又来的一句"), "the queued line is shown after 查看")
+	stack.clear()
+	tree.root.size = before
 	await tree.process_frame
 
 
