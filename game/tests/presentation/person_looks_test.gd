@@ -187,21 +187,25 @@ func _check_portrait_files() -> void:
 	_check(PersonPortraits.fitted(PersonPortraits.FULL_SIZE, Vector2(1000, 100), 1.0) == Vector2(128, 256), "never under one")
 
 
-## The hair on 回眸 used to put the face far to the left even though the whole
-## silhouette was centred. Check the crown above the shoulders separately.
+## Hair and arms can run out of frame. Pin a pixel from each original face at
+## its new position on the centre line so a shifted or zoomed crop is caught.
 func _check_night_busts() -> void:
-	for id: String in ["latemoon.npc.room.elon.turn", "native.npc.pei_lingyi.echo",
-			"native.npc.rong_suzhen.night", "native.npc.rong_suzhen.well", "native.npc.xie_zhaowei.array"]:
+	var faces: Dictionary[String, Color] = {
+		"latemoon.npc.room.elon.turn": Color8(213, 131, 100),
+		"native.npc.pei_lingyi.echo": Color8(228, 160, 130),
+		"native.npc.rong_suzhen.night": Color8(211, 148, 122),
+		"native.npc.rong_suzhen.well": Color8(201, 132, 105),
+		"native.npc.xie_zhaowei.array": Color8(220, 151, 118),
+	}
+	for id: String in faces:
 		var texture := PersonPortraits.bust(id)
 		if texture == null:
 			_check(false, "%s has a dialogue bust" % id)
 			continue
 		var image := texture.get_image()
 		var silhouette := image.get_used_rect()
-		var size := image.get_size()
-		_check(silhouette.position.x > 0 and silhouette.end.x < size.x and silhouette.end.y == size.y, "%s clears both sides and meets the scroll" % id)
-		var head := image.get_region(Rect2i(0, 0, size.x, size.y / 4)).get_used_rect()
-		_check(head.has_area() and absf(head.get_center().x - size.x * 0.5) <= size.x / 8.0, "%s keeps the head in the middle quarter: %s" % [id, head])
+		_check(silhouette.position.y > 0 and silhouette.end.y == image.get_height(), "%s clears the top and meets the scroll" % id)
+		_check(image.get_pixel(64, 49) == faces[id], "%s keeps the original face on the centre line" % id)
 
 
 ## Other clothes for a while (`changes`): 沈疏雨 wears her night clothes, card and pictures, only at
