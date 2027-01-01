@@ -221,8 +221,10 @@ const LIE_LIFT: float = 0.2
 var frame: Node3D
 ## Where the palm meets a sheathed weapon at the left hip, in the torso's space.
 var hilt := Vector3.INF
-## A second, sheathed sword on the right: the whole thing comes off the belt.
+## A sword that comes off the belt whole (the right one if carrying two).
 var hip_sword: Node3D
+## Drawing a blade leaves its empty scabbard on the belt.
+var _hip_grip: Node3D
 ## The weapon drawn in its hand ("" none) and the node that holds it.
 var armed: String = ""
 var _weapon: Node3D
@@ -1054,7 +1056,8 @@ func _at_hip(x: float, long: float, wide: float, metal: String, wood: String, ta
 	var centre := Vector3(x, 0.56, 0.1)
 	var along := Vector3(0, cos(0.5), sin(0.5))
 	var belt := torso
-	if x < 0.0:
+	var sword := x < 0.0 or _word("prop", "none") == "sword_waist"
+	if sword:
 		# Pivot the whole sword at the sheath's centre, +Y to the grip.
 		# Keep the boxes in torso space for the wearer's height and build.
 		hip_sword = Node3D.new()
@@ -1065,6 +1068,10 @@ func _at_hip(x: float, long: float, wide: float, metal: String, wood: String, ta
 		hip_sword.add_child(belt)
 		belt.transform = hip_sword.transform.inverse()
 	_tilted(belt, centre, Vector3(wide, long, 0.07), sheath, Vector3(0.5, 0, 0))
+	if sword:
+		_hip_grip = Node3D.new()
+		belt.add_child(_hip_grip)
+		belt = _hip_grip
 	_tilted(belt, centre + along*(long/2.0 + 0.02), Vector3(0.14, 0.04, 0.08), metal, Vector3(0.5, 0, 0))
 	var handle := centre + along*(long/2.0 + 0.14)
 	_tilted(belt, handle, Vector3(0.05, 0.18, 0.05), wood, Vector3(0.5, 0, 0))
@@ -1947,6 +1954,8 @@ func take_guard(weapon: String, seconds: float = 0.0) -> void:
 
 
 func _show_equipment() -> void:
+	if _hip_grip != null:
+		_hip_grip.visible = _guard <= 0.5 or armed != "sword"
 	if _gear == null:
 		return
 	if _gear.primary != null:

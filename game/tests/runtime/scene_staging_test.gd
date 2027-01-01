@@ -57,6 +57,10 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_the_scene(tree)
 	await _check_snatch(tree)
 	await _check_charge(tree)
+	await _check_props(tree, &"village.seal_altar", &"village.seal_altar.pool_arrival", [&"surface"])
+	await _check_props(tree, &"niling.yard", &"niling.yard.hall_return", [&"hold_sword", &"give_order", &"wheel_round", &"press_in"])
+	await _check_props(tree, &"cloud.god2", &"", [&"press_list", &"turn_list", &"name_list"])
+	await _check_props(tree, &"snow.innerhall", &"", [&"guide_wrist", &"rest_shield", &"watch_lesson"])
 	await _check_props(tree, &"canyon.road", &"canyon.road.snow_arrival", [&"bar_road", &"shove_barrow", &"spring_out"])
 	await _check_props(tree, &"canyon.camp8", &"", [&"lay_sword", &"escort_out", &"cloak_out"])
 	await _check_props(tree, &"niling.winch", &"niling.winch.rope_arrival", [&"unpack_book", &"chant", &"part_gate", &"file_out", &"welcome"])
@@ -980,6 +984,21 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 	await _frames(tree, 4)
 	var state := session.player_runtime().state
 	match zone:
+		&"village.seal_altar":
+			StoryFixtures.chapter7_done(session)
+			for key: String in ["main.chapter8/lake", "main.chapter8/cave", "main.chapter8/pool"]:
+				StoryFixtures._write(state, key)
+			for mark: String in ["下了湖底", "到了冰龙厅", "看过封坛"]:
+				state.marks[mark] = 1
+		&"niling.yard":
+			StoryFixtures.niling_ledger(session, "lin", true, 1)
+			session.wear_player_item((session.active_map() as WorldMapController).give_new_item_to_player(&"native:niling/black_crown"))
+		&"cloud.god2":
+			StoryFixtures.chapter4_kept(session)
+			StoryFixtures.dongfang_coppered(session, true, true)
+		&"snow.innerhall":
+			StoryFixtures.fonxan_book_given(session, true)
+			state.marks["大秦人留下了"] = 1
 		&"canyon.road":
 			state.marks["看过镖单"] = 1
 			StoryFixtures.zhenyuan_taken(session)
@@ -1013,11 +1032,11 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 	session.record_journal()
 	var map: WorldMapController
 	if point.is_empty():
-		# The only markers inside the tent are occupied by the general and his adviser.
-		_check(ChapterStart.place(session, zone).is_empty(), "enter on open ground in the tent")
+		_check(ChapterStart.place(session, zone).is_empty(), "enter on open ground in %s" % zone)
 		map = session.active_map() as WorldMapController
-		var doorway := MapPlaces.doorway(map, &"canyon.camp7", zone)
-		_check(map.place_player(zone, doorway.move_toward(MapPlaces.zone_centre(map, zone), 6.0)), "the player just crossed into the tent")
+		if zone == &"canyon.camp8":
+			var doorway := MapPlaces.doorway(map, &"canyon.camp7", zone)
+			_check(map.place_player(zone, doorway.move_toward(MapPlaces.zone_centre(map, zone), 6.0)), "the player just crossed into the tent")
 	else:
 		map = MapPlaces.enter(session, zone, point)
 	WorldStoryPresence.stage(session, map)
@@ -1052,6 +1071,9 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 			continue
 		last = box.line()
 		await _frames(tree, 3)
+		if zone == &"village.seal_altar" and last.contains("念给我听"):
+			var entrant := map.npcs.first_npc_in_zone(&"native.npc.shang_jue_lake", zone)
+			concealed = entrant != null and map.staging.unseen(entrant.character_id) and not (view.actors[entrant.character_id] as Node3D).visible
 		if view.staging_show != null:
 			motion = view.staging_show.motion
 		var act: StringName = &""
@@ -1062,7 +1084,9 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 				await _check_prop_motion(tree, map, motion, run)
 				# A page may pass between frames. The next sync must be able
 				# to reconstruct its result without any previous render.
-				if act == &"unroll":
+				if act == &"press_list":
+					motion.names.sync(view, map.staging, false)
+				elif act == &"unroll":
 					motion.papers.sync(view, map.staging, false)
 				elif act == &"lay_sword":
 					motion.surrender.sync(view, map.staging, false)
@@ -1074,6 +1098,14 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 		_press(hud)
 		await _frames(tree, 3)
 		match act:
+			&"surface":
+				_check(not motion.surface.visible and box.line().contains("拔了它"), "one press lands him and clears the spray")
+			&"press_list":
+				_check(motion.names.paper.visible and motion.names.cup.position.distance_to(motion.names.paper.position) < 0.5, "the cup holds the folded sheet after a cut")
+			&"turn_list":
+				_check(motion.names.cup.position.distance_to(motion.names.paper.position) > 1.0 and motion.names._name == null, "the sheet reaches the far side before a name is legible")
+			&"guide_wrist":
+				_check(is_zero_approx(motion.lesson.blade.basis.z.y), "one press leaves the pupil's blade level")
 			&"lay_sword":
 				_check(motion.surrender.sword != null and motion.surrender.sword.visible, "the sword rests on the desk through the confession")
 			&"escort_out":
@@ -1108,6 +1140,14 @@ func _check_props(tree: SceneTree, zone: StringName, point: StringName, expected
 	_check(map.player_body.global_position.is_equal_approx(stood), "%s never relocates the player" % zone)
 	var after := map.inventory_state().direct_children(holder)
 	match zone:
+		&"village.seal_altar":
+			_check(concealed and state.marks.has("商玦劝过你") and not map.staging.witness.is_finite(), "the witness speaks before the entrance, then the scene clears")
+		&"niling.yard":
+			_check(map.staging.order == null and state.marks.has("被识破"), "the order passes to the fight")
+		&"cloud.god2":
+			_check(map.staging.list_press == null and map.staging.list_turn == null and map.staging.list_name == null and motion.names.paper == null, "the table is clear")
+		&"snow.innerhall":
+			_check(map.staging.lesson == null and map.staging.shield == null and map.staging.watcher == null and motion.lesson.blade == null and motion.lesson.shield == null, "the class and its weapons disperse")
 		&"canyon.road":
 			_check(concealed, "the masked man waits out of sight for the opening line")
 			_check(map.staging.roadblock == null and state.marks.has("见过劫镖"), "the ambush passes to the fight")
@@ -1138,6 +1178,41 @@ func _check_prop_motion(tree: SceneTree, map: WorldMapController, motion: VoxelS
 	var stood := body.global_position
 	var view := map.get_node("MapView") as WorldVoxelView
 	match run.act:
+		&"surface":
+			_check(motion.surface.visible and motion.surface.pool.is_finite() and not map.staging.unseen(run.id), "a disturbance in the real pool, no longer hidden")
+			map.staging.advance(1.5 - run.elapsed)
+			await _frames(tree, 2)
+			var diver := view.actors[run.id] as Node3D
+			_check(diver.position.y > 0.5 and stood == body.global_position, "the leap is only in the picture")
+		&"hold_sword", &"give_order":
+			_check(map.staging.order == run and motion.unmask.focus.is_finite(), "the waiting swordsman holds the frame")
+		&"wheel_round", &"press_in":
+			_check(run.guards.size() == 2 and run.guards[0] != run.guards[1], "a pair of distinct sentries turns to answer")
+			if run.act == &"press_in":
+				map.staging.advance(motion.unmask.LAND - run.elapsed)
+				await _frames(tree, 2)
+				_check(motion.unmask.impact > 0.0, "the first landing is accented")
+		&"press_list":
+			_check(motion.names.paper != null and not motion.names.paper.visible, "the paper starts inside a sleeve")
+		&"turn_list":
+			map.staging.advance(1.09 - run.elapsed)
+			await _frames(tree, 2)
+			_check(motion.names.paper.position.y > 0.28 and motion.names._name == null, "the sheet lifts and turns, still anonymous")
+		&"name_list":
+			_check(motion.names._name != null and motion.names._name.text == tr("瑷伦"), "the guardian's name arrives with the line")
+		&"guide_wrist":
+			var teacher := (view.actors[run.id] as Node3D).get_child(0) as Person
+			var pupil := (view.actors[run.other_id] as Node3D).get_child(0) as Person
+			map.staging.advance(1.37 - run.elapsed)
+			await _frames(tree, 2)
+			_check(teacher.fist(1).distance_to(pupil.fist(0)) < 0.21 and motion.lesson.blade.basis.z.y > 0.2, "the teacher takes the wrist before lowering the blade")
+		&"rest_shield":
+			var raised := motion.lesson.shield.position.y
+			map.staging.advance(2.99 - run.elapsed)
+			await _frames(tree, 2)
+			_check(motion.lesson.shield.position.y < raised and is_zero_approx(motion.lesson.copy.basis.z.y), "the shield is down and the second bamboo blade level")
+		&"watch_lesson":
+			_check(map.staging.watcher == run and motion.lesson.focus.is_finite(), "the silent figure in the veranda")
 		&"bar_road":
 			_check(motion.barrow.mask != null and motion.barrow.cart != null, "a masked man rises ahead of the cart")
 		&"shove_barrow":

@@ -38,6 +38,12 @@ extends RefCounted
 ## - ward_flame {item, toward}: spread a garment against a blast. burn_mantle: it burns to ash.
 ## - pierce {toward}: run a sword through a person from behind. channel {toward}: tend a wound.
 ## - hand / toss {item, to}: a small thing goes from its hand to another's — straight, or in an arc.
+## - surface {toward}: cut from the witness to a figure rising from the water. hold_sword / give_order {toward}:
+##   keep the sword down. wheel_round / press_in {toward}: the named watchers turn and close in.
+## - press_list / turn_list {toward}: hold a folded sheet under a cup, turn it over.
+##   name_list {as}: reveal the name only as it is read out.
+## - guide_wrist / rest_shield / watch_lesson {toward}: lower a pupil's blade,
+##   put a shield down to copy the stroke, watch from a distance.
 ## - conceal: out of sight until the next action. carry {item}: lift it in both hands.
 ##   snatch {from, item}: plunge down and wrest it away. vault {to, item}: spring away,
 ##   shedding a different thing the act has dropped. chase {by}: rush out on the call to go.
@@ -117,6 +123,17 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"dragon_sweep": {"prop": true},
 	&"ward_flame": {"place": "toward", "needs": true, "item": true},
 	&"burn_mantle": {},
+	&"surface": {"place": "toward", "needs": true, "person": true},
+	&"hold_sword": {"place": "toward", "needs": true, "person": true, "as": true},
+	&"give_order": {"place": "toward", "needs": true, "person": true},
+	&"wheel_round": {"place": "toward", "needs": true, "person": true},
+	&"press_in": {"place": "toward", "needs": true, "person": true},
+	&"press_list": {"place": "toward", "needs": true, "person": true},
+	&"turn_list": {"place": "toward", "needs": true, "person": true},
+	&"name_list": {"prop": true},
+	&"guide_wrist": {"place": "toward", "needs": true, "person": true},
+	&"rest_shield": {"place": "toward", "needs": true, "person": true},
+	&"watch_lesson": {"place": "toward", "needs": true, "person": true},
 	&"conceal": {},
 	&"carry": {"item": true},
 	&"snatch": {"place": "from", "needs": true, "person": true, "item": true},
