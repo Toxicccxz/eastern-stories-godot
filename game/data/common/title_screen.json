@@ -31,17 +31,21 @@
 		"close_ups": {
 			"market": {
 				"map": "city.main", "cast_zone": "city.bridge", "frame": "night",
-				"focus": [1248, 3588], "height": 39, "span": 272, "yaw": 40, "pitch": 33, "radius": 548,
+				"focus": [1248, 3588], "height": 39, "span": 272, "yaw": 40, "pitch": 33, "crop": [700, 3040, 1796, 4136],
 				"audience": ["woman", "man", "student", "client"]
 			},
-			"maples": {"map": "waterfog.terrace", "frame": "dusk", "focus": [449, 289], "height": 81, "span": 235, "yaw": 31, "pitch": 17, "radius": 268},
-			"skiff": {"map": "village.midlake", "frame": "night", "focus": [104, 57], "height": 44, "span": 402, "yaw": -33, "pitch": 24, "isolate": "skiff"},
+			"maples": {"map": "waterfog.terrace", "frame": "dusk", "focus": [449, 289], "height": 81, "span": 235, "yaw": 31, "pitch": 17, "crop": [181, 21, 717, 557]},
+			"pavilion": {
+				"map": "waterfog.mountain", "frame": "dusk",
+				"focus": [1303, 1066], "height": 82, "span": 375, "yaw": -46, "pitch": 16,
+				"crop": [793, 704, 1813, 1576], "pan_offset_seconds": -2
+			},
 			"inn": {"map": "snow.inn", "cast_zone": "snow.inn.main_floor", "frame": "day", "focus": [-241, -102], "height": 52, "span": 169, "yaw": 24, "pitch": 15}
 		},
 		"choices": {
 			"NewGameButton": {"scene": "trail", "heroine": false, "weather": "petal"},
 			"ContinueButton": {"scene": "maples", "weather": "needle"},
-			"LoadButton": {"scene": "skiff", "weather": "mote"},
+			"LoadButton": {"scene": "pavilion", "weather": "mote"},
 			"RecoveryButton": {"scene": "inn", "weather": "dust"},
 			"MenuSettingsButton": {"scene": "market", "weather": "mote"},
 			"QuitButton": {"scene": "lake", "heroine": true, "weather": "petal"}

@@ -145,13 +145,13 @@ func _test_rules() -> void:
 	title.title_scene = &"maples"
 	var maples := rules.mix(title, "town")
 	_check(maples.layers.size() == 2 and maples.layers.has(&"wind_forest") and maples.layers.get(&"leaves", INF) < forest.layers[&"leaves"], "the maple steps carry soft leaves and wind")
-	title.title_scene = &"skiff"
-	var skiff := rules.mix(title, "town")
-	_check(skiff.layers.size() == 2 and skiff.layers.has(&"night_still") and skiff.layers.get(&"stream", INF) < bridge.layers[&"stream"], "night on the open lake has gentler water than the bridge")
+	title.title_scene = &"pavilion"
+	var pavilion := rules.mix(title, "town")
+	_check(pavilion.layers.keys() == [&"wind_forest"] and pavilion.layers[&"wind_forest"] > maples.layers[&"wind_forest"], "only the wind carries from the maple steps to the open pavilion")
 	title.title_scene = &"inn"
 	var tea := rules.mix(title, "town")
 	_check(tea.layers.keys() == [&"inn_murmur"] and tea.layers[&"inn_murmur"] < hall.layers[&"inn_murmur"], "only the inn's low voices reach the tea table")
-	for shot: AmbienceMix in [maples, skiff, tea]:
+	for shot: AmbienceMix in [maples, pavilion, tea]:
 		_check(shot.sprinkles.is_empty() and is_equal_approx(shot.fade_seconds, breeze.fade_seconds), "the close-ups use the same short fade without incidental sounds")
 	title.screen = MusicContext.Screen.LOADING
 	_check(rules.mix(title, "town").layers.is_empty(), "loading leaves the title landscape behind")
@@ -389,13 +389,13 @@ func _test_new_game(tree: SceneTree) -> void:
 	var voice_count := director.get_child_count()
 	var title := AmbienceContext.new()
 	var birds: AudioStreamPlayer = director._players.get(&"dawn_chorus")
-	for scene: StringName in [&"market", &"maples", &"skiff", &"inn", &"lake", &"market", &"trail"]:
+	for scene: StringName in [&"market", &"maples", &"pavilion", &"inn", &"lake", &"market", &"trail"]:
 		title.title_scene = scene
 		director.apply(director.rules.mix(title, ""))
 		_check(director.get_child_count() == voice_count, "turning to %s keeps the same pool of title voices" % scene)
 	await tree.create_timer(1.35).timeout
 	_check(birds != null and director._players.get(&"dawn_chorus") == birds and birds.playing, "a quick return to the trail cancels the old stop")
-	for sound: StringName in [&"town_crowd", &"stream", &"leaves", &"night_still", &"inn_murmur"]:
+	for sound: StringName in [&"town_crowd", &"stream", &"leaves", &"inn_murmur"]:
 		_check(director._title_voices.has(sound) and not director._title_voices[sound].playing, "%s falls silent after returning to the trail" % sound)
 	_check(PublicNewGameTestFixture.request(shell), "New Game")
 	await _frames(tree, 4)

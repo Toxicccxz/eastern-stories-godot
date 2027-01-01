@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Main menu scenery, travelers and weather, plus the logo's baked ink masks per language.
 ## The choice of traveler here only dresses the menu. The player picks a character in setup.
-const SCENES: Array[StringName] = [&"trail", &"lake", &"market", &"maples", &"skiff", &"inn"]
+const SCENES: Array[StringName] = [&"trail", &"lake", &"market", &"maples", &"pavilion", &"inn"]
 const WEATHERS: Array[StringName] = [&"snow", &"petal", &"mote", &"needle", &"dust"]
 
 
@@ -17,7 +17,6 @@ class Choice:
 class CloseUp:
 	var map_id: StringName
 	var cast_zone: StringName
-	var isolate: String
 	var audience: Array[String]
 	var frame: String
 	var focus: Vector2
@@ -25,7 +24,8 @@ class CloseUp:
 	var span: int
 	var pitch: int
 	var yaw: int
-	var radius: int
+	var crop: Rect2
+	var pan_offset_seconds: int
 
 
 var close_ups: Dictionary[StringName, CloseUp] = {}
@@ -118,7 +118,6 @@ func _read_close_ups(shots: ContentRecordReader) -> void:
 		var view := CloseUp.new()
 		view.map_id = StringName(shot.required_text("map"))
 		view.cast_zone = StringName(shot.text("cast_zone"))
-		view.isolate = shot.text("isolate")
 		view.audience = shot.text_list("audience")
 		view.frame = shot.required_text("frame")
 		var focus := shot.integer_list("focus")
@@ -130,9 +129,15 @@ func _read_close_ups(shots: ContentRecordReader) -> void:
 		view.span = shot.required_integer("span")
 		view.pitch = shot.required_integer("pitch")
 		view.yaw = shot.required_integer("yaw")
-		view.radius = shot.integer("radius")
-		if view.span <= 0 or view.radius < 0 or view.pitch <= 0 or view.pitch >= 90:
-			shot.fail("", "expected a positive span, nonnegative radius and a pitch between 0 and 90")
+		if shot.has("crop"):
+			var crop := shot.integer_list("crop")
+			if crop.size() == 4 and crop[2] > crop[0] and crop[3] > crop[1]:
+				view.crop = Rect2(crop[0], crop[1], crop[2] - crop[0], crop[3] - crop[1])
+			else:
+				shot.fail("crop", "expected map [left, top, right, bottom]")
+		view.pan_offset_seconds = shot.integer("pan_offset_seconds")
+		if view.span <= 0 or view.pitch <= 0 or view.pitch >= 90:
+			shot.fail("", "expected a positive span and a pitch between 0 and 90")
 		if StringName(name) not in SCENES or name in ["trail", "lake"]:
 			shot.fail("", "unknown close-up")
 		shot.finish()

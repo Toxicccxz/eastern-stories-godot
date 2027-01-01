@@ -212,9 +212,8 @@ func _title(out: AmbienceMix, scene: StringName) -> void:
 		&"maples":
 			_add(out, {"sound": "leaves"}, -18.0, false)
 			_add(out, {"sound": "wind_forest"}, -22.0, false)
-		&"skiff":
-			_add(out, _water.get("kinds", {}).get("lake", {}), -6.0, false)
-			_add(out, {"sound": "night_still"}, -22.0, false)
+		&"pavilion":
+			_add(out, {"sound": "wind_forest"}, -15.0, false)
 		&"inn":
 			_add_layers(out, _rooms.get("inn_hall", {}).get("layers", []), -12.0, false, "day")
 

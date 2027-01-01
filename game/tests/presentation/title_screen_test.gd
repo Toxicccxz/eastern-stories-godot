@@ -78,6 +78,10 @@ func _test_data() -> void:
 	var reader := ContentRecordReader.new({"choices": {"NewGameButton": {"weather": "rain", "scene": "atlas"}}, "logo_width_px": 10}, "test", errors)
 	TitleScreenDefinition.from_record(reader)
 	_check(errors.size() == 3, "an unknown weather, an unknown scene and a tiny logo are refused: %s" % [errors])
+	errors.clear()
+	var invalid := {"map": "waterfog.mountain", "frame": "dusk", "focus": [8, 8], "height": 20, "span": 150, "yaw": 0, "pitch": 15, "crop": [0, 32, 64, 16]}
+	TitleScreenDefinition.from_record(ContentRecordReader.new({"choices": {}, "close_ups": {"pavilion": invalid}}, "test", errors))
+	_check(errors.size() == 1 and "crop" in errors[0], "inverted scenery bounds are refused")
 
 
 func _test_gait(walker: Traveler) -> void:
@@ -301,7 +305,7 @@ func _test_wide_screens(tree: SceneTree) -> void:
 	# At the same instant, the top and bottom of each vista should be
 	# identical on 16:9 and 32:9 after the viewport crop.
 	var road := title.terrace
-	for place: StringName in [&"market", &"lake", &"maples", &"skiff", &"inn"]:
+	for place: StringName in [&"market", &"lake", &"maples", &"pavilion", &"inn"]:
 		road.size = Vector2(1280, 720)
 		road.cut_to(place, false)
 		var half_height := tan(deg_to_rad(road._camera.fov * 0.5)) if place == &"lake" else road._camera.size * 0.5
@@ -367,13 +371,15 @@ func _test_shell(tree: SceneTree) -> void:
 		_check(button.disabled and tree.root.gui_get_focus_owner() == focus and not road._hero.visible and not road._heroine.visible, "%s has no traveler and the command stays disabled" % place)
 		if button == shell.load_button:
 			var air := detail.geometry.ambience
-			_check(place == &"skiff" and detail.shot.frame == "night" and not air._veils.is_empty(), "Load looks out on the mist at night")
-			_check(detail._reflection != null and detail._reflection.is_visible_in_tree(), "the stern light reaches the lake")
-			if _check(air._floating.size() == 1 and air._blinks.is_empty(), "a single boat, without the dive flashes"):
-				var boat: Node3D = air._floating[0]["node"]
-				var pose := boat.transform
+			_check(place == &"pavilion" and detail.shot.map_id == &"waterfog.mountain" and detail.shot.frame == "dusk", "Load looks out from the mountainside at dusk")
+			var roofs := detail.geometry.cutaway_roofs
+			_check(roofs.size() == 1 and roofs[0]["node"].is_visible_in_tree(), "the cropped view keeps the pavilion roof")
+			if _check(not air._birds.is_empty() and not air._veils.is_empty(), "birds above the cloud sea"):
+				var bird: Node3D = air._birds[0]["node"]
+				var start_position := bird.position
+				var drift := air._travel
 				await tree.create_timer(0.25).timeout
-				_check(not boat.transform.is_equal_approx(pose), "the fishing boat rocks with the water")
+				_check(not bird.position.is_equal_approx(start_position) and not air._travel.is_equal_approx(drift), "birds and clouds move while Load is selected")
 		button.mouse_exited.emit()
 		await tree.create_timer(0.13).timeout
 		_check(not detail.can_process() and road._day.visible and shell.ambience.title_scene == &"trail", "%s sleeps once the pointer leaves" % place)

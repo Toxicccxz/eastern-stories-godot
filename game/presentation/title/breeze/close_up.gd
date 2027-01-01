@@ -13,7 +13,6 @@ var geometry := VoxelMapGeometry.new()
 var light := VoxelLighting.new()
 var fair: StreetLife
 var _canopy: Canopy
-var _reflection: MeshInstance3D
 var _spectators: Array[Person] = []
 var _wind := VoxelWind.new()
 var _leaves := VoxelOcclusion.new()
@@ -24,6 +23,7 @@ var _quality := -1
 
 func build(spec: TitleScreenDefinition.CloseUp) -> void:
 	shot = spec
+	_time = shot.pan_offset_seconds
 	_focus = VoxelMapGeometry.point(shot.focus, shot.height / UNIT)
 	var definition := GameContent.catalog().map(shot.map_id)
 	var scene := load(definition.scene_path) as PackedScene
@@ -33,10 +33,8 @@ func build(spec: TitleScreenDefinition.CloseUp) -> void:
 	layout["flora"] = VoxelMapGeometry.merge_flora(view._region_file("flora.json"), layout.get("flora", {}))
 	var profile := VoxelLighting.merge_profile(view._region_light(layout.get("indoor", false)), layout.get("light", {}))
 	profile.erase("carried")
-	if shot.radius > 0:
-		_crop(map, layout, Rect2(shot.focus, Vector2.ZERO).grow(shot.radius))
-	if not shot.isolate.is_empty():
-		_isolate(layout)
+	if shot.crop.has_area():
+		_crop(map, layout, shot.crop)
 	layout["outside"] = "mist"
 	add_child(geometry)
 	geometry.make(map, layout)
@@ -60,8 +58,6 @@ func build(spec: TitleScreenDefinition.CloseUp) -> void:
 	_apply_quality()
 	light.set_frame(shot.frame, true)
 	light.advance(1.0, _focus)
-	if not shot.isolate.is_empty() and light.lamps.size() == 1 and not geometry.water.levels.is_empty():
-		_lantern_reflection()
 	_wind.indoor = geometry.indoor
 	geometry.ambience.observer = shot.focus
 	geometry.ambience.night = light.amount
@@ -71,49 +67,6 @@ func build(spec: TitleScreenDefinition.CloseUp) -> void:
 		_canopy.build(layout["canopy_light"])
 		add_child(_canopy)
 	_depth_of_field()
-
-
-## Keep the map's water and moving mist. Leave the distant shore and the
-## flashes that mark a dive in the playable map, outside the portrait.
-func _isolate(layout: Dictionary) -> void:
-	var subjects: Array[Dictionary] = []
-	for prop: Dictionary in layout.get("props", []):
-		if prop["kind"] != shot.isolate:
-			continue
-		# In a night close-up the lamp paper should shine with its light.
-		if shot.frame == "night" and prop.has("lantern"):
-			prop["lantern"] = String(prop["lantern"]).get_slice(":", 0) + ":glow"
-		subjects.append(prop)
-	layout["props"] = subjects
-
-
-func _lantern_reflection() -> void:
-	_reflection = MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2.ONE * 4.4
-	_reflection.mesh = plane
-	_reflection.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var paint := ShaderMaterial.new()
-	paint.shader = preload("res://presentation/voxel/shaders/lantern_reflection.gdshader")
-	paint.render_priority = 1
-	paint.set_shader_parameter("hue", light.lamps[0].light_color)
-	_reflection.material_override = paint
-	add_child(_reflection)
-
-
-## The orthographic sightline through the lamp's mirror image meets the
-## water on the near side of the boat. Follow both the swell and the pan.
-func _reflect(camera: Camera3D) -> void:
-	var lamp := light.lamps[0]
-	var ray := camera.basis.z / camera.basis.z.y
-	var at := lamp.global_position
-	var near := at + ray * at.y
-	var cell := Vector2i((Vector2(near.x, near.z) * UNIT / 16.0).floor()) * 16 + Vector2i(8, 8)
-	_reflection.visible = geometry.water.levels.has(cell)
-	if _reflection.visible:
-		var level := geometry.water.levels[cell]
-		_reflection.global_position = at + (ray - 2.0 * Vector3.UP) * (at.y - level) + Vector3.UP * 0.022
-		(_reflection.material_override as ShaderMaterial).set_shader_parameter("power", lamp.light_energy * 0.22)
 
 
 func _apply_quality() -> void:
@@ -244,8 +197,6 @@ func advance(delta: float, camera: Camera3D) -> void:
 	air.wind_heading = _wind.direction
 	air.wind_blow = _wind.strength
 	air.advance(delta, light.weights["dawn"])
-	if _reflection != null:
-		_reflect(camera)
 	geometry.outside.advance(delta, _focus, camera, light.environment.background_color, _wind.direction, _wind.strength)
 	geometry.water.set_breeze(_wind, light.amount)
 	if geometry.foliage != null:
