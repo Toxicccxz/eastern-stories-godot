@@ -85,6 +85,7 @@ var _drop: InkDrop
 var _mount: VBoxContainer
 ## The busts behind the box's ends (人物立绘).
 var _npc_bust: TextureRect
+var _npc_sides: Texture2D
 var _player_bust: TextureRect
 ## The NPC the box speaks with now (its bust), null for none.
 var _who: NpcRuntimeState
@@ -137,6 +138,7 @@ func _ready() -> void:
 	# Before the box: their feet go behind it.
 	_player_bust = _bust("PlayerBust")
 	_npc_bust = _bust("NpcBust")
+	_npc_bust.draw.connect(_draw_bust_sides)
 	_sheet = Control.new()
 	_sheet.name = "Scroll"
 	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -630,6 +632,10 @@ func _show_busts(player_lit: bool, npc_lit: bool, portrait: Texture2D = null) ->
 	var session: WorldSessionController = null if _ui == null else _ui.session()
 	if npc_picture == null and _who != null:
 		npc_picture = PersonPortraits.bust(PersonPortraits.npc_id(_who, session), PersonPortraits.expression(_who))
+	_npc_sides = PersonPortraits.bust_sides(npc_picture)
+	# The square already fits. Aspect fitting rounds its width at fractional UI
+	# scales and can leave a one-pixel gap where the hair continues.
+	_npc_bust.stretch_mode = TextureRect.STRETCH_SCALE if _npc_sides != null else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_npc_bust.texture = npc_picture
 	show_player_bust(null if npc_picture == null or _ui == null else _ui.player_bust())
 	_npc_bust.modulate = Color.WHITE if npc_lit else BUST_DIM
@@ -811,6 +817,16 @@ func _unroll(open: float) -> void:
 	_panel.modulate.a = clampf((open - SHOWS_FROM) / (1.0 - SHOWS_FROM), 0.0, 1.0)
 	_plate.modulate.a = _panel.modulate.a
 	_sheet.queue_redraw()
+
+
+## Draw beyond the original square at the same pixel scale. The name plate and
+## scroll still sit in front, and the speaker's light applies to the whole pose.
+func _draw_bust_sides() -> void:
+	if _npc_sides == null:
+		return
+	var extent := _npc_sides.get_size() * _npc_bust.size / Vector2(PersonPortraits.BUST_SIZE)
+	var offset := Vector2((_npc_bust.size.x - extent.x) * 0.5, 0.0)
+	_npc_bust.draw_texture_rect(_npc_sides, Rect2(offset, extent), false)
 
 
 func _draw_sheet() -> void:

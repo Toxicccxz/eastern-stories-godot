@@ -307,6 +307,11 @@ sheet supplies both the raised bell (`.night`) and the well (`.well`). Each full
 dialogue bust were sampled directly from the same source pose at native size with hard alpha
 edges. The same AI disclosure applies.
 
+The four dialogue extensions in `game/assets/portraits/sides/` use the same approved
+full-figure sources as Pei Lingyi's `.night` and `.echo`, Rong Suzhen's `.night` and
+Xie Zhaowei's `.array`. They supply the hair and hand outside the original square at
+the original scale. The same AI disclosure applies.
+
 The six portraits for `native.npc.xuanzhao` (ceremonial robes, `.night` walking and `.prayer`
 kneeling with an open sutra) were generated with OpenAI ImageGen on 2026-12-16 and 2026-12-17
 from the owner's character brief and the project's successive drafts. The daytime bust comes

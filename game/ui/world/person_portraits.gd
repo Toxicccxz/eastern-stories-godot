@@ -19,7 +19,18 @@ static var _cache: Dictionary = {}
 
 ## `<id>_<kind>`'s picture, or null.
 static func texture(id: String, kind: String) -> Texture2D:
-	var path: String = "%s%s_%s.png" % [DIR, id, kind]
+	return _texture_at("%s%s_%s.png" % [DIR, id, kind])
+
+
+## An optional image of the hair or hand beyond the bust's edges. The matching
+## 128×128 area at the top centre is transparent, leaving the face untouched.
+static func bust_sides(picture: Texture2D) -> Texture2D:
+	if picture == null or not picture.resource_path.begins_with(DIR):
+		return null
+	return _texture_at(DIR + "sides/" + picture.resource_path.get_file())
+
+
+static func _texture_at(path: String) -> Texture2D:
 	if _cache.has(path):
 		return _cache[path]
 	var found: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null

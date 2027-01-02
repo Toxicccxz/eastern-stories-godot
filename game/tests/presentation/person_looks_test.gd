@@ -26,6 +26,7 @@ var failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary:
 	_check_cards()
 	_check_portrait_files()
+	_check_bust_sides()
 	_check_player_busts()
 	_check_changes()
 	_check_resolve()
@@ -184,6 +185,49 @@ func _check_portrait_files() -> void:
 	_check(PersonPortraits.full("nobody.npc.at_all") == null, "someone without a picture shows none")
 	_check(PersonPortraits.fitted(PersonPortraits.BUST_SIZE, Vector2(300, 300), 1.5) == Vector2(128, 128) * 2 / 1.5, "two whole multiples in 300 screen pixels")
 	_check(PersonPortraits.fitted(PersonPortraits.FULL_SIZE, Vector2(1000, 100), 1.0) == Vector2(128, 256), "never under one")
+
+
+## Hair continues across the cut edge. The sides leave every original bust pixel alone.
+func _check_bust_sides() -> void:
+	var edges: Dictionary[String, int] = {
+		"native.npc.pei_lingyi.night": SIDE_LEFT,
+		"native.npc.pei_lingyi.echo": SIDE_RIGHT,
+		"native.npc.rong_suzhen.night": SIDE_RIGHT,
+		"native.npc.xie_zhaowei.array": SIDE_LEFT,
+	}
+	var size := PersonPortraits.BUST_SIZE
+	for id: String in edges:
+		var sides := PersonPortraits.bust_sides(PersonPortraits.bust(id))
+		_check(sides != null, "%s has the rest of the hair" % id)
+		if sides == null:
+			continue
+		var image := sides.get_image()
+		var extra := image.get_width() - size.x
+		if extra <= 0 or extra % 2 != 0 or image.get_height() < size.y:
+			_check(false, "%s fits a centred bust at native size" % id)
+			continue
+		var centre := Rect2i(Vector2i(extra / 2, 0), size)
+		_check(not image.get_region(centre).get_used_rect().has_area(), "%s leaves the original bust clear" % id)
+		var seam := centre.position.x - 1 if edges[id] == SIDE_LEFT else centre.end.x
+		_check(image.get_region(Rect2i(seam, 0, 1, size.y)).get_used_rect().has_area(), "%s continues at the cut edge" % id)
+		var used := image.get_used_rect()
+		_check(used.position.x > 0 and used.end.x < image.get_width(), "%s clears the outer edges" % id)
+	_check(PersonPortraits.bust_sides(PersonPortraits.bust("native.npc.pei_lingyi")) == null, "裴令仪's daytime bust needs no sides")
+
+
+## At 1.5× canvas scale, fitting the square a second time loses a screen pixel.
+func _check_bust_switch(box: WorldDialogueBox) -> void:
+	var echo := PersonPortraits.bust("native.npc.pei_lingyi.echo")
+	var day := PersonPortraits.bust("native.npc.pei_lingyi")
+	box.say("裴令仪", ["裴令仪说道：……"], &"", null, [], [], echo)
+	box.say("裴令仪", ["裴令仪说道：……"], &"", null, [], [], day)
+	var bust := box.get_node("NpcBust") as TextureRect
+	var frame := bust.get_global_rect()
+	_check(bust.texture == echo and box._npc_sides != null and bust.stretch_mode == TextureRect.STRETCH_SCALE, "the hair meets the original square at fractional scale")
+	box.finish_typing()
+	box.advance()
+	_check(bust.texture == day and box._npc_sides == null and bust.get_global_rect() == frame, "changing pose clears the hair without moving the face")
+	box.close()
 
 
 ## Other clothes for a while (`changes`): 沈疏雨 wears her night clothes, card and pictures, only at
@@ -578,11 +622,12 @@ func _check_in_the_inn(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	_check(box.is_open() and not box.bust_shown(false) and not box.bust_shown(true), "someone without a picture: no busts, not the player alone")
 	box.close()
-	TestFeel.restore()
 	# A real window: on the headless one (a few pixels) the picture's whole pixels are larger
 	# than the popup, and it does not stand (DECISIONS「交互窗口」).
 	var headless_window: Vector2i = tree.root.size
 	tree.root.size = Vector2i(1920, 1080)
+	_check_bust_switch(box)
+	TestFeel.restore()
 	_check(inn.place_player(&"snow.inn.main_floor", Vector2(0, -105)), "beside the waiter")
 	await _frames(tree, 20)
 	_check(hud.interact_with(waiter_body.character_id), "the waiter can be looked at")
