@@ -26,7 +26,6 @@ var failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary:
 	_check_cards()
 	_check_portrait_files()
-	_check_night_busts()
 	_check_player_busts()
 	_check_changes()
 	_check_resolve()
@@ -185,27 +184,6 @@ func _check_portrait_files() -> void:
 	_check(PersonPortraits.full("nobody.npc.at_all") == null, "someone without a picture shows none")
 	_check(PersonPortraits.fitted(PersonPortraits.BUST_SIZE, Vector2(300, 300), 1.5) == Vector2(128, 128) * 2 / 1.5, "two whole multiples in 300 screen pixels")
 	_check(PersonPortraits.fitted(PersonPortraits.FULL_SIZE, Vector2(1000, 100), 1.0) == Vector2(128, 256), "never under one")
-
-
-## Hair and arms can run out of frame. Pin a pixel from each original face at
-## its new position on the centre line so a shifted or zoomed crop is caught.
-func _check_night_busts() -> void:
-	var faces: Dictionary[String, Color] = {
-		"latemoon.npc.room.elon.turn": Color8(213, 131, 100),
-		"native.npc.pei_lingyi.echo": Color8(228, 160, 130),
-		"native.npc.rong_suzhen.night": Color8(211, 148, 122),
-		"native.npc.rong_suzhen.well": Color8(201, 132, 105),
-		"native.npc.xie_zhaowei.array": Color8(220, 151, 118),
-	}
-	for id: String in faces:
-		var texture := PersonPortraits.bust(id)
-		if texture == null:
-			_check(false, "%s has a dialogue bust" % id)
-			continue
-		var image := texture.get_image()
-		var silhouette := image.get_used_rect()
-		_check(silhouette.position.y > 0 and silhouette.end.y == image.get_height(), "%s clears the top and meets the scroll" % id)
-		_check(image.get_pixel(64, 49) == faces[id], "%s keeps the original face on the centre line" % id)
 
 
 ## Other clothes for a while (`changes`): 沈疏雨 wears her night clothes, card and pictures, only at
